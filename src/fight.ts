@@ -74,6 +74,11 @@ interface Shot extends Point {
   back: boolean
   hit: boolean
 }
+interface Cloud extends Point {
+  origin: Enemy
+  age: number
+  hit: boolean
+}
 interface Effect extends Point {
   kind:
     | 'dust'
@@ -99,6 +104,8 @@ export const stats = {
   rat: { hp: 11, speed: 166, range: 160, wind: 0.54 },
   guard: { hp: 19, speed: 122, range: 175, wind: 0.8 },
   crow: { hp: 10, speed: 151, range: 600, wind: 0.74 },
+  rabbit: { hp: 13, speed: 228, range: 187, wind: 0.46 },
+  pigeon: { hp: 11, speed: 176, range: 178, wind: 0.55 },
   fox: { hp: 42, speed: 265, range: 198, wind: 0.5 },
   king: { hp: 62, speed: 112, range: 203, wind: 0.64 },
 }
@@ -121,6 +128,9 @@ const attacking = (e: Enemy) =>
   winding(e) || e.pose === 'rush' || e.pose === 'heavy' || e.pose === 'leap' || e.pose === 'thrown'
 export const shieldDuration = 2.8
 export const leapDuration = 0.46
+export const cloudDuration = 2.4
+export const cloudRadius = 167
+export const landingRadius = 157
 export const parryWindow = 0.2
 export const rollDuration = 0.225
 export const jabDuration = 0.275
@@ -186,6 +196,7 @@ export class Fight {
   ally: Actor & { kind: Ally }
   foes: Enemy[] = []
   shots: Shot[] = []
+  clouds: Cloud[] = []
   fx: Effect[] = []
   sounds: string[] = []
   elapsed = 0
@@ -350,6 +361,15 @@ export class Fight {
     if (!this.duel) this.partner(dt)
     for (const e of this.foes) if (living(e)) this.rival(e, dt)
     this.projectiles(dt)
+    if (this.clouds.length)
+      this.clouds = this.clouds.filter((cloud) => {
+        cloud.age += dt
+        if (!cloud.hit && distance(p, cloud) < cloudRadius) {
+          this.hurt(cloud.origin, 2, true)
+          cloud.hit = true
+        }
+        return cloud.age < cloudDuration
+      })
     this.spread()
     if (this.pickup && living(p) && p.hp < p.max && distance(p, this.pickup) < 88) {
       this.effect('heart', p, 0.65)
@@ -377,6 +397,7 @@ export class Fight {
       }
     } else if (!this.foes.some(living) || (this.boss?.kind === 'king' && !living(this.boss))) {
       this.shots = []
+      this.clouds = []
       if (this.wave + 1 < this.stop.waves.length) {
         this.phase = 'incoming'
         this.transition = 1.85
@@ -711,15 +732,24 @@ export class Fight {
       }
       this.sounds.push('callSwarm')
     }
+    if (e.pose === 'leap') {
+      const t = dt / (e.timer + dt)
+      this.move(e, (e.aim.x - e.x) * t, (e.aim.y - e.y) * t)
+      e.face = Math.sign(p.x - e.x) || e.face
+      if (e.timer <= 0) {
+        if (e.kind === 'fox') this.warn(e, true, 0.85)
+        else {
+          this.effect('dust', e)
+          this.shake = 6
+          if (distance(e, p) < landingRadius) this.hurt(e, 2, true)
+          if (e === this.captain && e.wave === 1 && e.count % 3 === 1) this.warn(e, true, 0.55)
+          else pose(e, 'stun', 0.72)
+        }
+      }
+      return
+    }
     if (e.kind === 'fox') {
       if (e.pose === 'thrown') return
-      if (e.pose === 'leap') {
-        const t = dt / (e.timer + dt)
-        this.move(e, (e.aim.x - e.x) * t, (e.aim.y - e.y) * t)
-        e.face = Math.sign(p.x - e.x) || e.face
-        if (e.timer <= 0) this.warn(e, true, 0.85)
-        return
-      }
       if (
         this.stopIndex > 0 &&
         e.hp <= e.max / 2 &&
@@ -757,6 +787,11 @@ export class Fight {
     if (winding(e)) {
       e.cd = e.kind === 'fox' ? (e.count % 2 === 1 ? 0.34 : 1.12) : e.kind === 'crow' ? 2.15 : 1.28
       const red = e.pose === 'slam'
+      if (red && e.kind === 'rabbit') {
+        pose(e, 'leap', leapDuration)
+        this.sounds.push('umbrella_sweep')
+        return
+      }
       if (red && e.kind === 'guard') {
         e.aim = { x: e.x + 345 * e.face, y: e.y }
         pose(e, 'rush', 0.4)
@@ -764,7 +799,11 @@ export class Fight {
       }
       pose(e, 'heavy', 0.32)
       if (red) {
-        if (e.kind === 'king') {
+        if (e.kind === 'pigeon') {
+          this.clouds.push({ ...e.aim, age: 0, hit: false, origin: e })
+          this.sounds.push('umbrella_sweep')
+          if (e === this.captain && e.wave && e.count % 3 === 1) this.warn(e, true, 0.78)
+        } else if (e.kind === 'king') {
           this.effect('slam', e, 0.5)
           this.shake = 12
           this.sounds.push('treffer-abflug')
@@ -786,8 +825,9 @@ export class Fight {
     e.face = Math.sign(p.x - e.x) || e.face
     const special =
       (e.kind === 'guard' && e.count % 2 === 0 && e.broken <= 0) ||
+      ((e.kind === 'rabbit' || e.kind === 'pigeon') && e.count % (e.wave ? 3 : 2) === 0) ||
       (e.kind === 'king' && e.count % (e.wave === 2 ? 3 : 2) === 0)
-    const range = special ? (e.kind === 'king' ? 290 : 310) : s.range
+    const range = special ? (e.kind === 'king' ? 290 : e.kind === 'guard' ? 310 : 505) : s.range
     // Rats circle to the unguarded side while a partner commits to a strike.
     const lead = this.foes.find((f) => f !== e && living(f) && attacking(f))
     if (lead && e.kind === 'rat') {

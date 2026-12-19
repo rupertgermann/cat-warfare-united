@@ -1,5 +1,5 @@
 export type Pair = [de: string, en: string]
-export type Rival = 'rat' | 'guard' | 'crow' | 'fox' | 'king'
+export type Rival = 'rat' | 'guard' | 'crow' | 'fox' | 'king' | 'rabbit' | 'pigeon'
 export type Ally = 'hedgehog' | 'hound' | 'fox'
 export type Upgrade = 'heart' | 'power' | 'rage'
 
@@ -55,8 +55,8 @@ export const missions: Mission[] = [
     foes: ['rat', 'crow', 'crow'],
     at: [49, 69],
     hint: [
-      'Zwei Krähen auf den Dächern! Mit L kurz vor dem Treffer parierst du ihre Würfe.',
-      'Two crows on the rooftops! Tap L just before a can hits to parry it.',
+      'Schlag die Dosen der Krähen zurück. Springt ein Hase, verlasse den roten Landekreis.',
+      'Bat the cans back at the crows. When a rabbit jumps, leave the red landing circle.',
     ],
   },
   {
@@ -66,8 +66,8 @@ export const missions: Mission[] = [
     foes: ['guard', 'rat', 'rat', 'crow'],
     at: [15, 35],
     hint: [
-      'Rot kündigt einen Sturmangriff an. Weiche mit der Leertaste aus.',
-      'Red marks a charge. Dodge with Space.',
+      'Die Tauben wirbeln Staub auf. Verlasse den Kreis oder rolle durch die Wolke.',
+      'The pigeons kick up dust. Leave the circle or roll through the cloud.',
     ],
   },
   {

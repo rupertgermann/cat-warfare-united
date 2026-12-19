@@ -1,4 +1,4 @@
-# Cat Warfare United · 0.4
+# Cat Warfare United · 0.5
 
 Eine Echtzeitkampagne für den Desktop. Zehn Straßen führen durch die Katzenschild-Gasse, den Fischhafen und den Königshof. An drei Abzweigungen entscheidest du, welchen Kampf du zuerst angehst. Bevor es weitergeht, musst du beide Wege freikämpfen.
 
@@ -7,6 +7,8 @@ Die [Roadmap bis Version 1.0](https://github.com/rupertgermann/cat-warfare-unite
 ## Spielen
 
 Öffne **Cat Warfare United.html** in Chrome. Die Datei enthält das Spiel mit Bildern, Musik und Schrift. Sie funktioniert offline. Für einen frischen Checkout stehen die Build-Befehle unten.
+
+Der Rattenkönig verlangt an der Brücke einen Laib Brot pro Pfote. Tatters und ihre Bande folgen den verschwundenen Brotwagen bis zum Palast. Die Geschichte beginnt mit einer Comicseite. Drücke die Eingabetaste oder klicke auf den roten Pinselstrich, um weiterzulesen. Nach dem Finale erreichst du über den Abspann die Gassenkrone.
 
 Wähle auf der Karte eine offene Sperre und einen Gefährten. Der Igel trifft über Schilde hinweg, der Hund fängt Treffer ab. Auf der Fuchsbrücke trittst du zum Duell an. Wenn du gewinnst, läuft der Fuchs zu dir über. In der Werkstatt kaufst du mit Schrott zusätzliche Herzen, stärkere Schläge oder schnelleren Wutaufbau. Jede Verbesserung gilt bis zum Ende der Kampagne.
 
@@ -38,6 +40,7 @@ Die Katze zielt auf den nächsten Gegner. Drei goldene Punkte am Boden zeigen an
 
 - **Katzenschild-Gasse** — Drücke L kurz bevor der gelbe Ring voll ist. Eine Parade oder eine Rolle durch einen Treffer eröffnet für 1,2 Sekunden einen stärkeren Konter mit J oder K.
 - **Schrottplatz** — Brich mit einem aufgeladenen Schlag den Schild des Waschbären oder rolle aus der roten Spur. Das gesprungene Schild und der Ring zeigen, wie lange seine Deckung offen ist.
+- **Fischhafen** — Lauf beim Sprung der Hasen aus dem roten Kreis. Eine Taube kann dort eine Staubwolke hinterlassen. Rolle durch die Wolke oder warte, bis sie sich auflöst. Rübe und Frau Feder setzen im zweiten Teil des Kampfes gleich zweimal an.
 - **Fuchsbrücke** — Das Duell geht über drei Brückenabschnitte. Ab dem zweiten springt der Fuchs bei halber Lebensenergie zurück und wirft sein Baguette. Rolle durch den Wurf und beim Rückflug seitlich aus der Spur. Nutze die Pause beim Fangen.
 - **Königshof** — Der Rattenkönig ruft zweimal Verstärkung. Im letzten Drittel folgen zwei Stampfer direkt aufeinander. Spare die zweite Rolle für den zweiten Ring auf.
 
@@ -58,6 +61,7 @@ Auf macOS baut und öffnet `npm start` die Datei. Die HTML-Datei ist ein lokales
 
 - `src/campaign.ts` enthält Wege, Gegnergruppen, Werkstatt und Spielstandsprüfung.
 - `src/streets.ts` beschreibt die 48 Haupt- und zehn Nebenabschnitte mit ihren Wellen, Anführern und Vorräten.
+- `src/story.ts` enthält den Prolog und die 13 Comicseiten der Missionen in beiden Sprachen.
 - `src/fight.ts` simuliert den Kampf in 60 Schritten pro Sekunde.
 - `src/render.ts` zeichnet Kulissen, Figuren und Treffer auf das Canvas.
 - `src/main.ts`, `src/map.ts`, `src/ui.css` und `src/media.ts` steuern Szenen, Karte, Eingaben, Speichern und Audio.
@@ -69,7 +73,7 @@ Dies ist eine eigenständige Browserkampagne mit eigenem Speicherformat. Die dre
 | Lokales Original | Übernommen |
 | --- | --- |
 | `catWarfare-streetfight` · `8c9550d` | Die spielbare Unity-Fassung aus `brainstorming/unity-probe/projekt` liefert die seitlichen Bildfolgen, Häuser, Pflaster, Titel- und Schlussbild, Anzeigen und Effekte. Die zehn Gegnergruppen und die Schirmsteuerung stammen aus `Level.cs`. |
-| `catWarfare` · `4b783fc` | Viertel mit abzweigenden Wegen, Gefährtenwahl, Schrott, Porträts, Papier, Straßenansichten und Audioclips. Die Karte verbindet hier Echtzeitkämpfe. |
+| `catWarfare` · `4b783fc` | Viertel mit abzweigenden Wegen, Gefährtenwahl, Schrott, Porträts, Papier, Straßenansichten, Illustrationen aus `assets/concepts` und Audioclips. Die Karte verbindet hier Echtzeitkämpfe. |
 | `catWarfare-3d` · `2ee1304` | Vier Remiqora-Musikstücke und Kampfsounds aus `game/audio`. Missionsbelohnungen, dauerhafte Verbesserungen und die Gassenkrone orientieren sich an Gutter Kings. |
 
 Die fertigen Medien in `art/` genügen für den Build. Nur für einen erneuten Import aus den drei lokalen Geschwisterordnern dient `tools/pack-art.sh`. Er benötigt cwebp, ffmpeg und die bei catWarfare installierte Skranji-Schrift. Die Schriftlizenz steht in `FONT-LICENSE.txt` und im Offline-Build.

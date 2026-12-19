@@ -20,7 +20,7 @@ for f in "$street"/Level/Bilder/v90-*.png; do pack "$f" "cat-$(basename "$f" .pn
 for f in "$street"/Level/Gegner/*-v90-*.png; do
   name=$(basename "$f" .png)
   case "$name" in
-    spaeher*|hase*|taube*) continue ;;
+    spaeher*) continue ;;
   esac
   pack "$f" "${name/-v90/}" 352
 done
@@ -28,7 +28,10 @@ for f in "$street"/Level/Kulisse/*.png "$street"/Level/Hud/{herz,herz-leer,katze
   pack "$f" "$(basename "$f" .png)"
 done
 pack "$tactics/game/prop-cat-sign.png" katzenschild 263
-for hero in hedgehog fox hound rat crow raccoon boss; do pack "$tactics/game/portrait-$hero.png" "portrait-$hero"; done
+for hero in hedgehog fox hound rat crow raccoon boss rabbit pigeon; do pack "$tactics/game/portrait-$hero.png" "portrait-$hero"; done
+for hero in leader kitten hedgehog fox hound boss rabbit pigeon rat; do pack "$tactics/game/$hero.webp" "cast-$hero" 400; done
+for number in 05 06 07 08 09; do pack "$tactics"/concepts/"$number"-*.png "panel-$number" 1170; done
+pack "$tactics/game/title.jpg" panel-finale 1440
 cp "$tactics/game/"{paper,backdrop,backdrop-courtyard}.jpg art/
 for f in "$alley"/music_{swing_01,swing_02,swing_03,alley}.ogg; do
   ffmpeg -loglevel error -y -i "$f" -codec:a libmp3lame -b:a 144k "art/$(basename "$f" .ogg).mp3"

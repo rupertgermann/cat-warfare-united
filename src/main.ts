@@ -26,6 +26,7 @@ import { roster, streets } from './streets.ts'
 import { Fight, neutral } from './fight.ts'
 import { paint } from './render.ts'
 import { districtMap } from './map.ts'
+import { chapters, comic, opening } from './story.ts'
 import { art, audioOn, preload, sound, soundtrack, volume } from './media.ts'
 
 const stage = document.querySelector<HTMLElement>('#stage')!
@@ -53,7 +54,7 @@ let conflict = false
 let run = saved ?? fresh()
 let de = read('cwu.language') !== 'en'
 let off = read('cwu.mute') === '1'
-let screen: 'home' | 'map' | 'hq' | 'battle' | 'result' | 'won' = 'home'
+let screen: 'home' | 'map' | 'hq' | 'battle' | 'result' | 'won' | 'story' | 'credits' = 'home'
 let overlay: 'pause' | 'help' | 'confirm' | null = null
 let selected = 0
 let battle: Fight | null = null
@@ -108,7 +109,7 @@ function title() {
   const count = saved ? progress(saved) : 0
   return `<div class="fill cover" style="background-image:url(${art('titel')})">
     ${tools()}<div class="splash"><h1>CAT<span>WARFARE</span></h1><p>UNITED</p></div>
-    <small class="version">v0.4</small>
+    <small class="version">v0.5</small>
     <div class="homeactions">
     ${saved ? cta('continue', count === 10 ? t('Gassenkrone', 'Alley Crown') : t('Fortsetzen', 'Continue')) : cta('new', t('Neues Spiel', 'New game'))}
     ${saved ? btn('new', t('Neues Spiel', 'New game'), 'flat') : ''}
@@ -261,11 +262,32 @@ function result() {
     ${won ? cta('map', t('Zum Viertel', 'District map')) : btn('map', t('Zum Viertel', 'District map'))}
     </section></div>`
 }
+function story() {
+  const page = battle ? chapters[selected] : opening
+  return `<div class="fill paper comic">${tools()}
+    <p class="eyebrow">${battle ? label(missions[selected].title) : t('Prolog', 'Prologue')}</p>
+    <h2>${label(page.title)}</h2>
+    ${comic(page, de)}
+    ${cta('next', battle ? t('Weiter', 'Continue') : t('Ins Viertel', 'To the district'))}
+  </div>`
+}
+function credits() {
+  return `<div class="fill cover credits" style="background-image:url(${art('panel-finale')})">${tools()}
+    <section><p class="eyebrow">Cat Warfare United</p>
+    <h2>${t('Die Bande', 'The crew')}</h2>
+    <dl><dt>${t('Ein Spiel von', 'A game by')}</dt><dd>Rupert Germann</dd>
+    <dt>${t('Drei Spiele, ein Viertel', 'Three games, one district')}</dt>
+    <dd>Cat Warfare<br>Streetfight<br>Gutter Kings</dd>
+    <dt>${t('Musik', 'Music')}</dt><dd>Remiqora</dd>
+    <dt>${t('Schrift', 'Typeface')}</dt><dd>Skranji</dd></dl>
+    <p>${t('Danke fürs Mitkämpfen!', 'Thanks for joining the crew!')}</p>
+    ${cta('crown', t('Zur Krone', 'Alley Crown'))}</section></div>`
+}
 function victory() {
   return `<div class="fill cover" style="background-image:url(${art('sieg')})">${tools()}<div class="winbox">
     <h2>${t('Die Gassenkrone gehört dir!', 'The Alley Crown is yours!')}</h2>
     <p>${t('Alle zehn Sperren sind gefallen.', 'All ten barricades have fallen.')} &nbsp; · &nbsp; ${clock(run.seconds)} &nbsp; · &nbsp; ${run.falls} K.o.</p>
-    <div class="end-actions">${btn('home', t('Zum Titel', 'Back to title'))}${btn('hq', t('Hauptquartier', 'Headquarters'))}</div></div></div>`
+    <div class="end-actions">${btn('home', t('Zum Titel', 'Back to title'))}${btn('hq', t('Hauptquartier', 'Headquarters'))}${btn('credits', t('Abspann', 'Credits'))}</div></div></div>`
 }
 function dialog() {
   if (overlay === 'confirm')
@@ -304,7 +326,16 @@ function render() {
   }
   document.documentElement.lang = de ? 'de' : 'en'
   ui.dataset.screen = screen
-  const base = { home: title, map: board, hq: headquarters, battle: combat, result, won: victory }[screen]()
+  const base = {
+    home: title,
+    map: board,
+    hq: headquarters,
+    battle: combat,
+    result,
+    won: victory,
+    story,
+    credits,
+  }[screen]()
   ui.innerHTML =
     `<div ${overlay ? 'inert' : ''}>${base}</div>` +
     (overlay ? `<div class="modal"><div role="dialog" class="sheet paper">${dialog()}</div></div>` : '') +
@@ -362,6 +393,9 @@ function action(a: string) {
   if (a === 'help') modal('help')
   if (a === 'pause' && !battle?.outcome) modal('pause')
   if (a === 'home') go('home')
+  if (a === 'next') go(!battle ? 'map' : selected === 9 ? 'credits' : 'result')
+  if (a === 'credits') go('credits')
+  if (a === 'crown') go('won')
   if (a === 'hq') go('hq')
   if (a === 'map') go('map')
   if (a === 'continue') go(run.wins.includes(9) ? 'won' : 'map')
@@ -373,7 +407,7 @@ function action(a: string) {
     run = fresh()
     selected = 0
     save()
-    go('map')
+    go('story')
   }
   const [type, id] = a.split('-')
   if (type === 'train' && Object.hasOwn(training, id) && train(run, id as Ally)) {
@@ -421,6 +455,8 @@ window.addEventListener('keydown', (e) => {
     else if (screen === 'battle') action('pause')
     else if (screen === 'map') action('home')
     else if (screen === 'hq') action('map')
+    else if (screen === 'story') action('next')
+    else if (screen === 'credits') action('crown')
     return
   }
   if (screen === 'battle' && !overlay) {
@@ -489,7 +525,7 @@ function animate(now: number) {
         save()
         finish = now + 650
       }
-      if (now >= finish) go(selected === 9 && battle.outcome === 'won' ? 'won' : 'result')
+      if (now >= finish) go(battle.outcome === 'won' ? 'story' : 'result')
     }
   }
   requestAnimationFrame(animate)

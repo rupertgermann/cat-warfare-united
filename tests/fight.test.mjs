@@ -264,6 +264,34 @@ test('The first route choice changes combat, and only the pantry grants a single
   assert.equal(a.outcome, 'lost')
 })
 
+test('Harbour attacks commit to the marked spot, so stepping out avoids both leap and dust', () => {
+  for (const id of [3, 4]) {
+    for (const evade of [false, true]) {
+      const f = new Fight(id, { ...fresh(), crew: 'hound' })
+      for (let n = 0; n < 600 && !f.stopIndex && !f.outcome; n++) {
+        const k = choose(f)
+        for (let i = 0; i < 6 && !f.stopIndex; i++) f.step(dt, k)
+      }
+      const enemy = f.foes[0]
+      assert.equal(enemy.kind, id === 3 ? 'rabbit' : 'pigeon')
+      until(f, () => enemy.pose === 'slam')
+      const aim = { ...enemy.aim }
+      const hp = f.player.hp
+      const k = { ...neutral(), x: evade ? 1 : 0 }
+      if (id === 3) {
+        until(f, () => enemy.pose === 'leap', k)
+        until(f, () => enemy.pose === 'stun', k)
+      } else {
+        until(f, () => f.clouds.length === 1, k)
+        assert.equal(distance(f.clouds[0], aim), 0)
+        assert.equal(f.clouds[0].hit, !evade)
+      }
+      assert.deepEqual(enemy.aim, aim)
+      assert.equal(f.player.hp, hp - (evade ? 0 : 2))
+    }
+  }
+})
+
 test('High tide ends a pier run even during the pause between stops', () => {
   const fight = new Fight(11, fresh())
   for (let n = 0; n < 340 && fight.phase !== 'walk'; n++) {

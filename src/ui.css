@@ -789,6 +789,150 @@ h1 span {
 .training small {
   font-size: 23px;
 }
+.comic {
+  padding: 35px 67px 20px;
+}
+.comic h2,
+.credits h2 {
+  font-size: 52px;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+.panels {
+  display: grid;
+  grid-template-columns: 1.17fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 20px;
+  height: 513px;
+  margin: 31px 0 22px;
+}
+.panels figure,
+.speech {
+  position: relative;
+  margin: 0;
+  border: 6px solid var(--ink);
+  overflow: hidden;
+  box-shadow: 4px 5px 0 #4e2919;
+}
+.panels figure {
+  grid-row: 1/3;
+  transform: rotate(-1deg);
+  background: #25180e;
+}
+.panels figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.panels figcaption {
+  position: absolute;
+  left: 24px;
+  bottom: 21px;
+  background: #ffdf99;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px var(--ink);
+  max-width: 90%;
+  padding: 11px 17px;
+  font-size: 22px;
+  transform: rotate(1deg);
+}
+.speech {
+  background-size: cover;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px 20px;
+  transform: rotate(0.8deg);
+}
+.speech:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, #d9af6980, #4d190471), radial-gradient(transparent, #26160a6e);
+}
+.speech.reverse {
+  justify-content: flex-start;
+  transform: rotate(-0.5deg);
+}
+.speech img {
+  width: 235px;
+  height: 260px;
+  position: absolute;
+  left: -5px;
+  top: 12px;
+  object-fit: contain;
+  object-position: center 25%;
+  filter: drop-shadow(3px 4px 0 #ffefc8);
+}
+.speech.reverse img {
+  left: auto;
+  right: -5px;
+  transform: scaleX(-1);
+}
+.speech p {
+  width: 63%;
+  position: relative;
+  padding: 18px 22px;
+  font-size: 22px;
+  line-height: 1.26;
+  background: #fff3d6;
+  border: 4px solid var(--ink);
+  border-radius: 14% 11% 13% 8%;
+  box-shadow: 4px 3px var(--ink);
+}
+.speech b {
+  display: block;
+  font-size: 19px;
+  text-transform: uppercase;
+  color: #9c1e13;
+  margin-bottom: 5px;
+}
+.speech p:before {
+  content: '';
+  position: absolute;
+  background: #fff3d6;
+  border-bottom: 4px solid var(--ink);
+  border-left: 4px solid var(--ink);
+  width: 28px;
+  height: 20px;
+  transform: skew(-43deg) rotate(10deg);
+  top: 63%;
+  left: -14px;
+}
+.speech.reverse p:before {
+  left: auto;
+  right: -14px;
+  transform: scaleX(-1) skew(-43deg) rotate(10deg);
+}
+.comic > .primary {
+  margin: 0 auto;
+}
+.credits section {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 570px;
+  left: 0;
+  padding: 70px 72px;
+  color: #ffedc8;
+  background: #1b100cf2;
+  clip-path: polygon(0 0, 98% 0, 96% 14%, 99% 39%, 97% 51%, 100% 78%, 97% 100%, 0 100%);
+}
+.credits dt,
+.credits .eyebrow {
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 18px;
+}
+.credits dd {
+  margin: 3px 0 18px;
+  font-size: 26px;
+  font-weight: 700;
+}
+.credits .primary {
+  margin-top: 30px;
+}
 .city .outpost {
   pointer-events: none;
 }

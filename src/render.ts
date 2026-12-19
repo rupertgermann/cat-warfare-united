@@ -1,6 +1,9 @@
 import { img } from './media.ts'
 import { missions, type Ally, type Rival } from './campaign.ts'
 import {
+  cloudRadius,
+  cloudDuration,
+  landingRadius,
   comboWindow,
   counterWindow,
   distance,
@@ -26,10 +29,22 @@ const artName = {
   fox: 'fuchs',
   king: 'koenig',
   crow: 'kraehe',
+  rabbit: 'hase',
+  pigeon: 'taube',
   hound: 'hund',
   hedgehog: 'igel',
 }
-const scale = { rat: 0.92, guard: 1.16, fox: 1.07, king: 1.42, crow: 0.92, hound: 1.08, hedgehog: 0.84 }
+const scale = {
+  rat: 0.92,
+  guard: 1.16,
+  fox: 1.07,
+  king: 1.42,
+  crow: 0.92,
+  hound: 1.08,
+  hedgehog: 0.84,
+  rabbit: 1.04,
+  pigeon: 0.94,
+}
 
 function pic(id: string, x: number, y: number, w: number, h: number) {
   c.drawImage(img(id), x, y, w, h)
@@ -302,6 +317,16 @@ function lane(x: number, y: number, dx: number, dy: number, w: number, progress:
   c.restore()
 }
 function telegraph(e: Enemy) {
+  if ((e.kind === 'pigeon' || e.kind === 'rabbit') && (e.pose === 'slam' || e.pose === 'leap')) {
+    const rabbit = e.kind === 'rabbit'
+    const r = rabbit ? landingRadius : cloudRadius
+    const timeLeft = e.timer + (rabbit && e.pose === 'slam' ? leapDuration : 0)
+    const q = 1 - timeLeft / (e.wind + (rabbit ? leapDuration : 0))
+    oval(e.aim.x, e.aim.y, r, r / 1.8, '#ac10055e')
+    oval(e.aim.x, e.aim.y, r, r / 1.8, '#ff5532', 5)
+    oval(e.aim.x, e.aim.y, r * q, (r * q) / 1.8, cream, 3)
+    return
+  }
   if (e.pose !== 'slam' && e.pose !== 'wind') return
   const q = 1 - e.timer / e.wind
   const red = e.pose === 'slam'
@@ -394,10 +419,24 @@ function callout(f: Fight, de: boolean) {
   const bread = f.shots.find((s) => s.origin.kind === 'fox')
   if (bread)
     return show(bread.back ? (de ? 'Rückflug!' : 'Coming back!') : de ? 'Wurf!' : 'Throw!', '#ff835c')
-  if (boss?.pose === 'leap') return show(de ? 'Der Bumerang' : 'The boomerang')
+  if (boss?.kind === 'fox' && boss.pose === 'leap') return show(de ? 'Der Bumerang' : 'The boomerang')
+  const jumper = f.foes.find((e) => e.kind === 'rabbit' && e.pose === 'leap')
+  if (jumper) return show(de ? 'Sprung!' : 'Leap!', '#ff835c', 1 - jumper.timer / leapDuration)
   if (warning) {
     const q = 1 - warning.timer / warning.wind
     if (warning.pose === 'slam') {
+      if (warning.kind === 'rabbit' || warning.kind === 'pigeon')
+        return show(
+          warning.kind === 'rabbit'
+            ? de
+              ? 'Raus aus dem Kreis!'
+              : 'Leave the circle!'
+            : de
+              ? 'Staubwolke!'
+              : 'Dust cloud!',
+          '#ff835c',
+          q
+        )
       if (warning.kind === 'guard' && f.charge > 0) {
         if (f.charged && !f.chargeTarget) return show(de ? 'Näher ran!' : 'Move closer!')
         return show(
@@ -571,6 +610,26 @@ export function paint(f: Fight, de: boolean) {
   if (f.pickup) {
     glow(f.pickup.x, f.pickup.y - 28, 65, '#ffe690de', '#ffe89000')
     stamp('fisch', f.pickup.x, f.pickup.y - 6 + Math.sin(f.elapsed * 4) * 6, 48)
+  }
+  for (const cloud of f.clouds) {
+    const q = cloud.age / cloudDuration
+    const r = cloudRadius
+    c.save()
+    c.globalAlpha = cloud.hit ? 0.35 : Math.min(1, (1 - q) * 4)
+    oval(cloud.x, cloud.y, r, r / 1.8, '#731a095a')
+    oval(cloud.x, cloud.y, r, r / 1.8, '#ff6035', 4)
+    for (let i = 0; i < 16; i++) {
+      const a = i * 2.4 + q * 2
+      glow(
+        cloud.x + (Math.cos(a) * r * (i % 4)) / 4,
+        cloud.y - 36 + Math.sin(a) * 58 - q * 45,
+        67 + (i % 4) * 8,
+        i % 2 ? '#ffde97e0' : '#8c4a21dc',
+        '#e8bf7b00',
+        0.78
+      )
+    }
+    c.restore()
   }
   for (const e of f.foes) if (e.hp > 0) telegraph(e)
   for (const s of f.shots) {

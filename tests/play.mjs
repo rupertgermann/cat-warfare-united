@@ -38,6 +38,9 @@ function plan(id, run) {
     if (id === 0 && match.fx.some((o) => o.kind === 'finish')) capture('alley-finish')
     if (id === 2 && match.foes.some((o) => o.pose === 'slam' && o.timer < 0.83)) capture('scrapyard-charge')
     if (id === 2 && match.fx.some((o) => o.kind === 'break')) capture('scrapyard-break')
+    if (id === 3 && match.foes.some((e) => e.kind === 'rabbit' && e.pose === 'leap' && e.timer < 0.3))
+      capture('rabbit')
+    if (id === 4 && match.clouds.length) capture('dust-cloud')
     if (id === 6 && match.boss.pose === 'slam') capture('fox-windup')
     if (id === 6 && match.shots.some((s) => s.back)) capture('fox-return')
     if (id === 6 && match.boss.wave === 1 && match.boss.pose === 'stun' && match.boss.count === 0)
@@ -116,6 +119,9 @@ try {
   await press('close')
   await press('sound')
   await press('new')
+  await check('story')
+  await shot('opening')
+  await page.keyboard.press('Enter')
   await check('map')
   await shot('map')
   await page.setViewportSize({ width: 1366, height: 640 })
@@ -188,6 +194,24 @@ try {
     await advance(frames.slice(start))
     await idle(9)
     assert.deepEqual(errors, [])
+    await check('story')
+    if ([3, 5, 6, 9].includes(id)) await shot('comic-' + id)
+    for (let i = 0; i < 2; i++) {
+      assert.equal(
+        await page
+          .locator('.speech p')
+          .evaluateAll((nodes) => nodes.every((el) => el.clientHeight <= el.parentNode.clientHeight - 12)),
+        true,
+        'Speech overflow ' + id
+      )
+      await press('language')
+    }
+    await press('next')
+    if (id === 9) {
+      await check('credits')
+      await shot('credits')
+      await press('crown')
+    }
     await check(id === 9 ? 'won' : 'result')
     complete(s, id, found)
     if (id === 6) await shot('fox')
@@ -210,6 +234,7 @@ try {
   await press('home')
   await press('new')
   await press('reset')
+  await page.keyboard.press('Escape')
   await check('map')
   await page.getByText('0 / 10', { exact: false }).waitFor()
   assert.deepEqual(errors, [])

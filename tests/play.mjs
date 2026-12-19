@@ -143,15 +143,32 @@ try {
   await page.keyboard.press('Enter')
   await check('map')
   await shot('map')
+  // The resize event can arrive after setViewportSize resolves.
+  const checkFit = () =>
+    page.waitForFunction(
+      () => {
+        const { x, y, width, height } = document.querySelector('#stage').getBoundingClientRect()
+        return (
+          Math.abs(width - Math.min(innerWidth, (innerHeight * 16) / 9)) < 1 &&
+          Math.abs(width / height - 16 / 9) < 0.001 &&
+          Math.abs(2 * x + width - innerWidth) < 1 &&
+          Math.abs(2 * y + height - innerHeight) < 1
+        )
+      },
+      null,
+      { polling: 25 }
+    )
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await checkFit()
   await page.setViewportSize({ width: 1366, height: 640 })
+  await checkFit()
   await press('full')
   await page.waitForFunction(() => !!document.fullscreenElement, null, { polling: 50 })
-  const rect = await page.locator('#stage').boundingBox()
-  assert.ok(Math.abs(rect.width / rect.height - 16 / 9) < 0.001)
-  assert.ok(rect.x >= -1 && rect.y >= -1)
+  await checkFit()
   await press('full')
   await page.waitForFunction(() => !document.fullscreenElement, null, { polling: 50 })
   await page.setViewportSize({ width: 1440, height: 810 })
+  await checkFit()
   await press('ally-hound')
   await press('fight')
   await idle(7)

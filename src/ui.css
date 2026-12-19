@@ -10,9 +10,6 @@
 body {
   margin: 0;
   background: #100d0b;
-  display: grid;
-  place-items: center;
-  min-height: 100dvh;
   color: var(--ink);
   font:
     400 23px/1.26 Ink,
@@ -22,11 +19,13 @@ body {
 main {
   width: 1440px;
   height: 810px;
-  position: absolute;
+  position: fixed;
+  left: 50%;
+  top: 50%;
   isolation: isolate;
   overflow: hidden;
   background: var(--ink);
-  transform: scale(var(--scale));
+  transform: translate(-50%, -50%) scale(var(--scale));
   user-select: none;
 }
 canvas,

@@ -1,108 +1,173 @@
-# Cat Warfare United · 1.0.2
+# Cat Warfare United
 
-Eine Echtzeitkampagne für den Desktop. Zehn Straßen führen durch die Katzenschild-Gasse, den Fischhafen und den Königshof. An drei Abzweigungen entscheidest du, welchen Kampf du zuerst angehst. Bevor es weitergeht, musst du beide Wege freikämpfen.
+**English** · [Deutsch](README.de.md)
 
-**Neu in 1.0.2** · Das Spiel startet auf Englisch, wenn du noch keine Sprache gewählt hast. Eine gespeicherte Sprachwahl bleibt beim Update erhalten.
+![Tatters and her crew face the Rat King’s army in the alleys](docs/screenshots/title.webp)
 
-Die [Roadmap und das Prüfprotokoll](https://github.com/rupertgermann/cat-warfare-united/issues/1) dokumentieren alle [veröffentlichten Versionen](https://github.com/rupertgermann/cat-warfare-united/releases).
+**One loaf per paw.** That’s the Rat King’s new bridge toll. Grab an umbrella and help Tatters and her crew track down the missing bread carts. Breakfast is at stake.
 
-## Spielen
+Cat Warfare United is a side-scrolling beat ’em up for one player. Fight through ten streets and take on three optional missions in your desktop browser. The whole game runs offline in a single HTML file.
 
-1. Lade unter [Release 1.0.2](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.2) die Datei **Cat-Warfare-United-v1.0.2.zip** herunter und entpacke sie.
-2. Öffne **Cat Warfare United.html** in Chrome auf dem Desktop. Bilder, Musik, Effekte und Schrift stecken bereits in der Datei. Das Spiel läuft offline.
-3. Steht auf dem Titelbild **New game**, klicke oben rechts auf **DE** für Deutsch. Mit **EN** wechselst du zurück. Das Spiel merkt sich deine Wahl im Browser.
-4. Wähle **Neues Spiel**, einen Schwierigkeitsgrad und nach dem Prolog **Ins Viertel**. Klicke in der Katzenschild-Gasse auf **Kampf starten**. Mit **WASD** bewegst du dich, mit **J** schlägst du zu.
+**[Download v1.0.2 (ZIP)](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.2/Cat-Warfare-United-v1.0.2.zip)** · [Controls](#controls) · [Campaign](#campaign) · [Save files](#save-files) · [Build](#build) · [Support](#support)
 
-**English quick start** — Unzip the release and open **Cat Warfare United.html** in desktop Chrome. English is the default. If you previously chose German, select **EN** at the top right. Choose **New game**, pick a difficulty and enter the district. Move with **WASD**, strike with **J**, charge and release **K** to break shields, parry with **L** and roll with **Space**. Use **Save file** on the title screen to move a campaign between browsers.
+## Quick start
 
-Der Rattenkönig verlangt an der Brücke einen Laib Brot pro Pfote. Tatters und ihre Bande folgen den verschwundenen Brotwagen bis zum Palast. Die Geschichte beginnt mit einer Comicseite. Drücke die Eingabetaste oder klicke auf den roten Pinselstrich, um weiterzulesen. Nach dem Finale erreichst du über den Abspann die Gassenkrone.
+1. Unzip **Cat-Warfare-United-v1.0.2.zip** from [release 1.0.2](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.2). Open **Cat Warfare United.html** in desktop Chrome.
+2. If the title screen says **Neues Spiel**, select **EN** at the top right. Choose **New game** and a difficulty. Press **Enter** or click the red brushstroke to advance the comic.
+3. Choose **To the district**, then **Start fight** in **Cat Sign Alley**. Move with **WASD** and strike with **J**. When the yellow ring is almost full, tap **L** to parry, then hit **K** to counter.
 
-Wähle auf der Karte eine offene Sperre und einen Gefährten. Der Igel trifft über Schilde hinweg, der Hund fängt Treffer ab. Auf der Fuchsbrücke trittst du zum Duell an. Wenn du gewinnst, läuft der Fuchs zu dir über. In der Werkstatt kaufst du mit Schrott zusätzliche Herzen, stärkere Schläge oder schnelleren Wutaufbau. Jede Verbesserung gilt bis zum Ende der Kampagne.
+**Language** · Since 1.0.2, the game starts in English unless you’ve already chosen a language. Select **DE** at the top right for German or **EN** for English. The browser remembers your choice across updates.
 
-### Hauptquartier und Gebiete
+| Cat Sign Alley | Smugglers’ pier |
+| --- | --- |
+| ![Tatters counters a rat with her umbrella just after a parry](docs/screenshots/alley-en.webp) | ![Tatters and the Hedgehog fight on the pier as the tide timer counts down](docs/screenshots/pier-en.webp) |
 
-Der erste Sieg an einer Abzweigung bestimmt deinen Vorteil für die übrige Kampagne. Die Karte zeigt die Auswirkung vor dem Kampf. Hinter den Tonnen gibt es doppelten Schaden für zurückgeschlagene Dosen, auf dem Schrottplatz längere Schildbrüche. Im Hafen wählst du zwischen stärkerer Heilung und schnelleren Rollen, am Königshof zwischen zusätzlicher Wut und weniger Verstärkung für den König.
+## Controls
 
-Unten rechts auf der Karte öffnest du das Hauptquartier. Es wächst vom Hinterhof zur freien Stadt. Für je drei Schrott lernst du dort mit dem Igel einen doppelt starken Schlag, mit dem Hund eine schnellere Deckung oder mit dem Fuchs einen Angriff auf mehrere Gegner.
-
-Die drei Sterne auf der Karte sind freiwillig. Im **Vorratskeller** findest du eine Brotzeit, die dich einmal pro Straße vor dem K. o. rettet. Am **Schmugglersteg** bleiben 115 Sekunden bis zur Flut. Der Silbergriff verkürzt danach das Aufladen von K. Im **Glockenturm** bewachen drei Anführer die Sturmglocke für eine stärkere Rally. Offene Aufträge kannst du nach der Krönung im Hauptquartier nachholen. Ihre Zeit und Niederlagen fließen nicht in die Hauptkampagne ein.
-
-### Schwierigkeit, Bestzeiten und Ton
-
-Wähle zu Beginn **Leicht** für zwei zusätzliche Herzen und längere Warnungen, **Normal** für fünf Herzen oder **Schwer** für kürzere Warnungen und härtere Treffer. Über die Regler oben rechts und im Pausenmenü stellst du Musik und Effekte getrennt ein. Der Lautsprecher schaltet beides stumm.
-
-Wähle eine bereits gewonnene Straße auf der Karte für eine **Revanche**. Pro Schwierigkeitsgrad und Straße bleibt die schnellste Siegerzeit erhalten, auch über einen neuen Durchlauf hinweg. Eine Revanche verändert weder deine Gebiete und Belohnungen noch die Kampagnenzeit. Die Uhr bei der Krönung summiert beendete Versuche der zehn Hauptmissionen bis zum ersten Sieg je Straße. Pausen, Menüs, Comics und abgebrochene Versuche zählen nicht mit.
-
-### Steuerung
-
-| Tastatur oder Maus | Standard-Gamepad | Aktion |
+| Keyboard or mouse | Gamepad | Action |
 | --- | --- | --- |
-| WASD oder Pfeiltasten | Linker Stick oder Steuerkreuz | In der Gasse bewegen |
-| J oder linke Maustaste | A | Leicht zuschlagen, für eine Serie halten. Mit einer Richtung nachrücken |
-| K oder rechte Maustaste | X | Schwer zuschlagen. Zum Schildbruch auf den Gegner zugehen, halten und bei „LOS!“ loslassen |
-| J · J · J → K | A · A · A → X | Drei leichte Treffer landen, dann schwer abschließen |
-| L oder Umschalt | LB | Blocken. Direkt vor dem Treffer drücken, um zu parieren |
-| Leertaste | B | Rollen. Bei roter Warnung ausweichen |
-| I | Y | Rundumschlag für eine Wutmarke |
-| U | RB | Gemeinsamer Angriff für drei Wutmarken, außer im Duell |
-| Esc | Start | Pausieren und fortsetzen |
-| ↑ ↓, Enter, Esc | ↑ ↓, A, B | Menüauswahl, bestätigen, zurück |
-| ← → | ← → | Auf der Karte die Straße wechseln, im Tonmenü die Lautstärke ändern |
+| WASD or arrow keys | Left stick or D-pad | Move along the street or change lanes. |
+| J or left click | A | Strike. Hold for a series of light attacks and steer to close the gap. |
+| K or right click | X | Hit hard. To break a shield, hold as you approach and release at **NOW!** |
+| J · J · J → K | A · A · A → X | Land three light hits, then finish with a heavy attack. |
+| L or Shift | LB | Hold to block. Tap just before impact to parry. |
+| Space | B | Roll to dodge a red attack. |
+| I | Y | Spin attack. Costs one rage mark. |
+| U | RB | Rally the crew for three rage marks. Unavailable in a duel. |
+| Esc | Start | Pause or resume. |
+| ↑ ↓, Enter, Esc | ↑ ↓, A, B | Navigate menus, confirm or go back. |
+| ← → | ← → | Select a street on the map or adjust the volume in sound settings. |
 
-Drücke eine Taste am angeschlossenen Gamepad, damit der Browser es erkennt. X öffnet auf der Karte direkt das Hauptquartier. Die Belegung folgt dem Standardlayout der Gamepad-API mit A unten, B rechts, X links und Y oben. Bei gesperrtem Ton einmal ins Spiel klicken. Für den Dateidialog beim Laden einer Sicherung verwende Maus oder Tastatur.
+**Gamepad** · Press a button so the browser detects the controller. On a standard layout, the D-pad is on the left. Of the four face buttons, A is at the bottom, B on the right, X on the left and Y at the top. On the map, X opens **Headquarters**. Use the mouse or keyboard for the backup file picker.
 
-Die Katze zielt auf den nächsten Gegner. Drei goldene Punkte am Boden zeigen an, dass du die Kombo abschließen kannst. Sobald der Weg frei ist, geh nach rechts. Zertrümmere die mit Sternchen markierten Kisten und Fässer mit J. Laufe zum Fisch, um dich zu heilen. Einmal pro Straße steckt ein Stück Schrott in den Vorräten. Es zählt erst beim Sieg. Schlage die Barrikade mit K oder drei leichten Hieben ein. Ein Stern über einem Gegner markiert einen Anführer. Bei halber Lebensenergie ruft er Verstärkung, wirft eine zweite Dose oder stürmt zweimal.
+**Sound** · The controls at the top right and in the pause menu adjust music and effects separately. The speaker mutes both. If the browser blocks audio, click inside the game once.
 
-### Aufträge unterwegs
+## Campaign
 
-- **Brotkisten** — Öffne alle drei Kisten mit einem Baguette darüber. Zwei leichte Schläge oder ein schwerer reichen pro Kiste. Jede gibt dir Wut. Sobald die Gruppe besiegt und das Brot geborgen ist, rückt die nächste Welle an.
-- **Krähenalarm** — Wenn der Alarmhinweis erscheint, schlage eine heranfliegende Dose mit J zurück oder pariere sie mit L. So bleibt die zweite Welle in diesem Abschnitt aus.
-- **Weggabelung** — Manche Sperren im Königshof tragen zwei Schilder. Bewege dich nach oben zu den Vögeln oder nach unten zu den Schildträgern. Der letzte Schlag auf die Sperre legt fest, welche Gruppe dir im nächsten Abschnitt begegnet.
+Choose **Easy** for two extra hearts and longer warnings, **Normal** for five hearts or **Hard** for shorter warnings and harder hits. Pick an open street and a companion on the district map. Follow the bread carts from Cat Sign Alley through Fish Harbour to the Royal Court. After the final comic and credits, claim the **Alley Crown**.
 
-### Die wichtigsten Kämpfe
+### Which street first?
 
-- **Katzenschild-Gasse** — Drücke L kurz bevor der gelbe Ring voll ist. Eine Parade oder eine Rolle durch einen Treffer eröffnet für 1,2 Sekunden einen stärkeren Konter mit J oder K.
-- **Schrottplatz** — Brich mit einem aufgeladenen Schlag den Schild des Waschbären oder rolle aus der roten Spur. Das gesprungene Schild und der Ring zeigen, wie lange seine Deckung offen ist.
-- **Fischhafen** — Lauf beim Sprung der Hasen aus dem roten Kreis. Eine Taube kann dort eine Staubwolke hinterlassen. Rolle durch die Wolke oder warte, bis sie sich auflöst. Rübe und Frau Feder setzen im zweiten Teil des Kampfes gleich zweimal an.
-- **Fuchsbrücke** — Das Duell geht über drei Brückenabschnitte. Ab dem zweiten springt der Fuchs bei halber Lebensenergie zurück und wirft sein Baguette. Rolle durch den Wurf und beim Rückflug seitlich aus der Spur. Nutze die Pause beim Fangen.
-- **Königshof** — Der Rattenkönig ruft zweimal Verstärkung. Im letzten Drittel folgen zwei Stampfer direkt aufeinander. Spare die zweite Rolle für den zweiten Ring auf.
+At each of the three forks, you need to win both streets to move on. **Your first win decides which bonus you keep for the rest of the campaign.** The map shows the bonus before you fight.
 
-### Speichern und aktualisieren
+| District | Bonus for winning a street first |
+| --- | --- |
+| The alleys | **Bin Row** · Deflected cans deal double damage.<br>**Scrapyard** · Shields stay broken for one extra second. |
+| Fish Harbour | **Fish Market** · Fish heal one extra heart.<br>**Fishbone Yard** · Recover faster after a roll. |
+| Royal Court | **Lantern Lane** · Gain a rage mark at every stop.<br>**Crown Guard** · The king can only call one helper per wave. |
 
-Der Browser speichert Siege, K. o., Bestzeiten, Käufe und Gefährtenwahl lokal. Ein unterbrochener Kampf beginnt von vorn. Ein neuer Durchlauf ersetzt nach Bestätigung und Wahl der Schwierigkeit die Kampagne. Die Bestzeiten bleiben bestehen. Ändert sich der Stand in einem zweiten Tab, fordert das Spiel dich zum Neuladen auf.
+| District map | Lantern Lane |
+| --- | --- |
+| ![Lantern Lane selected on the district map with the Fox ready to fight](docs/screenshots/district-en.webp) | ![Tatters at a barricade with signs for the birds on the roofs and the shields at the gate](docs/screenshots/lantern-lane-en.webp) |
 
-**Update von einer früheren Version** — Schließe das Spiel. Ersetze die bisherige **Cat Warfare United.html** am selben Dateipfad und öffne sie im selben Browserprofil. So kann das Spiel deinen bisherigen Spielstand lesen.
+### Workshop and headquarters
 
-**Sicherung ab 1.0** — Wähle auf dem Titelbild **Spielstand → Sicherung speichern**. Über **Spielstand → Datei auswählen** kannst du die JSON-Datei auch in einem anderen Ordner oder Browser laden. Prüfe Schwierigkeit, Siege und Zeit in der Vorschau. Erst **Sicherung laden** ersetzt Kampagne und Bestzeiten. Abbrechen und ungültige Dateien lassen den Stand unverändert. Sperrt der Browser den lokalen Speicher, sichere deinen Fortschritt vor dem Schließen des Tabs als Datei.
+Spend scrap in the **Workshop** for more hearts, stronger heavy attacks or faster rage gain. Upgrades last for the whole campaign. Open **Headquarters** at the bottom right of the map to see your backyard grow into a free city. Training costs three scrap per companion.
 
-## Entwicklung
+| Companion | In a fight | After training |
+| --- | --- | --- |
+| Hedgehog | Breaks shields with a flail. | Hits twice as hard. |
+| Hound | Blocks one regular hit every four seconds. Dodge red attacks yourself. | Ready to block again after 2.5 seconds. |
+| Fox | Joins after the duel on Fox Bridge. Interrupts enemies with quick jabs. | Hits several enemies at once. |
 
-Mit Node 24 oder neuer und installiertem Google Chrome für den Browsertest im Projektordner ausführen.
+### Optional missions
+
+The three stars on the map mark side missions. You can finish them from **Headquarters** after the coronation. Their times and defeats don’t count toward the main campaign.
+
+- **The pantry** · Find a snack that revives you once per street with two hearts.
+- **Smugglers’ pier** · Beat the smugglers before high tide in 115 seconds. The silver grip cuts the charge time for **K** by a quarter.
+- **Bell tower** · Defeat three captains to ring the alarm bell. Your rally deals three more points of damage.
+
+## Combat tips
+
+Tatters aims at the nearest enemy. Three gold dots on the ground mean you can finish a combo with **K**. A star above an enemy marks a captain. At half health, captains call for help or repeat their special attack. Watch for a second can, charge, leap or dust cloud.
+
+Once the street is clear, move right. Smash star-marked crates and barrels with **J**. Walk over a fish to heal. One stash per street holds scrap that you keep if you win. Break the barricade with **K** or three light hits.
+
+### Street objectives
+
+- **Bread crates** · Look for the baguette above each of the three crates. Two light hits or one heavy hit open a crate and give you rage. Clear the enemies and recover all the bread to trigger the next wave.
+- **Crow alarm** · When the warning appears, bat a flying can back with **J** or parry it with **L**. That prevents a second wave at this stop.
+- **Fork in the road** · Some barricades in the Royal Court have two signs. Move up for birds on the rooftops or down for shield bearers at the gate. Your position on the final hit decides who you face next.
+
+### Key fights
+
+- **Cat Sign Alley** · Parry with **L** just before the yellow ring fills or roll through a hit. You have 1.2 seconds to land a stronger counter with **J** or **K**.
+- **Scrapyard** · Break the raccoon’s shield with a charged strike or roll out of the red lane. The cracks and the ring show how long the shield stays down.
+- **Fish Harbour** · When a rabbit jumps, get out of the red circle. Roll through the pigeon’s dust cloud or wait for it to clear. Turnip and Mrs Feather attack twice in a row in the second half of their fights.
+- **Fox Bridge** · The duel spans three sections. From the second section on, the Fox leaps back at half health and throws his baguette. Roll through the throw, step out of its return path and strike as he catches it.
+- **Rat King’s Court** · The king calls for reinforcements twice. In the last third of the fight, he stomps twice in a row. Save your second roll for the second ring.
+
+| Fox Bridge | Rat King’s Court |
+| --- | --- |
+| ![The Fox’s baguette flies back along the red lane as Tatters attacks](docs/screenshots/fox-bridge-en.webp) | ![A red circle warns Tatters and the Fox of the Rat King’s double stomp](docs/screenshots/rat-king-en.webp) |
+
+## Save files
+
+Your browser stores victories, knockouts, best times, purchases and your choice of companion locally. An interrupted fight restarts from the beginning. Starting a new game replaces the campaign once you confirm and choose a difficulty. Best times carry over. If a second tab changes the save, the game asks you to reload.
+
+**Before updating** · If you’re running version 1.0 or later, choose **Save file → Download backup** on the title screen. Close the game, replace **Cat Warfare United.html** at the same path and reopen it in the same browser profile. If the browser blocks local storage, download a backup before closing the tab.
+
+**Moving to another browser or folder** · Import the JSON backup via **Save file → Choose file**. Check the difficulty, victories and time in the preview. Only **Load backup** replaces your campaign and best times. Cancelling or choosing an invalid file leaves your save intact.
+
+### Replays and best times
+
+Select a street you’ve won and choose **Play again**. The game keeps your fastest win for each street and difficulty. Replays leave territories, rewards and the campaign clock untouched.
+
+The time at the coronation includes completed attempts on the ten main streets up to and including the first win on each. Pauses, menus, comics and abandoned attempts don’t count.
+
+## Build
+
+To build from source, install Git, Node.js 24 or newer and npm. The repository includes all required artwork, fonts and audio in `art/`.
 
 ```sh
+git clone https://github.com/rupertgermann/cat-warfare-united.git
+cd cat-warfare-united
 npm ci
-npm run check
 npm run build
+```
+
+Open **Cat Warfare United.html** in the project root. The file embeds the game, images, fonts, music and sound effects. You can copy it to another computer and play offline without a server. On macOS, `npm start` builds and opens the file in one step.
+
+### Tests
+
+Run these commands after the build. The browser test requires Google Chrome.
+
+```sh
+npm run check
 npm run test:browser
 ```
 
-Auf macOS baut und öffnet `npm start` die Datei. Die HTML-Datei ist ein lokales Build-Ergebnis. Editiere die Quellen in `src/`. Die Tests prüfen alle acht Reihenfolgen auf der Karte, gezielte Kampfregeln und alle 13 Siege ohne Käufe. Der Chrome-Test spielt offline eine Route mit Werkstattkäufen über Tastatur und Menüs bei kontrolliertem Zeittakt. Eine Revanche läuft mit einem simulierten Standard-Gamepad. Danach prüft der Test das Sichern, Abbrechen und Wiederherstellen des erspielten Stands. Screenshots und die Testsicherung landen unter `artifacts/`.
+- `npm run check` checks TypeScript and runs the rule tests. They cover all eight route orders, combat mechanics and victories in all 13 missions without purchases.
+- `npm run test:browser` plays a full campaign offline in Chrome using keyboard input and menus, including workshop purchases. It runs a replay with a simulated standard gamepad, then checks backup, cancellation and restore. Screenshots and the test backup go into `artifacts/`.
 
-- `src/campaign.ts` enthält Wege, Gegnergruppen, Werkstatt und Spielstandsprüfung.
-- `src/streets.ts` beschreibt die 48 Haupt- und zehn Nebenabschnitte mit ihren Wellen, Anführern und Vorräten.
-- `src/story.ts` enthält den Prolog und die 13 Comicseiten der Missionen in beiden Sprachen.
-- `src/fight.ts` simuliert den Kampf in 60 Schritten pro Sekunde.
-- `src/render.ts` zeichnet Kulissen, Figuren und Treffer auf das Canvas.
-- `src/main.ts`, `src/map.ts`, `src/input.ts`, `src/ui.css` und `src/media.ts` steuern Szenen, Karte, Eingaben, Speichern und Audio.
+### Source files
 
-## Herkunft
+Edit the files in `src/` and rebuild to see your changes. The next build overwrites the generated HTML file.
 
-Dies ist eine eigenständige Browserkampagne mit eigenem Speicherformat. Die drei älteren Projekte bleiben separat spielbar. Ihre Spielstände sind unabhängig.
-
-| Lokales Original | Übernommen |
+| File | Purpose |
 | --- | --- |
-| `catWarfare-streetfight` · `8c9550d` | Die spielbare Unity-Fassung aus `brainstorming/unity-probe/projekt` liefert die seitlichen Bildfolgen, Häuser, Pflaster, Titelbild, Anzeigen und Effekte. Die zehn Gegnergruppen und die Schirmsteuerung stammen aus `Level.cs`. |
-| `catWarfare` · `4b783fc` | Viertel mit abzweigenden Wegen, Gefährtenwahl, Schrott, Porträts, Papier, Straßenansichten, Illustrationen aus `assets/concepts` und Audioclips. Die Karte verbindet hier Echtzeitkämpfe. |
-| `catWarfare-3d` · `2ee1304` | Vier Remiqora-Musikstücke und Kampfsounds aus `game/audio`. Missionsbelohnungen, dauerhafte Verbesserungen und die Gassenkrone orientieren sich an Gutter Kings. |
+| `src/campaign.ts` | Routes, enemy groups, the workshop and save validation. |
+| `src/streets.ts` | Waves, captains and supplies across 48 main stops and ten optional stops. |
+| `src/story.ts` | The prologue and 13 mission comics in English and German. |
+| `src/fight.ts` | Combat simulation at 60 steps per second. |
+| `src/render.ts` | Backgrounds, characters and hits on the 2D canvas. |
+| `src/main.ts`, `src/map.ts`, `src/input.ts`, `src/ui.css`, `src/media.ts` | Scenes, the map, controls, interface, saving and audio. |
 
-Die fertigen Medien in `art/` genügen für den Build. Nur für einen erneuten Import aus den drei lokalen Geschwisterordnern dient `tools/pack-art.sh`. Er benötigt cwebp, ffmpeg und die bei catWarfare installierte Skranji-Schrift. Die Schriftlizenz steht in `FONT-LICENSE.txt` und im Offline-Build.
+## Origins and credits
+
+Cat Warfare United is a standalone campaign with its own save format. The three original games remain playable separately and keep their own saves.
+
+| Original project and revision | What it contributed |
+| --- | --- |
+| `catWarfare-streetfight` · `8c9550d` | The playable Unity build in `brainstorming/unity-probe/projekt` supplied the side-view animation frames, houses, paving, title art, HUD and effects. The ten enemy groups and umbrella controls come from `Level.cs`. |
+| `catWarfare` · `4b783fc` | Branching districts, companions, scrap, portraits, paper textures, street scenes, illustrations from `assets/concepts` and audio clips. The district map now connects real-time fights. |
+| `catWarfare-3d` · `2ee1304` | Four music tracks by Remiqora and combat sounds from `game/audio`. Gutter Kings inspired the mission rewards, permanent upgrades and Alley Crown. |
+
+Only use `tools/pack-art.sh` to reimport media from the three original projects in sibling directories. It replaces files in `art/` and `FONT-LICENSE.txt`. It requires `cwebp`, `ffmpeg` and the Skranji font installed in `catWarfare`. The [font license](FONT-LICENSE.txt) is also embedded in the offline game.
+
+## Support
+
+Support development on [Patreon](https://patreon.com/rupertgermann) or [Buy Me a Coffee](https://buymeacoffee.com/rupertgermann).
+
+[All releases](https://github.com/rupertgermann/cat-warfare-united/releases) · [Roadmap and test results](https://github.com/rupertgermann/cat-warfare-united/issues/1)

@@ -218,8 +218,29 @@ export const upgrades: Record<Upgrade, { label: Pair; cost: number }> = {
   power: { label: ['+1 Schaden mit K', '+1 heavy damage'], cost: 3 },
   rage: { label: ['+40 % Wut', '+40% rage'], cost: 2 },
 }
+export const levels = {
+  easy: {
+    name: ['Leicht', 'Easy'],
+    description: ['Zwei zusätzliche Herzen und längere Warnungen.', 'Two extra hearts and longer warnings.'],
+  },
+  normal: {
+    name: ['Normal', 'Normal'],
+    description: [
+      'Fünf Herzen. Konter und Rollen zahlen sich aus.',
+      'Five hearts. Counters and rolls pay off.',
+    ],
+  },
+  hard: {
+    name: ['Schwer', 'Hard'],
+    description: ['Kürzere Warnungen und härtere Treffer.', 'Shorter warnings and harder hits.'],
+  },
+} satisfies Record<string, { name: Pair; description: Pair }>
+export type Difficulty = keyof typeof levels
+type Records = Record<Difficulty, Partial<Record<number, number>>>
 
 export interface Campaign {
+  difficulty: Difficulty
+  best: Records
   wins: number[]
   finds: number[]
   trained: Ally[]
@@ -228,11 +249,25 @@ export interface Campaign {
   falls: number
   seconds: number
 }
-export function fresh(): Campaign {
-  return { wins: [], finds: [], trained: [], crew: 'hedgehog', perks: [], falls: 0, seconds: 0 }
+export function fresh(
+  difficulty: Difficulty = 'normal',
+  best: Records = { easy: {}, normal: {}, hard: {} }
+): Campaign {
+  return {
+    difficulty,
+    best,
+    wins: [],
+    finds: [],
+    trained: [],
+    crew: 'hedgehog',
+    perks: [],
+    falls: 0,
+    seconds: 0,
+  }
 }
 export const available = (s: Campaign, i: number) =>
   !!missions[i] && !s.wins.includes(i) && missions[i].requires.every((id) => s.wins.includes(id))
+export const playable = (s: Campaign, id: number) => s.wins.includes(id) || available(s, id)
 export const reward = (i: number) => (i === 6 || i === 9 ? 3 : 1)
 export const scrap = (s: Campaign) =>
   s.wins.reduce((sum, id) => sum + reward(id), s.finds.length) -
@@ -259,6 +294,23 @@ export function complete(s: Campaign, id: number, found = false) {
   return true
 }
 
+// Replays compete with the best for this difficulty. They never change route,
+// party, campaign clock or rewards, even if a different cache was opened.
+export function finishMission(s: Campaign, id: number, won: boolean, found: boolean, seconds: number) {
+  if (!playable(s, id)) throw Error('Locked mission')
+  const replay = s.wins.includes(id)
+  const best = s.best[s.difficulty]
+  const previous = best[id]
+  const improved = won && (previous === undefined || seconds < previous)
+  if (!replay && id < coreCount) {
+    s.seconds += seconds
+    if (!won) s.falls++
+  }
+  if (won && !replay) complete(s, id, found)
+  if (improved) best[id] = seconds
+  return { replay, improved, previous }
+}
+
 export function restore(raw: string | null): Campaign | null {
   if (!raw) return null
   try {
@@ -275,6 +327,28 @@ export function restore(raw: string | null): Campaign | null {
     )
       return null
     const s = fresh()
+    if (data.difficulty !== undefined) {
+      if (typeof data.difficulty !== 'string' || !Object.hasOwn(levels, data.difficulty)) return null
+      s.difficulty = data.difficulty
+    }
+    if (data.best !== undefined) {
+      if (!data.best || typeof data.best !== 'object' || Array.isArray(data.best)) return null
+      for (const [key, record] of Object.entries(data.best)) {
+        if (!Object.hasOwn(levels, key) || !record || typeof record !== 'object' || Array.isArray(record))
+          return null
+        for (const [id, value] of Object.entries(record)) {
+          if (
+            !missions[+id] ||
+            String(+id) !== id ||
+            typeof value !== 'number' ||
+            !Number.isFinite(value) ||
+            value <= 0
+          )
+            return null
+          s.best[key as Difficulty][+id] = value
+        }
+      }
+    }
     for (const id of data.wins) if (!Number.isInteger(id) || !complete(s, id)) return null
     // Older versions have no hidden scrap.
     if (data.finds !== undefined) {

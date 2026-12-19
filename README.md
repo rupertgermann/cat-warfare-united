@@ -1,4 +1,4 @@
-# Cat Warfare United · 0.5
+# Cat Warfare United · 0.9
 
 Eine Echtzeitkampagne für den Desktop. Zehn Straßen führen durch die Katzenschild-Gasse, den Fischhafen und den Königshof. An drei Abzweigungen entscheidest du, welchen Kampf du zuerst angehst. Bevor es weitergeht, musst du beide Wege freikämpfen.
 
@@ -18,21 +18,31 @@ Der erste Sieg an einer Abzweigung bestimmt deinen Vorteil für die übrige Kamp
 
 Unten rechts auf der Karte öffnest du das Hauptquartier. Es wächst vom Hinterhof zur freien Stadt. Für je drei Schrott lernst du dort mit dem Igel einen doppelt starken Schlag, mit dem Hund eine schnellere Deckung oder mit dem Fuchs einen Angriff auf mehrere Gegner.
 
-Die drei Sterne auf der Karte sind freiwillig. Im **Vorratskeller** findest du eine Brotzeit, die dich einmal pro Straße vor dem K. o. rettet. Am **Schmugglersteg** bleiben 115 Sekunden bis zur Flut. Der Silbergriff verkürzt danach das Aufladen von K. Im **Glockenturm** bewachen drei Anführer die Sturmglocke für eine stärkere Rally. Offene Aufträge kannst du nach der Krönung im Hauptquartier nachholen. Ihre Zeit und Niederlagen zählen separat von der Hauptkampagne.
+Die drei Sterne auf der Karte sind freiwillig. Im **Vorratskeller** findest du eine Brotzeit, die dich einmal pro Straße vor dem K. o. rettet. Am **Schmugglersteg** bleiben 115 Sekunden bis zur Flut. Der Silbergriff verkürzt danach das Aufladen von K. Im **Glockenturm** bewachen drei Anführer die Sturmglocke für eine stärkere Rally. Offene Aufträge kannst du nach der Krönung im Hauptquartier nachholen. Ihre Zeit und Niederlagen fließen nicht in die Hauptkampagne ein.
+
+### Schwierigkeit, Bestzeiten und Ton
+
+Wähle zu Beginn **Leicht** für zwei zusätzliche Herzen und längere Warnungen, **Normal** für fünf Herzen oder **Schwer** für kürzere Warnungen und härtere Treffer. Über die Regler oben rechts und im Pausenmenü stellst du Musik und Effekte getrennt ein. Der Lautsprecher schaltet beides stumm.
+
+Wähle eine bereits gewonnene Straße auf der Karte für eine **Revanche**. Pro Schwierigkeitsgrad und Straße bleibt die schnellste Siegerzeit erhalten, auch über einen neuen Durchlauf hinweg. Eine Revanche verändert weder deine Gebiete und Belohnungen noch die Kampagnenzeit. Die Uhr bei der Krönung summiert beendete Versuche der zehn Hauptmissionen bis zum ersten Sieg je Straße. Pausen, Menüs, Comics und abgebrochene Versuche zählen nicht mit.
 
 ### Steuerung
 
-| Eingabe | Aktion |
-| --- | --- |
-| WASD oder Pfeiltasten | In der Gasse bewegen |
-| J oder linke Maustaste | Leicht zuschlagen, für eine Serie halten. Mit den Richtungstasten nachrücken |
-| K oder rechte Maustaste | Schwer zuschlagen. Zum Schildbruch auf den Gegner zugehen, halten und bei „LOS!“ loslassen |
-| J · J · J → K | Drei leichte Treffer landen, dann K für einen starken Abschluss mit zusätzlicher Wut antippen |
-| L oder Umschalt | Blocken. Direkt vor dem Treffer drücken, um zu parieren |
-| Leertaste | Rollen. Bei roter Warnung ausweichen |
-| I | Rundumschlag für eine Wutmarke |
-| U | Gemeinsamer Angriff für drei Wutmarken, außer im Duell |
-| Esc | Pausieren und fortsetzen |
+| Tastatur oder Maus | Standard-Gamepad | Aktion |
+| --- | --- | --- |
+| WASD oder Pfeiltasten | Linker Stick oder Steuerkreuz | In der Gasse bewegen |
+| J oder linke Maustaste | A | Leicht zuschlagen, für eine Serie halten. Mit einer Richtung nachrücken |
+| K oder rechte Maustaste | X | Schwer zuschlagen. Zum Schildbruch auf den Gegner zugehen, halten und bei „LOS!“ loslassen |
+| J · J · J → K | A · A · A → X | Drei leichte Treffer landen, dann schwer abschließen |
+| L oder Umschalt | LB | Blocken. Direkt vor dem Treffer drücken, um zu parieren |
+| Leertaste | B | Rollen. Bei roter Warnung ausweichen |
+| I | Y | Rundumschlag für eine Wutmarke |
+| U | RB | Gemeinsamer Angriff für drei Wutmarken, außer im Duell |
+| Esc | Start | Pausieren und fortsetzen |
+| ↑ ↓, Enter, Esc | ↑ ↓, A, B | Menüauswahl, bestätigen, zurück |
+| ← → | ← → | Auf der Karte die Straße wechseln, im Tonmenü die Lautstärke ändern |
+
+Drücke eine Taste am angeschlossenen Gamepad, damit der Browser es erkennt. X öffnet auf der Karte direkt das Hauptquartier. Die Belegung folgt dem Standardlayout der Gamepad-API mit A unten, B rechts, X links und Y oben. Bei gesperrtem Ton einmal ins Spiel klicken.
 
 Die Katze zielt auf den nächsten Gegner. Drei goldene Punkte am Boden zeigen an, dass du die Kombo abschließen kannst. Sobald der Weg frei ist, geh nach rechts. Zertrümmere die mit Sternchen markierten Kisten und Fässer mit J. Laufe zum Fisch, um dich zu heilen. Einmal pro Straße steckt ein Stück Schrott in den Vorräten. Es zählt erst beim Sieg. Schlage die Barrikade mit K oder drei leichten Hieben ein. Ein Stern über einem Gegner markiert einen Anführer. Bei halber Lebensenergie ruft er Verstärkung, wirft eine zweite Dose oder stürmt zweimal.
 
@@ -57,14 +67,14 @@ npm run build
 npm run test:browser
 ```
 
-Auf macOS baut und öffnet `npm start` die Datei. Die HTML-Datei ist ein lokales Build-Ergebnis. Editiere die Quellen in `src/`. Die Tests prüfen alle acht Reihenfolgen auf der Karte, gezielte Kampfregeln und alle zehn Siege ohne Käufe. Der Chrome-Test spielt eine Route mit Werkstattkäufen über Tastatur und Menüs bei kontrolliertem Zeittakt. Er verändert keine Spielwerte und setzt keine Siege ein. Screenshots von Parade, Schildbruch, Fuchsduell und Finale landen unter `artifacts/`.
+Auf macOS baut und öffnet `npm start` die Datei. Die HTML-Datei ist ein lokales Build-Ergebnis. Editiere die Quellen in `src/`. Die Tests prüfen alle acht Reihenfolgen auf der Karte, gezielte Kampfregeln und alle 13 Siege ohne Käufe. Der Chrome-Test spielt eine Route mit Werkstattkäufen über Tastatur und Menüs bei kontrolliertem Zeittakt. Eine Revanche läuft mit einem simulierten Standard-Gamepad. Der Test verändert keine Spielwerte und setzt keine Siege ein. Screenshots landen unter `artifacts/`.
 
 - `src/campaign.ts` enthält Wege, Gegnergruppen, Werkstatt und Spielstandsprüfung.
 - `src/streets.ts` beschreibt die 48 Haupt- und zehn Nebenabschnitte mit ihren Wellen, Anführern und Vorräten.
 - `src/story.ts` enthält den Prolog und die 13 Comicseiten der Missionen in beiden Sprachen.
 - `src/fight.ts` simuliert den Kampf in 60 Schritten pro Sekunde.
 - `src/render.ts` zeichnet Kulissen, Figuren und Treffer auf das Canvas.
-- `src/main.ts`, `src/map.ts`, `src/ui.css` und `src/media.ts` steuern Szenen, Karte, Eingaben, Speichern und Audio.
+- `src/main.ts`, `src/map.ts`, `src/input.ts`, `src/ui.css` und `src/media.ts` steuern Szenen, Karte, Eingaben, Speichern und Audio.
 
 ## Herkunft
 

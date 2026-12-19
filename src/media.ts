@@ -23,14 +23,23 @@ let current = ''
 let active = false
 let muted = false
 let paused = false
+let musicGain = 0.3
+let effectGain = 0.6
 const pool = new Map<string, HTMLAudioElement[]>()
+const gain = (key: string) => effectGain * (key === 'click' ? 0.45 : 1)
+export function mix(track: number, effects: number) {
+  musicGain = track / 100
+  effectGain = effects / 100
+  if (music) music.volume = musicGain
+  for (const [key, variants] of pool) for (const a of variants) a.volume = gain(key)
+}
 function play(a: HTMLAudioElement) {
   void a.play().catch(() => {
     /* Browsers require a user gesture for audio. */
   })
 }
 export function audioOn() {
-  if (!active && !muted && music) play(music)
+  if (!muted && !paused && music?.paused) play(music)
   active = true
 }
 export function soundtrack(track: string) {
@@ -39,7 +48,7 @@ export function soundtrack(track: string) {
   current = track
   music = new Audio(media[track])
   music.loop = true
-  music.volume = 0.29
+  music.volume = musicGain
   if (active && !muted && !paused) play(music)
 }
 export function volume(off: boolean, halt = false) {
@@ -51,7 +60,7 @@ export function volume(off: boolean, halt = false) {
   } else if (active && music) play(music)
 }
 export function sound(key: string) {
-  if (muted || paused || !active) return
+  if (muted || paused || !active || !effectGain) return
   const variants = pool.get(key) ?? []
   let a = variants.find((v) => v.paused)
   if (!a) {
@@ -60,7 +69,7 @@ export function sound(key: string) {
     variants.push(a)
     pool.set(key, variants)
   }
-  a.volume = key === 'click' ? 0.28 : 0.62
+  a.volume = gain(key)
   a.currentTime = 0
   play(a)
 }

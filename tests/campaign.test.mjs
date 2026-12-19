@@ -13,6 +13,7 @@ import {
   hqLevel,
   firstWin,
   progress,
+  finishMission,
 } from '../src/campaign.ts'
 
 test('both branches must be cleared, rewards cannot be collected twice', () => {
@@ -63,9 +64,30 @@ test('locked companions, forged progression and broken saves are rejected', () =
     { wins: [0], finds: [0, 0] },
     { wins: [0], finds: [1] },
     { seconds: -1 },
+    { difficulty: 'fantasy' },
+    { best: { easy: { 99: 7 } } },
+    { best: { hard: { 1: -7 } } },
   ])
     assert.equal(restore(JSON.stringify({ ...run, ...bad })), null)
   assert.equal(restore('broken'), null)
+})
+
+test('Replays preserve the campaign, keep only faster wins and separate records by difficulty', () => {
+  const run = fresh()
+  for (let id = 0; id <= 6; id++) finishMission(run, id, true, false, 75)
+  run.crew = 'hound'
+  const old = structuredClone(run)
+  assert.ok(finishMission(run, 6, false, true, 26).replay)
+  assert.equal(finishMission(run, 6, true, true, 85).improved, false)
+  assert.deepEqual(run, old)
+  assert.ok(finishMission(run, 6, true, true, 53).improved)
+  old.best.normal[6] = 53
+  assert.deepEqual(run, old)
+  const hard = fresh('hard', run.best)
+  finishMission(hard, 0, true, false, 95)
+  assert.equal(hard.best.hard[0], 95)
+  assert.equal(hard.best.normal[0], 75)
+  assert.deepEqual(restore(JSON.stringify(hard)), hard)
 })
 
 test('A 0.2 save keeps purchases, a hidden cache only pays on the first win', () => {

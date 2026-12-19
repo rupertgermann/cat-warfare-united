@@ -218,6 +218,8 @@ export class Fight {
   power: number
   rageGain: number
   trained: boolean
+  difficulty: Campaign['difficulty']
+  replay: boolean
   bonuses: Set<number>
   snack = false
   get remaining() {
@@ -234,6 +236,8 @@ export class Fight {
   pickup: Point | null = null
   constructor(id: number, run: Campaign) {
     this.id = id
+    this.difficulty = run.difficulty
+    this.replay = run.wins.includes(id)
     this.trained = run.trained.includes(run.crew)
     this.bonuses = new Set(run.wins.filter((id) => id >= coreCount))
     for (const district of forks.keys()) {
@@ -241,7 +245,7 @@ export class Fight {
       if (first !== undefined) this.bonuses.add(first)
     }
     this.snack = this.bonuses.has(10)
-    this.player = actor(384, 572, 10 + 2 * tier(run, 'heart'))
+    this.player = actor(384, 572, (this.difficulty === 'easy' ? 14 : 10) + 2 * tier(run, 'heart'))
     this.power = tier(run, 'power')
     this.rageGain = 1 + 0.4 * tier(run, 'rage')
     this.ally = { ...actor(199, 507, 6), kind: run.crew }
@@ -406,6 +410,7 @@ export class Fight {
         this.phase = 'walk'
         this.transition = 1.65
         this.props = supplies(this.id, this.stopIndex)
+        if (this.replay) for (const prop of this.props) if (prop.loot === 'scrap') prop.loot = 'rage'
         this.sounds.push('select')
       } else this.outcome = 'won'
     }
@@ -635,7 +640,7 @@ export class Fight {
       this.sounds.push('parade')
       return
     }
-    p.hp = Math.max(0, p.hp - damage)
+    p.hp = Math.max(0, p.hp - damage - (this.difficulty === 'hard' ? 1 : 0))
     if (!p.hp && this.snack) {
       this.snack = false
       p.hp = 4
@@ -696,6 +701,7 @@ export class Fight {
     } else a.pose = 'idle'
   }
   private warn(e: Enemy, red: boolean, duration: number) {
+    duration *= this.difficulty === 'easy' ? 1.3 : this.difficulty === 'hard' ? 0.84 : 1
     e.aim = { x: this.player.x, y: this.player.y }
     e.count++
     e.wind = duration

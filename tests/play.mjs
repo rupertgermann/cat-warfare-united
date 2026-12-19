@@ -49,7 +49,7 @@ function plan(id, run) {
     if ([5, 6, 9].includes(id) && i === 12) capture('arena-' + id)
   }
   assert.equal(match.outcome, 'won', 'Bot could not beat mission ' + id)
-  if (id === 0) assert.ok(shots.has('alley-parry') && shots.has('alley-finish'))
+  if (id === 0 && !match.replay) assert.ok(shots.has('alley-parry') && shots.has('alley-finish'))
   if (id === 2) assert.ok(shots.has('scrapyard-charge') && shots.has('scrapyard-break'))
   if (id === 6) assert.ok(shots.has('fox-return') && shots.has('fox-catch'))
   return { frames, shots, found: match.found }
@@ -116,9 +116,21 @@ try {
   await page.getByText('New game', { exact: false }).waitFor()
   await press('language')
   await press('help')
+  await shot('help')
+  await press('close')
+  await press('settings')
+  const music = page.getByRole('slider', { name: 'Musik' })
+  const fx = page.getByRole('slider', { name: 'Effekte' })
+  await music.press('ArrowLeft')
+  await fx.press('ArrowRight')
+  assert.equal(await music.inputValue(), '25')
+  assert.equal(await fx.inputValue(), '65')
+  await shot('settings')
   await press('close')
   await press('sound')
   await press('new')
+  await shot('difficulty')
+  await press('level-normal')
   await check('story')
   await shot('opening')
   await page.keyboard.press('Enter')
@@ -137,6 +149,9 @@ try {
   await press('fight')
   await idle(7)
   await shot('battle')
+  await page.keyboard.press('Escape')
+  await page.getByText('Weiter', { exact: false }).waitFor()
+  await page.locator('.modal [data-action=settings]').click()
   await page.keyboard.press('Escape')
   await page.getByText('Weiter', { exact: false }).waitFor()
   await idle(10)
@@ -174,8 +189,13 @@ try {
       }
     if (id === 1) {
       await page.reload()
+      await press('settings')
+      assert.equal(await music.inputValue(), '25')
+      assert.equal(await fx.inputValue(), '65')
+      await press('close')
       await press('continue')
       await check('map')
+      assert.equal(await page.locator('.panel h2').textContent(), 'Hinter den Tonnen')
       assert.match(await page.locator('[data-action=buy-heart]').innerText(), /MAX/)
     }
     if (id === 8) {
@@ -226,6 +246,84 @@ try {
   await page.reload()
   await press('continue')
   await check('won')
+  await press('map')
+  await check('map')
+  // Drive the browser's standard Gamepad API. No game methods or saves are injected.
+  await page.evaluate(() => {
+    const pad = { mapping: 'standard', connected: true, buttons: [], axes: [0, 0] }
+    Object.defineProperty(navigator, 'getGamepads', { value: () => (pad.connected ? [pad] : []) })
+    window.padTick = (codes, n = 0) => {
+      pad.buttons = [
+        'KeyJ',
+        'Space',
+        'KeyK',
+        'KeyI',
+        'KeyL',
+        'KeyU',
+        '',
+        '',
+        'Back',
+        'Start',
+        '',
+        '',
+        'Up',
+        'Down',
+        'Left',
+        'Right',
+      ].map((c) => ({ pressed: codes.includes(c) }))
+      pad.axes = [
+        +codes.includes('KeyD') - +codes.includes('KeyA'),
+        +codes.includes('KeyS') - +codes.includes('KeyW'),
+      ]
+      pad.connected = !codes.includes('unplug')
+      window.tick(n)
+    }
+  })
+  const tapPad = (code) =>
+    page.evaluate((c) => {
+      window.padTick([c])
+      window.padTick([])
+    }, code)
+  await tapPad('KeyK')
+  await check('hq')
+  await tapPad('Space')
+  await check('map')
+  for (let n = 0; n < 4; n++) await tapPad('Right')
+  assert.equal(await page.locator('.panel h2').textContent(), 'Katzenschild-Gasse')
+  assert.match(await page.locator('.panel .hint').innerText(), /Stick.* A .* LB /)
+  const money = await page.locator('.sub small').last().textContent()
+  await shot('replay-map')
+  await tapPad('KeyJ')
+  await check('battle')
+  await tapPad('Start')
+  await tapPad('Down')
+  await tapPad('KeyJ')
+  await page.locator('.guide').waitFor()
+  await tapPad('Space')
+  await tapPad('Start')
+  await tapPad('unplug')
+  await page.locator('.modal').waitFor()
+  await tapPad('Start')
+  const replay = plan(0, s)
+  await page.evaluate(
+    (frames) => {
+      for (const frame of frames) window.padTick(...frame)
+    },
+    replay.frames.slice(0, 12)
+  )
+  await shot('gamepad')
+  await page.evaluate((frames) => {
+    for (const frame of frames) window.padTick(...frame)
+    window.padTick([])
+  }, replay.frames.slice(12))
+  await idle(9)
+  await check('result')
+  await shot('replay-result')
+  await tapPad('KeyJ')
+  await check('map')
+  assert.equal(await page.locator('.sub small').last().textContent(), money)
+  await page.getByText(/Bestzeit .*Kein weiterer Schrott/).waitFor()
+  console.log('Gamepad menu, disconnect, replay and record passed')
   await press('home')
   await press('new')
   await press('close')
@@ -234,6 +332,7 @@ try {
   await press('home')
   await press('new')
   await press('reset')
+  await press('level-easy')
   await page.keyboard.press('Escape')
   await check('map')
   await page.getByText('0 / 10', { exact: false }).waitFor()

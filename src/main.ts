@@ -4,7 +4,10 @@ import {
   buy,
   benefits,
   coreCount,
-  complete,
+  finishMission,
+  levels,
+  playable,
+  type Difficulty,
   firstWin,
   forks,
   hqLevel,
@@ -27,7 +30,8 @@ import { Fight, neutral } from './fight.ts'
 import { paint } from './render.ts'
 import { districtMap } from './map.ts'
 import { chapters, comic, opening } from './story.ts'
-import { art, audioOn, preload, sound, soundtrack, volume } from './media.ts'
+import { art, audioOn, mix, preload, sound, soundtrack, volume } from './media.ts'
+import { padKeys, padLabel, menuTarget } from './input.ts'
 
 const stage = document.querySelector<HTMLElement>('#stage')!
 const ui = document.querySelector<HTMLElement>('#ui')!
@@ -54,13 +58,29 @@ let conflict = false
 let run = saved ?? fresh()
 let de = read('cwu.language') !== 'en'
 let off = read('cwu.mute') === '1'
+function level(key: string, fallback: number) {
+  const n = Number(read(key) ?? fallback)
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? n : fallback
+}
+let music = level('cwu.music', 30),
+  effects = level('cwu.effects', 60)
+mix(music, effects)
 let screen: 'home' | 'map' | 'hq' | 'battle' | 'result' | 'won' | 'story' | 'credits' = 'home'
-let overlay: 'pause' | 'help' | 'confirm' | null = null
+let overlay: 'pause' | 'help' | 'confirm' | 'settings' | 'difficulty' | null = null
 let selected = 0
 let battle: Fight | null = null
 let finish = 0
+let record: ReturnType<typeof finishMission>
 const keys = new Set<string>()
 const taps = new Set<string>()
+const padCombat = new Set<string>()
+let heldPad = new Set<string>()
+let usingPad = false
+function device(pad: boolean) {
+  if (usingPad === pad) return
+  usingPad = pad
+  ui.classList.toggle('gamepad', pad)
+}
 const t = (a: string, b: string) => (de ? a : b)
 const label = (pair: [string, string]) => pair[de ? 0 : 1]
 function checkSave() {
@@ -84,6 +104,8 @@ function save() {
   write(saveKey, lastSave)
 }
 const clock = (s: number) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0')
+const raceTime = (s: number) =>
+  clock(Math.round(s * 100) / 100) + (de ? ',' : '.') + String(Math.round(s * 100) % 100).padStart(2, '0')
 function resize() {
   stage.style.setProperty('--scale', String(Math.min(innerWidth / 1440, innerHeight / 810)))
 }
@@ -100,6 +122,7 @@ const icon = (action: string, title: string, d: string) =>
   `<button aria-label="${title}" title="${title}" data-action="${action}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`
 function tools(playing = false) {
   return `<nav class="tools">${playing ? '' : btn('language', de ? 'EN' : 'DE', 'lang')}
+   ${playing ? '' : icon('settings', t('Lautstärke', 'Volume'), 'M4 5H8M13 5H20M8 3H13V7H8Z M4 12H13M18 12H20M13 10H18V14H13Z M4 19H6M11 19H20M6 17H11V21H6Z')}
    ${icon('sound', off ? t('Ton an', 'Enable audio') : t('Ton aus', 'Mute'), 'M3 9H7L12 5V19L7 15H3Z ' + (off ? 'M16 9L22 15M22 9L16 15' : 'M16 8Q20 12 16 16M19 5Q26 12 19 19'))}
    ${document.fullscreenEnabled ? icon('full', t('Vollbild', 'Fullscreen'), 'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15') : ''}
    ${playing ? icon('pause', 'Pause', 'M8 5H10V19H8ZM15 5H17V19H15Z') : ''}
@@ -109,7 +132,7 @@ function title() {
   const count = saved ? progress(saved) : 0
   return `<div class="fill cover" style="background-image:url(${art('titel')})">
     ${tools()}<div class="splash"><h1>CAT<span>WARFARE</span></h1><p>UNITED</p></div>
-    <small class="version">v0.5</small>
+    <small class="version">v0.9</small>
     <div class="homeactions">
     ${saved ? cta('continue', count === 10 ? t('Gassenkrone', 'Alley Crown') : t('Fortsetzen', 'Continue')) : cta('new', t('Neues Spiel', 'New game'))}
     ${saved ? btn('new', t('Neues Spiel', 'New game'), 'flat') : ''}
@@ -117,6 +140,8 @@ function title() {
 }
 function board() {
   const mission = missions[selected]
+  const replay = run.wins.includes(selected)
+  const best = run.best[run.difficulty][selected]
   const chapter = mission.district
   const badge = [
     t('Die Gassen', 'The alleys'),
@@ -151,14 +176,14 @@ function board() {
   return `<div class="fill board">${districtMap(run, selected, de)}
    <div class="panel paper">
     <nav class="tools left">${btn('home', '‹ ' + t('Titel', 'Title'), 'wide')}${btn('help', '?', 'lang')}</nav>${tools()}
-    <p class="eyebrow">${selected >= coreCount ? t('★ Optional', '★ Optional') : badge} &nbsp; / &nbsp; +${reward(selected)} ${t('Schrott', 'scrap')}</p>
+    <p class="eyebrow">${replay ? t('Revanche', 'Replay') : selected >= coreCount ? t('★ Optional', '★ Optional') : badge} · ${label(levels[run.difficulty].name)} ${replay ? '' : ' · +' + reward(selected) + ' ' + t('Schrott', 'scrap')}</p>
     <h2>${label(mission.title)}</h2>
     <div class="enemies"><span>${streets[selected].length} ${t('Abschnitte', 'stops')}</span>${roster(
       selected
     )
       .map((kind) => pic('portrait-' + (kind === 'guard' ? 'raccoon' : kind === 'king' ? 'boss' : kind)))
       .join('')}</div>
-    <p class="hint">${label(mission.hint)}</p>
+    <p class="hint"><span>${label(mission.hint)}</span><span class="controller">${padLabel(label(mission.hint))}</span></p>
     <div class="rule"></div>
     <h3 class="sub">${t('Gefährte', 'Companion')} <small>${selected === 6 ? t('Duell', 'Duel') : t('Wähle einen', 'Choose one')}</small></h3>
     ${
@@ -169,8 +194,8 @@ function board() {
     <div class="rule"></div>
     <h3 class="sub">${t('Werkstatt', 'Workshop')} <small>${scrap(run)} ${t('Schrott', 'scrap')}</small></h3>
     <div class="shop">${shop}</div>
-    <div class="mission-note">${bonus}</div>
-    ${cta('fight', t('Kampf starten', 'Start fight'))}
+    <div class="mission-note">${replay ? (best ? t('Bestzeit ', 'Best ') + raceTime(best) : t('Noch keine Bestzeit', 'No best time yet')) + ' · ' + t('Kein weiterer Schrott', 'No extra scrap') : bonus}</div>
+    ${cta('fight', replay ? t('Revanche', 'Play again') : t('Kampf starten', 'Start fight'))}
    </div></div>`
 }
 function headquarters() {
@@ -210,7 +235,7 @@ function headquarters() {
     })
     .join('')
   return `<div class="fill basecamp paper">
-    <nav class="tools left">${btn('map', '‹ ' + (run.wins.length === missions.length ? t('Krone', 'Crown') : t('Karte', 'Map')), 'wide')}</nav>${tools()}
+    <nav class="tools left">${btn('map', '‹ ' + t('Karte', 'Map'), 'wide')}</nav>${tools()}
     <div class="hideout"><p class="eyebrow">${t('Hauptquartier', 'Headquarters')} · ${level + 1}/5</p>
       <h2>${homes[level]}</h2>
       <div class="village">
@@ -235,11 +260,12 @@ function combat() {
     <div class="ribbon">${t(
       'WASD  Bewegen　 J  Schlag　 K  Aufladen　 L  Schirm　 Leertaste  Rolle　 I  Rundumschlag',
       'WASD  Move　 J  Strike　 K  Charge　 L  Guard　 Space  Roll　 I  Spin attack'
-    )}${rally}</div></div>`
+    )}${rally}</div>
+    <div class="ribbon controller">${t('Stick  Bewegen　 A  Schlag　 X  Aufladen　 LB  Schirm　 B  Rolle　 Y  Rundumschlag', 'Stick  Move　 A  Strike　 X  Charge　 LB  Guard　 B  Roll　 Y  Spin attack')}${battle!.duel ? '' : '　 RB  Rally'}</div></div>`
 }
 function result() {
   const won = battle!.outcome === 'won'
-  const fox = selected === 6 && won
+  const fox = selected === 6 && won && !record.replay
   const gained = selected >= coreCount || firstWin(run, missions[selected].district) === selected
   return `<div class="fill scrim result"><section class="sheet paper">
     <p class="eyebrow">${label(missions[selected].title)}</p>
@@ -252,13 +278,16 @@ function result() {
             'The fox switches sides. He’ll fight alongside you.'
           )
         : won
-          ? gained
-            ? '★ ' + label(benefits[selected])
-            : t('Die Bande hat die Sperre geknackt.', 'Your crew broke the barricade.')
+          ? record.replay
+            ? t('Revanche', 'Replay')
+            : gained
+              ? '★ ' + label(benefits[selected])
+              : t('Die Bande hat die Sperre geknackt.', 'Your crew broke the barricade.')
           : t('Deine Verbesserungen bleiben erhalten.', 'Your upgrades are safe.')
     }</p>
-    ${won ? `<p class="eyebrow">+${reward(selected) + Number(battle!.found)} ${t('Schrott', 'scrap')} &nbsp; · &nbsp; ${progress(run)} / 10</p>` : cta('fight', t('Noch einmal', 'Retry'))}
-    ${won && battle!.found ? '<p>' + t('Versteckten Schrott geborgen!', 'Hidden scrap recovered!') + '</p>' : ''}
+    ${won ? `<p class="time">${raceTime(battle!.elapsed)} · ${record.improved ? t('Neue Bestzeit!', 'New best!') : t('Bestzeit ', 'Best ') + raceTime(record.previous!)}</p>` : cta('fight', t('Noch einmal', 'Retry'))}
+    ${won && !record.replay ? `<p class="eyebrow">+${reward(selected) + Number(battle!.found)} ${t('Schrott', 'scrap')} ${battle!.found ? '★' : ''} &nbsp; · &nbsp; ${progress(run)} / 10</p>` : ''}
+    ${won && record.replay ? btn('fight', t('Noch einmal', 'Retry')) : ''}
     ${won ? cta('map', t('Zum Viertel', 'District map')) : btn('map', t('Zum Viertel', 'District map'))}
     </section></div>`
 }
@@ -286,16 +315,30 @@ function credits() {
 function victory() {
   return `<div class="fill cover" style="background-image:url(${art('sieg')})">${tools()}<div class="winbox">
     <h2>${t('Die Gassenkrone gehört dir!', 'The Alley Crown is yours!')}</h2>
-    <p>${t('Alle zehn Sperren sind gefallen.', 'All ten barricades have fallen.')} &nbsp; · &nbsp; ${clock(run.seconds)} &nbsp; · &nbsp; ${run.falls} K.o.</p>
-    <div class="end-actions">${btn('home', t('Zum Titel', 'Back to title'))}${btn('hq', t('Hauptquartier', 'Headquarters'))}${btn('credits', t('Abspann', 'Credits'))}</div></div></div>`
+    <p>${label(levels[run.difficulty].name)} · ${t('Hauptkampagne', 'Main campaign')} ${clock(run.seconds)} · ${run.falls} K.o. ${run.best[run.difficulty][9] ? ' · ' + t('Bestzeit im Hof ', 'Court best ') + raceTime(run.best[run.difficulty][9]!) : ''}</p>
+    <div class="end-actions">${btn('home', t('Zum Titel', 'Back to title'))}${btn('map', t('Zur Karte', 'District map'))}${btn('hq', t('Hauptquartier', 'Headquarters'))}${btn('credits', t('Abspann', 'Credits'))}</div></div></div>`
 }
 function dialog() {
+  if (overlay === 'difficulty')
+    return `<h2>${t('Schwierigkeit', 'Difficulty')}</h2>
+    <div class="levels">${(Object.keys(levels) as Difficulty[]).map((id) => `<button data-action="level-${id}"><b>${label(levels[id].name)}</b><span>${label(levels[id].description)}</span></button>`).join('')}</div>
+    ${btn('close', t('Abbrechen', 'Cancel'))}`
+  if (overlay === 'settings') {
+    const slider = (id: string, name: string, n: number) => `<label class="volume"><b>${name}</b>
+      <input type="range" min="0" max="100" step="5" aria-label="${name}" data-gain="${id}" value="${n}"><output>${n}%</output></label>`
+    return `<h2>${t('Lautstärke', 'Volume')}</h2>
+      ${slider('music', t('Musik', 'Music'), music)}${slider('effects', t('Effekte', 'Effects'), effects)}
+      ${off ? '<p>' + t('Der Ton ist stummgeschaltet.', 'Audio is muted.') + '</p>' : ''}
+      ${btn('sound', off ? t('Ton an', 'Enable audio') : t('Ton aus', 'Mute'))}
+      ${btn('close', t('Zurück', 'Back'))}`
+  }
   if (overlay === 'confirm')
-    return `<h2>${t('Neu anfangen?', 'Start over?')}</h2><p>${t('Damit ersetzt du deinen Spielstand.', 'This replaces your saved campaign.')}</p>
+    return `<h2>${t('Neu anfangen?', 'Start over?')}</h2><p>${t('Ein neuer Durchlauf ersetzt deinen Spielstand. Deine Bestzeiten bleiben erhalten.', 'A new run replaces your campaign. You keep your best times.')}</p>
     ${btn('close', t('Abbrechen', 'Cancel'))}${btn('reset', t('Spielstand ersetzen', 'Replace save'))}`
   if (overlay === 'pause')
     return `<h2>Pause</h2><p>${label(missions[selected].title)}</p>
     ${cta('close', t('Weiter', 'Resume'))}${btn('help', t('Steuerung', 'Controls'))}
+    ${btn('settings', t('Lautstärke', 'Volume'))}
     ${btn('map', t('Kampf verlassen', 'Leave fight'))}${btn('home', t('Zum Titel', 'Title'))}`
   const rows = [
     ['WASD / ↑ ↓ ← →', t('Bewegen', 'Move')],
@@ -306,13 +349,15 @@ function dialog() {
     [t('Leertaste', 'Space'), t('Rollen bei roter Warnung', 'Roll on a red warning')],
     [
       t('Nach Parade oder Rolle', 'After parry or close dodge'),
-      t('Mit J oder K kontern', 'Counter with J or K'),
+      t('Mit einem Schlag kontern', 'Strike to counter'),
     ],
     ['I', t('Rundumschlag · 1 Wut', 'Spin attack · 1 rage')],
     ['U', t('Rally mit Gefährten · 3 Wut', 'Crew rally · 3 rage')],
     ['Esc', 'Pause'],
   ]
-  return `<h2>${t('Steuerung', 'Controls')}</h2><div class="guide">${rows.map(([k, a]) => `<b>${k}</b><span>${a}</span>`).join('')}</div>
+  const pad = ['Stick / D-Pad', 'A', 'X', 'A · A · A → X', 'LB', 'B', 'A / X', 'Y', 'RB', 'Start']
+  return `<h2>${t('Steuerung', 'Controls')}</h2><div class="guide">${rows.map(([k, a], i) => `<b>${k}</b><b>${pad[i]}</b><span>${a}</span>`).join('')}</div>
+    <p class="menu-help">${t('↑ ↓ Menü · Enter / A bestätigen · Esc / B zurück · ← → Straße wechseln', '↑ ↓ Menu · Enter / A select · Esc / B back · ← → change street')}</p>
     ${btn('close', t('Zurück', 'Back'))}`
 }
 function render() {
@@ -342,17 +387,20 @@ function render() {
     (volatile
       ? `<p class="warning">${t('Speichern nicht möglich. Spielstand nur für diese Sitzung.', 'Storage unavailable. Progress lasts until you close this tab.')}</p>`
       : '')
+  if (usingPad && (screen !== 'battle' || overlay)) menuTarget(ui)?.focus()
 }
 function go(next: typeof screen) {
   if (conflict) return
   overlay = null
   keys.clear()
   taps.clear()
+  padCombat.clear()
   screen = next
-  if (screen === 'map' || screen === 'home') battle = null
-  if (screen === 'map' && !available(run, selected))
-    selected = missions.findIndex((_, i) => available(run, i))
-  if (screen === 'map' && selected < 0) screen = 'won'
+  if (screen === 'map' && (!playable(run, selected) || (battle?.outcome === 'won' && !battle.replay))) {
+    const open = missions.findIndex((_, i) => available(run, i))
+    selected = open < 0 ? 9 : open
+  }
+  if (screen === 'map' || screen === 'home' || screen === 'hq') battle = null
   volume(off)
   soundtrack(screen === 'battle' ? 'music_swing_0' + (missions[selected].district + 1) : 'music_alley')
   render()
@@ -360,6 +408,7 @@ function go(next: typeof screen) {
 function modal(value: typeof overlay) {
   keys.clear()
   taps.clear()
+  padCombat.clear()
   overlay = value
   volume(off, !!overlay && screen === 'battle')
   render()
@@ -379,7 +428,7 @@ function action(a: string) {
   if (a === 'sound') {
     off = !off
     write('cwu.mute', off ? '1' : '0')
-    volume(off)
+    volume(off, !!overlay && screen === 'battle')
     sound('select')
     render()
   }
@@ -389,7 +438,9 @@ function action(a: string) {
       : document.documentElement.requestFullscreen()
     void change.catch(() => {})
   }
-  if (a === 'close') modal(overlay === 'help' && screen === 'battle' ? 'pause' : null)
+  if (a === 'close')
+    modal((overlay === 'help' || overlay === 'settings') && screen === 'battle' ? 'pause' : null)
+  if (a === 'settings') modal('settings')
   if (a === 'help') modal('help')
   if (a === 'pause' && !battle?.outcome) modal('pause')
   if (a === 'home') go('home')
@@ -398,18 +449,23 @@ function action(a: string) {
   if (a === 'crown') go('won')
   if (a === 'hq') go('hq')
   if (a === 'map') go('map')
-  if (a === 'continue') go(run.wins.includes(9) ? 'won' : 'map')
+  if (a === 'continue') {
+    const open = missions.findIndex((_, i) => available(run, i))
+    selected = open < 0 ? 9 : open
+    go(run.wins.includes(9) ? 'won' : 'map')
+  }
   if (a === 'new' && (saved || lastSave)) {
     modal('confirm')
     return
   }
-  if (a === 'new' || a === 'reset') {
-    run = fresh()
+  if (a === 'new' || a === 'reset') modal('difficulty')
+  const [type, id] = a.split('-')
+  if (type === 'level' && Object.hasOwn(levels, id)) {
+    run = fresh(id as Difficulty, run.best)
     selected = 0
     save()
     go('story')
   }
-  const [type, id] = a.split('-')
   if (type === 'train' && Object.hasOwn(training, id) && train(run, id as Ally)) {
     save()
     sound('select')
@@ -419,7 +475,7 @@ function action(a: string) {
     selected = +id
     go('map')
   }
-  if (type === 'place' && available(run, +id)) {
+  if (type === 'place' && playable(run, +id)) {
     selected = +id
     render()
   }
@@ -433,30 +489,93 @@ function action(a: string) {
     sound('select')
     render()
   }
-  if (a === 'fight' && available(run, selected)) {
+  if (a === 'fight' && playable(run, selected)) {
     battle = new Fight(selected, run)
     carry = 0
     finish = 0
-    paint(battle, de)
+    paint(battle, de, usingPad)
     go('battle')
   }
 }
+ui.addEventListener('input', (e) => {
+  const slider = e.target
+  if (!(slider instanceof HTMLInputElement) || !slider.dataset.gain) return
+  const key = slider.dataset.gain
+  if (key === 'music') music = slider.valueAsNumber
+  else effects = slider.valueAsNumber
+  slider.nextElementSibling!.textContent = slider.value + '%'
+  write('cwu.' + key, slider.value)
+  mix(music, effects)
+})
+ui.addEventListener('change', (e) => {
+  if ((e.target as HTMLElement).dataset.gain === 'effects') sound('select')
+})
 ui.addEventListener('click', (e) => {
   const button = (e.target as Element).closest('button')
   if (button?.dataset.action) action(button.dataset.action)
 })
+function back() {
+  if (overlay) action('close')
+  else if (screen === 'battle') action('pause')
+  else if (screen === 'map' || screen === 'won') action('home')
+  else if (screen === 'hq' || screen === 'result') action('map')
+  else if (screen === 'story') action('next')
+  else if (screen === 'credits') action('crown')
+}
+function navigate(step: number, horizontal: boolean) {
+  const current = menuTarget(ui)
+  if (horizontal && current instanceof HTMLInputElement) {
+    if (step > 0) current.stepUp()
+    else current.stepDown()
+    current.dispatchEvent(new Event('input', { bubbles: true }))
+    current.dispatchEvent(new Event('change', { bubbles: true }))
+    current.focus()
+  } else if (horizontal && screen === 'map' && !overlay) {
+    const ids = missions.flatMap((_, i) => (playable(run, i) ? [i] : []))
+    action('place-' + ids[(ids.indexOf(selected) + step + ids.length) % ids.length])
+    ui.querySelector<HTMLElement>('[data-action=fight]')?.focus()
+  } else menuTarget(ui, step)?.focus()
+}
+function pollController() {
+  const held = padKeys()
+  if (!held) {
+    if (usingPad && screen === 'battle' && !overlay && !battle?.outcome && !conflict) modal('pause')
+    device(false)
+    heldPad.clear()
+    padCombat.clear()
+    return
+  }
+  const pressed = [...held].filter((key) => !heldPad.has(key))
+  heldPad = held
+  for (const key of padCombat) if (!held.has(key)) padCombat.delete(key)
+  if (!pressed.length || !document.hasFocus()) return
+  device(true)
+  if (screen === 'battle' && !overlay && !conflict) {
+    if (held.has('Start')) return action('pause')
+    // Only carry buttons first pressed in combat across a simulation tick.
+    for (const key of pressed) {
+      padCombat.add(key)
+      taps.add(key)
+    }
+    return
+  }
+  if (pressed.includes('Space') || (pressed.includes('Start') && overlay === 'pause')) back()
+  else if (pressed.includes('KeyJ')) menuTarget(ui)?.click()
+  else if (pressed.includes('KeyK') && screen === 'map' && !overlay) action('hq')
+  else if (pressed.includes('Back') && !overlay) action('help')
+  else if (pressed.includes('KeyW')) navigate(-1, false)
+  else if (pressed.includes('KeyS')) navigate(1, false)
+  else if (pressed.includes('KeyA')) navigate(-1, true)
+  else if (pressed.includes('KeyD')) navigate(1, true)
+}
 window.addEventListener('keydown', (e) => {
   if (conflict) return
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
+  device(false)
   audioOn()
   if (e.code === 'Escape') {
     e.preventDefault()
-    if (overlay) action('close')
-    else if (screen === 'battle') action('pause')
-    else if (screen === 'map') action('home')
-    else if (screen === 'hq') action('map')
-    else if (screen === 'story') action('next')
-    else if (screen === 'credits') action('crown')
+    back()
     return
   }
   if (screen === 'battle' && !overlay) {
@@ -465,13 +584,20 @@ window.addEventListener('keydown', (e) => {
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault()
     keys.add(e.code)
     taps.add(e.code)
+  } else if (e.code.startsWith('Arrow')) {
+    e.preventDefault()
+    navigate(
+      e.code === 'ArrowUp' || e.code === 'ArrowLeft' ? -1 : 1,
+      e.code === 'ArrowLeft' || e.code === 'ArrowRight'
+    )
   } else if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
-    ui.querySelector<HTMLButtonElement>(overlay ? '.modal button' : '.primary, .winbox button')?.click()
+    menuTarget(ui)?.click()
   }
 })
 window.addEventListener('keyup', (e) => keys.delete(e.code))
 ui.addEventListener('contextmenu', (e) => e.preventDefault())
 ui.addEventListener('pointerdown', (e) => {
+  device(false)
   if (screen === 'battle' && !overlay && !(e.target as Element).closest('button')) {
     if (e.button === 0 || e.button === 2) {
       keys.add('Mouse' + e.button)
@@ -487,7 +613,8 @@ window.addEventListener('blur', () => {
 })
 function controls() {
   const k = neutral()
-  const down = (...codes: string[]) => codes.some((code) => keys.has(code) || taps.has(code))
+  const down = (...codes: string[]) =>
+    codes.some((code) => keys.has(code) || padCombat.has(code) || taps.has(code))
   k.x = +down('KeyD', 'ArrowRight') - +down('KeyA', 'ArrowLeft')
   k.y = +down('KeyS', 'ArrowDown') - +down('KeyW', 'ArrowUp')
   k.light = down('KeyJ', 'Mouse0')
@@ -504,6 +631,7 @@ let last = 0,
 function animate(now: number) {
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.1))
   last = now
+  pollController()
   if (!conflict && screen === 'battle' && !overlay && battle) {
     carry += dt
     while (carry >= 1 / 60 - 1e-9) {
@@ -511,21 +639,15 @@ function animate(now: number) {
       carry -= 1 / 60
     }
     for (const s of battle.sounds.splice(0)) sound(s)
-    paint(battle, de)
+    paint(battle, de, usingPad)
     if (battle.outcome) {
       if (!finish) {
-        if (selected < coreCount) run.seconds += battle.elapsed
-        if (battle.outcome === 'won') {
-          complete(run, selected, battle.found)
-          sound('victory')
-        } else {
-          if (selected < coreCount) run.falls++
-          sound('defeat')
-        }
+        record = finishMission(run, selected, battle.outcome === 'won', battle.found, battle.elapsed)
+        sound(battle.outcome === 'won' ? 'victory' : 'defeat')
         save()
         finish = now + 650
       }
-      if (now >= finish) go(battle.outcome === 'won' ? 'story' : 'result')
+      if (now >= finish) go(battle.outcome === 'won' && !record.replay ? 'story' : 'result')
     }
   }
   requestAnimationFrame(animate)

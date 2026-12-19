@@ -1,5 +1,5 @@
 import { art } from './media.ts'
-import { available, coreCount, hqLevel, missions, progress, type Campaign } from './campaign.ts'
+import { playable, coreCount, hqLevel, missions, progress, type Campaign } from './campaign.ts'
 
 // Draw the same little street plan each time the player returns to the haven.
 function streets() {
@@ -40,7 +40,7 @@ export function districtMap(run: Campaign, selection: number, de: boolean) {
   const pins = missions
     .map((m, i) => {
       const done = run.wins.includes(i),
-        enabled = available(run, i)
+        enabled = playable(run, i)
       const side = i >= coreCount
       if (side && !done && !enabled) return ''
       return `<button data-action="place-${i}" class="pin ${side ? 'side' : ''} ${done ? 'done' : enabled ? 'open' : 'locked'} ${selection === i ? 'chosen' : ''}"

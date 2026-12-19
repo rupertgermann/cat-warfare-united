@@ -1,4 +1,5 @@
 import { img } from './media.ts'
+import { padLabel } from './input.ts'
 import { missions, type Ally, type Rival } from './campaign.ts'
 import {
   cloudRadius,
@@ -386,10 +387,11 @@ function meter(x: number, y: number, w: number, h: number, ratio: number, color:
   c.fillStyle = color
   c.fillRect(x, y, w * ratio, h)
 }
-function callout(f: Fight, de: boolean) {
+function callout(f: Fight, de: boolean, pad: boolean) {
   const boss = f.boss
   const y = boss ? 146 : 68
   function show(label: string, color = gold, progress?: number, parryZone = 0) {
+    if (pad) label = padLabel(label)
     c.font = '700 24px Ink'
     const w = Math.max(254, c.measureText(label).width + 86)
     pic('strich', 720 - w / 2, y - 35, w, 70)
@@ -478,18 +480,19 @@ function callout(f: Fight, de: boolean) {
   if (f.transition > 0 && !f.captain)
     show(f.wave === 0 ? f.stop.name[de ? 0 : 1] : (de ? 'Welle ' : 'Wave ') + (f.wave + 1))
 }
-function hud(f: Fight, de: boolean) {
+function hud(f: Fight, de: boolean, pad: boolean) {
   const p = f.player
   pic('katze', 6, 0, 153, 161)
   pic('strich', 116, 12, 340, 104)
+  const size = Math.min(40, 539 / p.max)
   for (let i = 0; i < p.max / 2; i++) {
-    const x = 150 + i * 38
-    pic('herz-leer', x, 28, 40, 40)
+    const x = 150 + i * (size - 1)
+    pic('herz-leer', x, 48 - size / 2, size, size)
     c.save()
     c.beginPath()
-    c.rect(x, 28, 40 * Math.max(0, Math.min(1, (p.hp - 2 * i) / 2)), 40)
+    c.rect(x, 48 - size / 2, size * Math.max(0, Math.min(1, (p.hp - 2 * i) / 2)), size)
     c.clip()
-    pic('herz', x, 28, 40, 40)
+    pic('herz', x, 48 - size / 2, size, size)
     c.restore()
   }
   meter(156, 81, 253, 14, f.rage / 3, gold)
@@ -499,11 +502,13 @@ function hud(f: Fight, de: boolean) {
   }
   text(
     f.rage >= 3 && !f.duel
-      ? 'U   RALLY!'
+      ? pad
+        ? 'RB   RALLY!'
+        : 'U   RALLY!'
       : f.rage >= 1
         ? de
-          ? 'I   Rundumschlag'
-          : 'I   Spin attack'
+          ? (pad ? 'Y' : 'I') + '   Rundumschlag'
+          : (pad ? 'Y' : 'I') + '   Spin attack'
         : de
           ? 'WUT'
           : 'RAGE',
@@ -563,7 +568,7 @@ function hud(f: Fight, de: boolean) {
     'center',
     0
   )
-  callout(f, de)
+  callout(f, de, pad)
   if (f.snack) {
     stamp('baguette', 385, 131, 22)
   }
@@ -576,9 +581,20 @@ function hud(f: Fight, de: boolean) {
       f.remaining < 20 ? '#ff7850' : cream
     )
   if (f.found) text(de ? '+1 Schrott' : '+1 scrap', 1257, 151, 20, gold)
+  if (f.replay)
+    text(
+      (de ? 'Revanche  ' : 'Replay  ') +
+        Math.floor(f.elapsed / 60) +
+        ':' +
+        String(Math.floor(f.elapsed % 60)).padStart(2, '0'),
+      1257,
+      151,
+      20,
+      gold
+    )
   if (f.charged && f.chargeTarget) text(de ? 'LOS!' : 'NOW!', p.x - f.camera, p.y - 228, 26, gold)
 }
-export function paint(f: Fight, de: boolean) {
+export function paint(f: Fight, de: boolean, pad = false) {
   if (scene !== f.id) scenery(f.id)
   c.save()
   const pan = f.camera % layer.width
@@ -769,5 +785,5 @@ export function paint(f: Fight, de: boolean) {
   vignette.addColorStop(1, '#1b0d06ac')
   c.fillStyle = vignette
   c.fillRect(0, 0, 1440, 810)
-  hud(f, de)
+  hud(f, de, pad)
 }

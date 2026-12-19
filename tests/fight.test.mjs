@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { complete, fresh, missions } from '../src/campaign.ts'
+import { buy, complete, fresh, missions } from '../src/campaign.ts'
 import { Fight, distance, neutral } from '../src/fight.ts'
+import { choose } from './controls.mjs'
 
 const dt = 1/60
 
@@ -31,9 +32,9 @@ test('A jab singles out the closest rival and a dodge tapped during hit stop kee
 
 test('Releasing a quick block after J restores movement without skipping jab recovery', () => {
   const fight=new Fight(0,fresh())
+  fight.foes[0].x=fight.player.x+125
   fight.step(dt,{...neutral(),light:true})
-  fight.step(dt,{...neutral(),guard:true})
-  assert.equal(fight.player.pose,'block')
+  until(fight,()=>fight.player.pose==='block',{...neutral(),guard:true})
   const x=fight.player.x
   fight.step(dt,{...neutral(),x:1,light:true})
   assert.equal(fight.player.pose,'walk')
@@ -56,6 +57,65 @@ test('J cannot move or cancel a warning, but a timed block parries the strike', 
   assert.equal(rat.pose,'stun')
   assert.ok(rat.timer>1)
   assert.ok(fight.fx.some(f=>f.kind==='parry'))
+  const hp=rat.hp
+  until(fight,()=>rat.hp<hp,{...neutral(),light:true})
+  assert.equal(hp-rat.hp,3)
+  assert.equal(fight.counterTime,0)
+})
+
+test('A missed jab cannot set up a finisher or pull the cat forward', () => {
+  const fight=new Fight(0,fresh())
+  const x=fight.player.x
+  fight.foes[0].x=x+210
+  fight.step(dt,{...neutral(),light:true})
+  assert.equal(fight.player.x,x)
+  assert.equal(fight.combo,0)
+})
+
+test('The scrapyard opens with a charge. Both crews allow a shield break and it wears off', () => {
+  for (const crew of ['hound','hedgehog']) {
+    const fight=new Fight(2,{...fresh(),crew})
+    const guard=fight.foes.find(e=>e.kind==='guard')
+    until(fight,()=>fight.foes.some(e=>e.pose==='slam'||e.pose==='wind'))
+    assert.equal(guard.pose,'slam')
+    until(fight,()=>fight.charged,{...neutral(),heavy:true,x:1})
+    fight.step(dt,neutral())
+    assert.ok(guard.broken>2 && guard.pose==='stun')
+    assert.ok(fight.fx.some(e=>e.kind==='break'))
+    assert.equal(fight.player.hp,10)
+    until(fight,()=>guard.broken<=0)
+    assert.ok(guard.hp>0)
+  }
+})
+
+test('A nearby rat cannot steal a charged shield break or trigger an early release cue', () => {
+  const fight=new Fight(2,{...fresh(),crew:'hound'})
+  const guard=fight.foes.find(e=>e.kind==='guard')
+  const rat=fight.foes[0]
+  until(fight,()=>guard.pose==='slam')
+  until(fight,()=>fight.charged,{...neutral(),heavy:true})
+  rat.x=fight.player.x+115
+  rat.y=fight.player.y
+  assert.equal(fight.chargeTarget,undefined)
+  guard.x=fight.player.x+235
+  assert.equal(fight.chargeTarget,guard)
+  fight.step(dt,neutral())
+  assert.ok(guard.broken>0)
+  assert.equal(rat.hp,rat.max)
+})
+
+test('Holding J with the original workshop route stalls at the scrapyard and loses the fox duel', () => {
+  const run=fresh()
+  for(const id of [0,1,2,3,4,5,6]) {
+    buy(run,'heart')
+    if (id===2 || id===6) {
+      const fight=new Fight(id,run)
+      const k={...neutral(),light:true}
+      while (!fight.outcome && fight.elapsed<45) fight.step(dt,k)
+      assert.equal(fight.outcome,'lost',missions[id].title[1])
+    }
+    complete(run,id)
+  }
 })
 
 test('A guard hits inside the red lane, misses beyond its end and can be interrupted with charged K', () => {
@@ -83,6 +143,59 @@ test('A guard hits inside the red lane, misses beyond its end and can be interru
   assert.equal(charge.foes[0].pose,'stun')
 })
 
+test('Fox Bridge rewards crossing the throw, dodging diagonally on return and striking at the catch', () => {
+  for(const rollAgain of [false,true]) {
+    const fight=new Fight(6,fresh())
+    let keys
+    for(let i=0;i<60*20 && !fight.boss.wave && !fight.outcome;i++) {
+      if(i%6===0) keys=choose(fight)
+      fight.step(dt,keys)
+    }
+    const fox=fight.boss
+    assert.equal(fox.pose,'leap')
+    assert.ok(fox.hp<=fox.max/2)
+    const hp=fight.player.hp
+    until(fight,()=>fight.shots.length>0)
+    const shot=fight.shots[0]
+    const x=Math.sign(fox.x-fight.player.x)
+    until(fight,()=>distance(fight.player,shot)<135)
+    fight.step(dt,{...neutral(),dodge:true,x})
+    until(fight,()=>shot.back)
+    assert.equal(hp,fight.player.hp)
+    until(fight,()=>distance(fight.player,shot)<135)
+    if(rollAgain) fight.step(dt,{...neutral(),dodge:true,x,y:1})
+    until(fight,()=>!fight.shots.length)
+    assert.equal(fox.pose,'stun')
+    assert.equal(fight.player.hp,rollAgain?hp:hp-2)
+    if(rollAgain) {
+      const before=fox.hp
+      fight.step(dt,{...neutral(),light:true})
+      assert.equal(fox.hp,before-3)
+    }
+  }
+})
+
+test('Entering the last court wave mid-swing clearly warns before each stomp', () => {
+  const fight=new Fight(9,{...fresh(),crew:'hound'})
+  const king=fight.boss
+  king.wave=1
+  king.hp=Math.ceil(king.max/3)
+  king.x=fight.player.x+136
+  king.pose='wind'
+  king.timer=0.1
+  king.count=2
+  fight.step(dt,{...neutral(),light:true})
+  assert.equal(king.wave,2)
+  assert.equal(king.pose,'slam')
+  assert.ok(king.timer>0.75)
+  until(fight,()=>fight.fx.some(e=>e.kind==='slam'))
+  assert.equal(king.pose,'slam')
+  assert.ok(king.timer>0.65)
+  assert.equal(fight.player.hp,7)
+  until(fight,()=>king.pose==='heavy')
+  assert.equal(fight.player.hp,4)
+})
+
 test('All ten fights are winnable via Controls at 60 Hz with base health and no upgrades', () => {
   const run=fresh()
   for (const [id,mission] of missions.entries()) {
@@ -90,27 +203,22 @@ test('All ten fights are winnable via Controls at 60 Hz with base health and no 
     const p=fight.player
     assert.equal(p.max,10)
     const attackers=new Set()
+    let frame=0, keys
     while (!fight.outcome && fight.elapsed<45) {
       const foes=fight.foes.filter(e=>e.hp>0)
-      const target=foes.sort((a,b)=>distance(a,p)-distance(b,p))[0]
       const warnings=foes.filter(e=>['wind','slam','rush'].includes(e.pose))
       assert.ok(warnings.length<=1,mission.title[1])
-      const dodge=warnings.some(e=>e.pose==='slam' && e.timer<=0.2)
-      fight.step(dt,{
-        ...neutral(),
-        x:dodge ? 0 : Math.sign(target.x-p.x),
-        y:dodge ? (p.y<565?1:-1) : Math.sign(target.y-p.y),
-        light:true, heavy:target.kind==='guard' && !fight.charged,
-        rally:fight.rage>=3, dodge,
-      })
-      for (const foe of foes) if (foe.pose==='heavy' || foe.pose==='rush') attackers.add(foe)
+      for (const foe of warnings) attackers.add(foe)
+      if(frame++%6===0) keys=choose(fight)
+      fight.step(dt,keys)
     }
     assert.equal(fight.outcome,'won',mission.title[1])
     if (mission.foes.length>1) {
       assert.ok(fight.elapsed>5,mission.title[1]+' ended too quickly')
       assert.ok(attackers.size>=2,mission.title[1]+' needs more than one active attacker')
     }
-    if (id===0) assert.ok(p.hp<p.max,'Holding J should leave an opening')
+    if (id===6) assert.equal(fight.boss.wave,1)
+    if (id===9) assert.equal(fight.boss.wave,2)
     assert.ok(complete(run,id))
   }
   assert.equal(run.wins.length,10)

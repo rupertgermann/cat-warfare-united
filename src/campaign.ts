@@ -21,8 +21,8 @@ export const missions: Mission[] = [
     foes: ['rat', 'rat', 'rat'],
     at: [13, 77],
     hint: [
-      'Die Ratten sperren den Weg. Mit J schlägst du zu, mit K beendest du die Kombo.',
-      'Rats block the alley. Strike with J, then finish the combo with K.',
+      'Geh mit WASD ran und schlag mit J zu. Drücke L kurz vor dem Treffer, dann J zum Kontern.',
+      'Move in with WASD and strike with J. Press L just before a hit, then J to counter.',
     ],
   },
   {
@@ -43,8 +43,8 @@ export const missions: Mission[] = [
     foes: ['rat', 'rat', 'rat', 'guard'],
     at: [28, 59],
     hint: [
-      'Der Waschbär hat einen Schild. Halte K, bis der Schirm leuchtet, und lass los.',
-      'The raccoon has a shield. Hold K until your umbrella glows, then release.',
+      'Geh mit gedrücktem K auf den Waschbären zu. Bei „LOS!“ loslassen und nachsetzen, solange sein Schild Risse hat.',
+      'Hold K as you approach the raccoon. Release on “NOW!” and press the attack while his shield is cracked.',
     ],
   },
   {
@@ -87,8 +87,8 @@ export const missions: Mission[] = [
     foes: ['fox'],
     at: [61, 53],
     hint: [
-      'Der Fuchs fordert dich zum Duell. Sein Baguette kommt zurück. Weiche zweimal aus!',
-      'A duel with the fox. His baguette comes back. Dodge twice!',
+      'Pariere die Hiebe des Fuchses. Sein Baguette fliegt zurück! Rolle zur Seite und greif an, wenn er es fängt.',
+      'Parry the fox’s swings. His baguette flies back! Roll to the side and strike when he catches it.',
     ],
   },
   {
@@ -120,8 +120,8 @@ export const missions: Mission[] = [
     foes: ['king'],
     at: [84, 12],
     hint: [
-      'Der König ruft Verstärkung. Rolle durch die Stoßwelle, wenn er aufstampft.',
-      'The king calls reinforcements. Roll through the shockwave when he stomps.',
+      'Der König ruft Verstärkung. Rolle durch die Stoßwelle. In der letzten Phase stampft er zweimal!',
+      'The king calls for backup. Roll through the shockwave. In the last phase, he stomps twice!',
     ],
   },
 ]

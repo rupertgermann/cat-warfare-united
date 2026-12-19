@@ -2,26 +2,22 @@ import { chromium } from 'playwright-core'
 import { pathToFileURL } from 'node:url'
 import { mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import { Fight, distance, neutral } from '../src/fight.ts'
+import { Fight } from '../src/fight.ts'
 import { fresh, buy, complete } from '../src/campaign.ts'
+import { choose } from './controls.mjs'
 
 // Plan legal inputs against the same fixed-step rules. Only keys, clicks and frame
 // timestamps go to the browser. No test hooks or direct save edits in the game.
 function plan(id, run) {
   const match = new Fight(id, run)
   const frames = []
-  for (let i = 0; i < 60 * 90 && !match.outcome; i++) {
-    const p = match.player
-    const e = match.foes.filter((o) => o.hp > 0).sort((a, b) => distance(a, p) - distance(b, p))[0]
-    const d = distance(e, p)
-    const k = neutral()
-    if (Math.abs(e.x - p.x) > 98) k.x = Math.sign(e.x - p.x)
-    if (Math.abs(e.y - p.y) > 21) k.y = Math.sign(e.y - p.y)
-    k.heavy = e.kind === 'guard' && d < 265 && match.charge < 0.56
-    k.light = !k.heavy && d < 220
-    k.rally = match.rage >= 3
-    k.spin = match.duel && match.rage >= 1
-    match.step(1 / 60, k)
+  const shots = new Map()
+  function capture(name) {
+    if (!shots.has(name)) shots.set(name, frames.length)
+  }
+  for (let i = 0; i < 900 && !match.outcome; i++) {
+    const k = choose(match)
+    for (let j = 0; j < 6; j++) match.step(1 / 60, k)
     const keys = [
       k.x > 0 ? 'KeyD' : k.x < 0 ? 'KeyA' : '',
       k.y > 0 ? 'KeyS' : k.y < 0 ? 'KeyW' : '',
@@ -32,12 +28,24 @@ function plan(id, run) {
       k.spin ? 'KeyI' : '',
       k.guard ? 'KeyL' : '',
     ].filter(Boolean)
-    const last = frames.at(-1)
-    if (last && last[0].join() === keys.join() && last[1] < 6) last[1]++
-    else frames.push([keys, 1])
+    frames.push([keys, 6])
+    if (id === 0 && match.foes[0].pose === 'wind' && match.foes[0].timer < 0.44) capture('alley-windup')
+    if (id === 0 && match.fx.some((o) => o.kind === 'parry')) capture('alley-parry')
+    if (id === 0 && match.fx.some((o) => o.kind === 'finish')) capture('alley-finish')
+    if (id === 2 && match.foes.some((o) => o.pose === 'slam' && o.timer < 0.83)) capture('scrapyard-charge')
+    if (id === 2 && match.fx.some((o) => o.kind === 'break')) capture('scrapyard-break')
+    if (id === 6 && match.boss.pose === 'slam') capture('fox-windup')
+    if (id === 6 && match.shots.some((s) => s.back)) capture('fox-return')
+    if (id === 6 && match.boss.wave === 1 && match.boss.pose === 'stun' && match.boss.count === 0)
+      capture('fox-catch')
+    if (id === 9 && match.boss.wave === 2 && match.boss.pose === 'slam') capture('king-last-phase')
+    if ([5, 6, 9].includes(id) && i === 12) capture('arena-' + id)
   }
   assert.equal(match.outcome, 'won', 'Bot could not beat mission ' + id)
-  return frames
+  if (id === 0) assert.ok(shots.has('alley-parry') && shots.has('alley-finish'))
+  if (id === 2) assert.ok(shots.has('scrapyard-charge') && shots.has('scrapyard-break'))
+  if (id === 6) assert.ok(shots.has('fox-return') && shots.has('fox-catch'))
+  return { frames, shots }
 }
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 const errors = []
@@ -149,15 +157,16 @@ try {
       await shot('court-map')
       assert.equal(await page.locator('[data-action=ally-fox]').getAttribute('aria-pressed'), 'true')
     }
-    const frames = plan(id, s)
+    const { frames, shots } = plan(id, s)
     await press('fight')
     await check('battle')
-    const cut = Math.min(12, Math.floor(frames.length / 3))
-    if (cut > 0 && [5, 6, 9].includes(id)) {
-      await advance(frames.splice(0, cut + 1), false)
-      await shot('arena-' + id)
+    let start = 0
+    for (const [name, end] of shots) {
+      await advance(frames.slice(start, end), false)
+      await shot(name)
+      start = end
     }
-    await advance(frames)
+    await advance(frames.slice(start))
     await idle(9)
     assert.deepEqual(errors, [])
     await check(id === 9 ? 'won' : 'result')

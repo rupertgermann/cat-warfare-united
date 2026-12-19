@@ -98,6 +98,7 @@ function title() {
   const count = saved?.wins.length ?? 0
   return `<div class="fill cover" style="background-image:url(${art('titel')})">
     ${tools()}<div class="splash"><h1>CAT<span>WARFARE</span></h1><p>UNITED</p></div>
+    <small class="version">v0.2</small>
     <div class="homeactions">
     ${saved ? cta('continue', count === 10 ? t('Gassenkrone', 'Alley Crown') : t('Fortsetzen', 'Continue')) : cta('new', t('Neues Spiel', 'New game'))}
     ${saved ? btn('new', t('Neues Spiel', 'New game'), 'flat') : ''}
@@ -149,11 +150,12 @@ function board() {
    </div></div>`
 }
 function combat() {
+  const rally = battle!.duel ? '' : '　 U  Rally'
   return `<div class="battle">${tools(true)}
     <div class="ribbon">${t(
-      'WASD  Bewegen　 J  Schlag　 K  Aufladen　 L  Schirm　 Leertaste  Rolle　 I  Rundumschlag　 U  Rally',
-      'WASD  Move　 J  Strike　 K  Charge　 L  Guard　 Space  Roll　 I  Spin attack　 U  Rally'
-    )}</div></div>`
+      'WASD  Bewegen　 J  Schlag　 K  Aufladen　 L  Schirm　 Leertaste  Rolle　 I  Rundumschlag',
+      'WASD  Move　 J  Strike　 K  Charge　 L  Guard　 Space  Roll　 I  Spin attack'
+    )}${rally}</div></div>`
 }
 function result() {
   const won = battle!.outcome === 'won'
@@ -192,10 +194,15 @@ function dialog() {
     ${btn('map', t('Kampf verlassen', 'Leave fight'))}${btn('home', t('Zum Titel', 'Title'))}`
   const rows = [
     ['WASD / ↑ ↓ ← →', t('Bewegen', 'Move')],
-    [t('J / Linksklick', 'J / Left click'), t('Schlagen, halten für Kombo', 'Strike, hold for combo')],
-    [t('K / Rechtsklick', 'K / Right click'), t('Halten und loslassen', 'Charge and release')],
-    ['L / Shift', t('Blocken, kurz davor parieren', 'Block, tap to parry')],
+    [t('J / Linksklick', 'J / Left click'), t('Halten für Schlagserie', 'Hold for repeated strikes')],
+    [t('K / Rechtsklick', 'K / Right click'), t('Aufladen und loslassen', 'Charge and release')],
+    ['J · J · J → K', t('Nach drei Treffern abschließen', 'Finish after three hits')],
+    ['L / Shift', t('Kurz vor dem Treffer parieren', 'Block just before impact')],
     [t('Leertaste', 'Space'), t('Rollen bei roter Warnung', 'Roll on a red warning')],
+    [
+      t('Nach Parade oder Rolle', 'After parry or close dodge'),
+      t('Mit J oder K kontern', 'Counter with J or K'),
+    ],
     ['I', t('Rundumschlag · 1 Wut', 'Spin attack · 1 rage')],
     ['U', t('Rally mit Gefährten · 3 Wut', 'Crew rally · 3 rage')],
     ['Esc', 'Pause'],

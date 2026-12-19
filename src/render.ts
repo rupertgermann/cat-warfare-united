@@ -1,6 +1,20 @@
 import { img } from './media.ts'
 import { missions, type Ally, type Rival } from './campaign.ts'
-import { type Enemy, type Fight } from './fight.ts'
+import {
+  chargeTime,
+  comboWindow,
+  counterWindow,
+  distance,
+  foxThrowSpeed,
+  foxTurnTime,
+  jabDuration,
+  leapDuration,
+  parryWindow,
+  rollDuration,
+  shieldDuration,
+  type Enemy,
+  type Fight,
+} from './fight.ts'
 
 const canvas = document.querySelector('canvas')!
 const main = canvas.getContext('2d', { alpha: false })!
@@ -160,6 +174,13 @@ function coat(u: Unit, sprite: string, w: number, angle = 0, lift = 0, highlight
   c.translate(u.x, u.y - lift)
   c.scale(u.face, 1)
   c.rotate(angle)
+  // The pointing pose includes the tip of the baguette. In flight it is a separate sprite.
+  if (u.pose === 'thrown') {
+    c.beginPath()
+    c.rect(-w / 2, -w, w, 0.60 * w)
+    c.rect(-w / 2, -0.40 * w, 0.64 * w, w)
+    c.clip()
+  }
   if (highlight || u.flash > 0) {
     c.shadowColor = highlight ? '#ffbf35' : '#ff2812'
     c.shadowBlur = highlight ? 28 : 12
@@ -167,30 +188,41 @@ function coat(u: Unit, sprite: string, w: number, angle = 0, lift = 0, highlight
   pic(sprite, -w / 2, -w * 0.803, w, w)
   if (u.flash > 0) {
     c.globalCompositeOperation = 'lighter'
-    c.globalAlpha = 0.56
+    c.globalAlpha *= 0.39
     pic(sprite, -w / 2, -w * 0.803, w, w)
   }
   c.restore()
 }
+function rivalFrame(u: Unit, kind: Rival | Ally) {
+  switch (u.pose) {
+    case 'walk':
+      return Math.floor(u.stride) % 8
+    case 'wind':
+      return 9
+    case 'heavy':
+      return 10
+    case 'slam':
+      return kind === 'fox' ? 9 : 11
+    case 'leap':
+    case 'rush':
+      return 11
+    case 'stun':
+      return 12
+    case 'down':
+      return 13
+    case 'thrown':
+      return 14
+    default:
+      return kind === 'rat' || kind === 'crow' || kind === 'hedgehog' ? 8 : 15
+  }
+}
 function rival(u: Unit, kind: Rival | Ally) {
-  const frame =
-    u.pose === 'walk'
-      ? Math.floor(u.stride) % 8
-      : u.pose === 'wind'
-        ? 9
-        : u.pose === 'slam' || u.pose === 'rush'
-          ? 11
-          : u.pose === 'heavy'
-            ? 10
-            : u.pose === 'stun'
-              ? 12
-              : u.pose === 'down'
-                ? 13
-                : kind === 'rat' || kind === 'crow' || kind === 'hedgehog'
-                  ? 8
-                  : 15
+  const frame = rivalFrame(u, kind)
   const w = (263 + (u.y - 430) * 0.19) * scale[kind]
-  coat(u, artName[kind] + '-' + String(frame).padStart(2, '0'), w, u.pose === 'stun' ? 0.08 : 0)
+  const lift = u.pose === 'leap' ? Math.sin((Math.PI * u.timer) / leapDuration) * 95 : 0
+  const tilt =
+    u.pose === 'stun' ? 0.08 : u.pose === 'heavy' ? (0.16 * u.timer) / 0.32 : u.pose === 'wind' ? -0.07 : 0
+  coat(u, artName[kind] + '-' + String(frame).padStart(2, '0'), w, tilt, lift)
 }
 
 function hero(f: Fight) {
@@ -217,13 +249,14 @@ function hero(f: Fight) {
                     ? 'flinch'
                     : 'ready'
   const w = 290 + (u.y - 430) * 0.19
-  const angle = t === 'roll' ? -0.14 : t === 'spin' ? -0.28 : 0
+  const roll = t === 'roll' ? Math.sin((Math.PI * u.timer) / rollDuration) : 0
+  const angle = t === 'roll' ? -0.25 * roll : t === 'spin' ? -0.28 : 0
   c.save()
   if (f.immune > 0 && t === 'stun') c.globalAlpha = 0.72
-  coat(u, 'cat-' + state, w, angle, t === 'roll' ? 15 : 0, f.charged)
+  coat(u, 'cat-' + state, w, angle, 22 * roll, f.charged || f.counterTime > 0)
   c.restore()
   if (t === 'light' || t === 'heavy' || t === 'spin') {
-    const q = u.timer / (t === 'light' ? 0.245 : t === 'spin' ? 0.36 : 0.46)
+    const q = Math.min(1, u.timer / (t === 'light' ? jabDuration : t === 'spin' ? 0.36 : 0.46))
     if (q > 0.3) {
       c.save()
       c.translate(u.x, u.y - 81)
@@ -245,6 +278,30 @@ function hero(f: Fight) {
     }
   }
 }
+function lane(x: number, y: number, dx: number, dy: number, w: number, progress: number) {
+  c.save()
+  c.translate(x, y)
+  c.scale(1, 1 / 1.8)
+  c.rotate(Math.atan2(dy * 1.8, dx))
+  const len = Math.hypot(dx, dy * 1.8)
+  c.fillStyle = '#bd0d0666'
+  c.fillRect(0, -w, len, w * 2)
+  c.fillStyle = '#f8482066'
+  c.fillRect(0, -w, len * progress, w * 2)
+  c.strokeStyle = '#ff6235'
+  c.lineWidth = 5
+  c.strokeRect(0, -w, len, w * 2)
+  c.strokeStyle = '#ffe2a6ca'
+  c.lineWidth = 7
+  for (let i = 62; i < len - 27; i += 66) {
+    c.beginPath()
+    c.moveTo(i, -w * 0.49)
+    c.lineTo(i + 22, 0)
+    c.lineTo(i, w * 0.49)
+    c.stroke()
+  }
+  c.restore()
+}
 function telegraph(e: Enemy) {
   if (e.pose !== 'slam' && e.pose !== 'wind') return
   const q = 1 - e.timer / e.wind
@@ -255,14 +312,48 @@ function telegraph(e: Enemy) {
     oval(e.x, e.y, 315, 175, col, 4)
     oval(e.x, e.y, 315 * q, 175 * q, col, 4)
   } else if (red && e.kind === 'guard') {
-    c.fillStyle = '#ed271933'
-    c.fillRect(e.x, e.y - 50, e.face * 345, 100)
-    c.fillStyle = col
-    c.fillRect(e.x, e.y - 1, e.face * 345 * q, 3)
+    lane(e.x, e.y, e.face * 345, 0, 90, q)
+  } else if (red && e.kind === 'fox') {
+    const length = (foxThrowSpeed * foxTurnTime) / Math.max(1, distance(e, e.aim))
+    lane(e.x, e.y, (e.aim.x - e.x) * length, (e.aim.y - e.y) * length, 75, q)
   } else {
     oval(e.x, e.y, 94, 27, col, 4)
     oval(e.x, e.y, 94 * q, 27 * q, col, 2)
   }
+}
+function shield(e: Enemy, x: number, y: number) {
+  c.save()
+  c.translate(x, y)
+  c.lineJoin = 'round'
+  c.fillStyle = ink
+  c.strokeStyle = e.broken > 0 ? '#ff7850' : gold
+  c.lineWidth = 3
+  c.beginPath()
+  c.moveTo(-14, -11)
+  c.lineTo(0, -15)
+  c.lineTo(14, -11)
+  c.quadraticCurveTo(15, 9, 0, 16)
+  c.quadraticCurveTo(-15, 9, -14, -11)
+  c.fill()
+  c.closePath()
+  c.stroke()
+  if (e.broken > 0) {
+    c.beginPath()
+    c.moveTo(4, -13)
+    c.lineTo(-4, 1)
+    c.lineTo(4, 1)
+    c.lineTo(-3, 14)
+    c.stroke()
+    c.strokeStyle = gold
+    c.beginPath()
+    c.arc(0, 0, 21, -Math.PI / 2, Math.PI * ((2 * e.broken) / shieldDuration - 0.5))
+    c.stroke()
+  } else {
+    c.fillStyle = gold
+    c.fillRect(-2, -8, 4, 16)
+    c.fillRect(-7, -3, 14, 4)
+  }
+  c.restore()
 }
 function meter(x: number, y: number, w: number, h: number, ratio: number, color: string) {
   pic('strich', x - 11, y - 8, w + 22, h + 16)
@@ -270,6 +361,73 @@ function meter(x: number, y: number, w: number, h: number, ratio: number, color:
   c.fillRect(x, y, w, h)
   c.fillStyle = color
   c.fillRect(x, y, w * ratio, h)
+}
+function callout(f: Fight, de: boolean) {
+  const boss = f.boss
+  const y = boss ? 146 : 68
+  function show(label: string, color = gold, progress?: number, parryZone = 0) {
+    c.font = '700 24px Ink'
+    const w = Math.max(254, c.measureText(label).width + 86)
+    pic('strich', 720 - w / 2, y - 35, w, 70)
+    text(label, 720, y - 2, 24, color)
+    if (progress !== undefined) {
+      c.fillStyle = '#594332'
+      c.fillRect(735 - w / 2, y + 15, w - 30, 4)
+      if (parryZone) {
+        c.fillStyle = gold
+        c.fillRect(705 + w / 2 - (w - 30) * parryZone, y + 13, (w - 30) * parryZone, 8)
+      }
+      c.fillStyle = color
+      c.fillRect(735 - w / 2, y + 15, (w - 30) * progress, 4)
+    }
+  }
+  if (f.outcome) return
+  const warning = f.foes.find((e) => e.pose === 'wind' || e.pose === 'slam')
+  const bread = f.shots.find((s) => s.origin.kind === 'fox')
+  if (bread)
+    return show(bread.back ? (de ? 'Rückflug!' : 'Coming back!') : de ? 'Wurf!' : 'Throw!', '#ff835c')
+  if (boss?.pose === 'leap') return show(de ? 'Der Bumerang' : 'The boomerang')
+  if (warning) {
+    const q = 1 - warning.timer / warning.wind
+    if (warning.pose === 'slam') {
+      if (warning.kind === 'guard' && f.charge > 0) {
+        if (f.charged && !f.chargeTarget) return show(de ? 'Näher ran!' : 'Move closer!')
+        return show(
+          f.charged ? (de ? 'K  loslassen!' : 'Release K!') : de ? 'K  halten' : 'Hold K',
+          gold,
+          Math.min(1, f.charge / chargeTime)
+        )
+      }
+      const twice = warning.kind === 'king' && warning.wave === 2 && warning.count % 3 === 1
+      return show(
+        twice
+          ? de
+            ? 'Doppelstampfer!'
+            : 'Double stomp!'
+          : de
+            ? 'Leertaste   ·   Rollen'
+            : 'Space   ·   Roll',
+        '#ff835c',
+        q
+      )
+    }
+    if (warning.kind !== 'crow' && (f.id === 0 || f.duel)) {
+      const now = warning.timer <= parryWindow
+      return show(
+        now ? (de ? 'L   ·   Jetzt!' : 'L   ·   Now!') : de ? 'L   ·   Parieren' : 'L   ·   Parry',
+        now ? gold : cream,
+        q,
+        parryWindow / warning.wind
+      )
+    }
+  }
+  if (f.rallyTime > 0) return show('RALLY!')
+  if (f.counterTime > 0)
+    return show(de ? 'J / K   ·   Konter' : 'J / K   ·   Counter', gold, f.counterTime / counterWindow)
+  if (f.combo === 3)
+    return show(de ? 'K   ·   Abschluss' : 'K   ·   Finisher', gold, f.chainTime / comboWindow)
+  if (boss?.kind === 'fox' && boss.wave === 1 && boss.pose === 'stun' && boss.count === 0)
+    show(de ? 'Jetzt angreifen!' : 'Strike now!')
 }
 function hud(f: Fight, de: boolean) {
   const p = f.player
@@ -328,6 +486,12 @@ function hud(f: Fight, de: boolean) {
       26
     )
     meter(528, 75, 385, 13, boss.hp / boss.max, '#d72c19')
+    const phases = boss.kind === 'fox' ? 2 : 3
+    for (let i = 1; i < phases; i++) {
+      c.fillStyle = cream
+      c.fillRect(526 + (385 * i) / phases, 73, 4, 17)
+    }
+    text(['I', 'II', 'III'][boss.wave], 892, 49, 21, gold)
   }
   pic('zettel', 1095, 8, 328, 135)
   text(missions[f.id].title[de ? 0 : 1], 1257, 54, 23, ink, 'center', 0)
@@ -340,8 +504,8 @@ function hud(f: Fight, de: boolean) {
     'center',
     0
   )
-  if (f.rallyTime > 0) text('RALLY!', 720, 191, 65, gold, 'center', 9)
-  if (f.charged) text(de ? 'LOS!' : 'NOW!', p.x, p.y - 228, 26, gold)
+  callout(f, de)
+  if (f.charged && f.chargeTarget) text(de ? 'LOS!' : 'NOW!', p.x, p.y - 228, 26, gold)
 }
 export function paint(f: Fight, de: boolean) {
   if (scene !== f.id) scenery(f.id)
@@ -356,24 +520,45 @@ export function paint(f: Fight, de: boolean) {
     stamp('fisch', f.pickup.x, f.pickup.y - 6 + Math.sin(f.elapsed * 4) * 6, 48)
   }
   for (const e of f.foes) if (e.hp > 0) telegraph(e)
+  for (const s of f.shots) {
+    if (s.origin.kind === 'fox' && s.back) lane(s.x, s.y, s.origin.x - s.x, s.origin.y - s.y, 75, 0)
+  }
   const people: Array<{ u: Unit; draw: () => void }> = [{ u: f.player, draw: () => hero(f) }]
   if (!f.duel) people.push({ u: f.ally, draw: () => rival(f.ally, f.ally.kind) })
-  for (const e of f.foes) if (e.hp > 0 || f.outcome) people.push({ u: e, draw: () => rival(e, e.kind) })
+  for (const e of f.foes) if (e.hp > 0 || e.timer > 0) people.push({ u: e, draw: () => rival(e, e.kind) })
   for (const { u } of people) {
-    shadow(u, 123)
-    if (u === f.player) oval(u.x, u.y, 75, 19, '#ffe6a5bf', 3)
+    if (u.hp > 0) shadow(u, 123)
+    if (u === f.player) {
+      oval(u.x, u.y, 75, 19, f.cooldown > 0 ? '#eadcc175' : '#ffe6a5bf', 3)
+      for (let i = 0; i < f.combo; i++) oval(u.x + (i - 1) * 21, u.y + 20, 7, 5, gold)
+    }
   }
-  people.sort((a, b) => a.u.y - b.u.y).forEach(({ draw }) => draw())
+  // Give the cat priority in a close exchange, but keep the depth of the street.
+  const depth = (u: Unit) => u.y + (u === f.player ? 36 : 0)
+  people.sort((a, b) => depth(a.u) - depth(b.u))
+  for (const { u, draw } of people) {
+    c.save()
+    if (u.hp <= 0 && u !== f.player) c.globalAlpha = Math.min(1, u.timer * 3)
+    else if (u.y > depth(f.player) && Math.abs(u.x - f.player.x) < 95 && u.y - f.player.y < 145)
+      c.globalAlpha = 0.62
+    draw()
+    c.restore()
+  }
   for (const e of f.foes) {
     if (e.hp <= 0) continue
     const y = e.y - (188 + (e.y - 430) * 0.14) * scale[e.kind]
     if (e.hp < e.max && e !== f.boss) meter(e.x - 45, y - 12, 90, 7, e.hp / e.max, '#ef4628')
+    if (e.kind === 'guard') shield(e, e.x - 69, y - 10)
     if (e.pose === 'wind' || e.pose === 'slam')
       text(e.pose === 'slam' ? '!!' : '!', e.x, y - 38, 42, e.pose === 'slam' ? '#ff3724' : gold)
   }
   for (const s of f.shots) {
     c.save()
-    c.translate(s.x, s.y - 85)
+    if (s.origin.kind === 'fox') {
+      glow(s.x, s.y - 105, 83, '#ff912aab', '#e74e1700')
+      oval(s.x, s.y, 47, 10, '#240c04ac')
+    }
+    c.translate(s.x, s.y - (s.origin.kind === 'fox' ? 105 : 85))
     c.rotate(s.age * 12)
     if (s.origin.kind === 'fox') pic('baguette', -64, -19, 128, 38)
     else pic('tonne', -17, -21, 34, 42)
@@ -386,6 +571,38 @@ export function paint(f: Fight, de: boolean) {
     if (fx.kind === 'slam' || fx.kind === 'rage') {
       oval(fx.x, fx.y, 350 * t, 188 * t, fx.kind === 'rage' ? gold : '#e83719', 11)
       oval(fx.x, fx.y, 290 * t, 153 * t, cream, 6)
+    } else if (fx.kind === 'break' || fx.kind === 'finish' || fx.kind === 'counter' || fx.kind === 'evade') {
+      const label = {
+        break: de ? 'SCHILDBRUCH!' : 'SHIELD BREAK!',
+        finish: de ? 'VOLLTREFFER!' : 'SMASH!',
+        counter: de ? 'KONTER!' : 'COUNTER!',
+        evade: de ? 'KNAPP!' : 'CLOSE!',
+      }[fx.kind]
+      const x = Math.max(153, Math.min(1287, fx.x))
+      if (fx.kind !== 'evade') {
+        c.save()
+        c.translate(fx.x, fx.y - 91)
+        c.fillStyle = fx.kind === 'break' ? '#ff8b38' : gold
+        for (let i = 0; i < 9; i++) {
+          c.rotate((Math.PI * 2) / 9)
+          const r = 38 + 120 * t
+          c.beginPath()
+          c.moveTo(r, -7)
+          c.lineTo(r + (i % 2 === 0 ? 78 : 45) * (1 - t), 0)
+          c.lineTo(r - 14, 6)
+          c.fill()
+        }
+        c.restore()
+      }
+      text(
+        label,
+        x,
+        Math.max(198, fx.y - (fx.kind === 'break' ? 302 : 240) - t * 72),
+        fx.kind === 'evade' ? 22 : 32,
+        gold,
+        'center',
+        7
+      )
     } else if (fx.kind === 'parry' || fx.kind === 'block' || fx.kind === 'heart') {
       text(
         fx.kind === 'block' ? 'BLOCK' : fx.kind === 'heart' ? '+ HP' : de ? 'PARADE!' : 'PARRY!',

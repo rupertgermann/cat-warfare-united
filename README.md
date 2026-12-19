@@ -1,6 +1,8 @@
-# Cat Warfare United
+# Cat Warfare United · 0.2
 
 Eine kurze Echtzeitkampagne für den Desktop. Zehn Sperren führen durch die Katzenschild-Gasse, den Fischhafen und den Königshof. An drei Abzweigungen entscheidest du, welchen Kampf du zuerst angehst. Bevor es weitergeht, musst du beide Wege freikämpfen.
+
+Die [Roadmap bis Version 1.0](https://github.com/rupertgermann/cat-warfare-united/issues/1) enthält den aktuellen Stand, die Prüfergebnisse und die nächsten Schritte.
 
 ## Spielen
 
@@ -11,15 +13,23 @@ Wähle auf der Karte eine offene Sperre und einen Gefährten. Der Igel trifft ü
 | Eingabe | Aktion |
 | --- | --- |
 | WASD oder Pfeiltasten | In der Gasse bewegen |
-| J oder linke Maustaste | Leicht zuschlagen, für eine Serie halten |
-| K oder rechte Maustaste | Schwer zuschlagen. Halten und bei „LOS!“ loslassen, um den Schild zu knacken |
+| J oder linke Maustaste | Leicht zuschlagen, für eine Serie halten. Mit den Richtungstasten nachrücken |
+| K oder rechte Maustaste | Schwer zuschlagen. Zum Schildbruch auf den Gegner zugehen, halten und bei „LOS!“ loslassen |
+| J · J · J → K | Drei leichte Treffer landen, dann K für einen starken Abschluss mit zusätzlicher Wut antippen |
 | L oder Umschalt | Blocken. Direkt vor dem Treffer drücken, um zu parieren |
 | Leertaste | Rollen. Bei roter Warnung ausweichen |
 | I | Rundumschlag für eine Wutmarke |
 | U | Gemeinsamer Angriff für drei Wutmarken, außer im Duell |
 | Esc | Pausieren und fortsetzen |
 
-Ein Fisch auf dem Pflaster heilt dich. Die Anführerin zielt selbst auf den nächsten Gegner. Schlage geworfene Dosen zurück und rolle durch den Stampfer des Rattenkönigs.
+Die Katze zielt auf den nächsten Gegner. Drei goldene Punkte am Boden zeigen an, dass du die Kombo abschließen kannst. Ein Fisch auf dem Pflaster heilt dich.
+
+### Die wichtigsten Kämpfe
+
+- **Katzenschild-Gasse** — Drücke L kurz bevor der gelbe Ring voll ist. Eine Parade oder eine Rolle durch einen Treffer eröffnet für 1,2 Sekunden einen stärkeren Konter mit J oder K.
+- **Schrottplatz** — Brich mit einem aufgeladenen Schlag den Schild des Waschbären oder rolle aus der roten Spur. Das gesprungene Schild und der Ring zeigen, wie lange seine Deckung offen ist.
+- **Fuchsbrücke** — Nach der Hälfte seiner Lebensleiste springt der Fuchs zurück und wirft sein Baguette. Rolle durch den Wurf und beim Rückflug seitlich aus der Spur. Nutze die Pause beim Fangen.
+- **Königshof** — Der Rattenkönig ruft zweimal Verstärkung. Im letzten Drittel folgen zwei Stampfer direkt aufeinander. Spare die zweite Rolle für den zweiten Ring auf.
 
 **Spielstand** – Benutze im selben Browserprofil immer dieselbe Datei am selben Ort. Der Browser speichert Siege, K. o., die Zeit abgeschlossener Kämpfe, Käufe und Gefährtenwahl lokal. Ein unterbrochener Kampf beginnt von vorn. Ein neuer Durchlauf ersetzt nach Bestätigung den bisherigen. Wenn der Browser lokalen Speicher sperrt, gilt der Spielstand nur für diese Sitzung. Ein geänderter Stand in einem zweiten Tab löst eine Aufforderung zum Neuladen aus.
 
@@ -34,7 +44,7 @@ npm run build
 npm run test:browser
 ```
 
-Auf macOS baut und öffnet `npm start` die Datei. Die HTML-Datei ist ein lokales Build-Ergebnis. Editiere die Quellen in `src/`. Die Tests prüfen alle acht möglichen Reihenfolgen auf der Karte, die Kampfregeln und die Kampagne in Chrome. Der Browserlauf spielt mit Tastatureingaben und kontrolliertem Zeittakt, ohne Spielwerte oder gespeicherte Siege einzusetzen. Screenshots landen unter `artifacts/`.
+Auf macOS baut und öffnet `npm start` die Datei. Die HTML-Datei ist ein lokales Build-Ergebnis. Editiere die Quellen in `src/`. Die Tests prüfen alle acht Reihenfolgen auf der Karte, gezielte Kampfregeln und alle zehn Siege ohne Käufe. Der Chrome-Test spielt eine Route mit Werkstattkäufen über Tastatur und Menüs bei kontrolliertem Zeittakt. Er verändert keine Spielwerte und setzt keine Siege ein. Screenshots von Parade, Schildbruch, Fuchsduell und Finale landen unter `artifacts/`.
 
 - `src/campaign.ts` enthält Wege, Gegnergruppen, Werkstatt und Spielstandsprüfung.
 - `src/fight.ts` simuliert den Kampf in 60 Schritten pro Sekunde.

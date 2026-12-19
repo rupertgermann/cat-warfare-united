@@ -94,6 +94,14 @@ img {
   transform: rotate(-5deg);
   text-shadow: 3px 6px 0 #180b06;
 }
+.version {
+  position: absolute;
+  bottom: 17px;
+  left: 24px;
+  color: #ffe4ae;
+  font-size: 17px;
+  text-shadow: 0 1px 4px #180b06;
+}
 h1 {
   font-size: 149px;
   line-height: 0.91;

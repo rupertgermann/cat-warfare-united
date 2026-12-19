@@ -15,7 +15,7 @@ export const neutral = (): Controls => ({
 })
 
 type Point = {x:number, y:number}
-type Pose = 'idle'|'walk'|'light'|'heavy'|'wind'|'stun'|'block'|'spin'|'roll'|'down'|'rush'|'slam'
+type Pose = 'idle'|'walk'|'light'|'heavy'|'wind'|'stun'|'block'|'spin'|'roll'|'down'|'rush'|'slam'|'leap'|'thrown'
 type Actor = Point & {
   face: number, pose: Pose, timer: number, stride: number, flash: number, hp: number, max: number,
 }
@@ -26,15 +26,15 @@ interface Shot extends Point {
   origin: Enemy, vx:number, vy:number, age:number, reflected:boolean, back:boolean, hit:boolean
 }
 interface Effect extends Point {
-  kind: 'dust'|'hit'|'rage'|'parry'|'slam'|'block'|'heart', age:number, duration:number
+  kind: 'dust'|'hit'|'rage'|'parry'|'slam'|'block'|'heart'|'break'|'finish'|'counter'|'evade', age:number, duration:number
 }
 
 export const stats = {
-  rat:   {hp:9, speed:160, range:160, wind:0.54},
-  guard: {hp:15,speed:122,range:175, wind:0.8},
-  crow:  {hp:8, speed:151,range:600, wind:0.74},
-  fox:   {hp:29,speed:225,range:158, wind:0.4},
-  king:  {hp:56,speed:112,range:203, wind:0.64},
+  rat:   {hp:11, speed:166, range:160, wind:0.54},
+  guard: {hp:19,speed:122,range:175, wind:0.8},
+  crow:  {hp:10, speed:151,range:600, wind:0.74},
+  fox:   {hp:42,speed:265,range:198, wind:0.5},
+  king:  {hp:62,speed:112,range:203, wind:0.64},
 }
 const clamp = (x:number, min:number, max:number) => Math.max(min, Math.min(max,x))
 export const distance = (a:Point,b:Point) => Math.hypot(a.x-b.x,(a.y-b.y)*1.8)
@@ -64,7 +64,19 @@ function tick(a:Actor,dt:number) {
 }
 const living = (a:Actor) => a.hp>0
 const winding = (e:Enemy) => e.pose==='wind' || e.pose==='slam'
-const attacking = (e:Enemy) => winding(e) || e.pose==='rush' || e.pose==='heavy'
+const attacking = (e:Enemy) => winding(e) || e.pose==='rush' || e.pose==='heavy' || e.pose==='leap' || e.pose==='thrown'
+export const shieldDuration = 2.8
+export const leapDuration = 0.46
+export const parryWindow = 0.2
+export const rollDuration = 0.225
+export const jabDuration = 0.275
+export const foxThrowSpeed = 710
+export const foxTurnTime = 0.94
+export const chargeTime = 0.53
+export const comboWindow = 0.98
+export const counterWindow = 1.2
+const heavyReach = 219
+const chargedStep = 32
 const actions = ['dodge','rally','spin','guard','heavy','light'] as const
 type Action = typeof actions[number]
 
@@ -89,6 +101,7 @@ export class Fight {
   freeze = 0
   rallyTime = 0
   guardTime = 0
+  counterTime = 0
   outcome: 'won'|'lost'|null = null
   roll = {x:0,y:0}
   power: number
@@ -103,18 +116,28 @@ export class Fight {
     this.rageGain = 1+0.4*tier(run,'rage')
     this.ally = {...actor(199,507,6),kind:run.crew}
     this.allyTime = 1
+    // Let the first strike and the first shield charge read before the pack flanks.
+    const formation = id===0 ? [[795,572,0.6],[1170,450,3.7],[1250,680,5.1]]
+      : id===2 ? [[1080,450,3.4],[1140,676,4.6],[1290,560,5.6],[810,572,0.5]]
+      : [[885,563],[1095,456],[1187,652],[889,692]]
     missions[id].foes.forEach((kind,i) => {
-      const [x,y] = [[885,563],[1095,456],[1187,652],[889,692]][i]
-      this.spawn(kind,x,y,i)
+      const [x,y,delay=0.7+i*0.49] = formation[i]
+      this.spawn(kind,x,y,delay)
     })
   }
   get duel() { return this.id === 6 }
   get boss() { return this.foes.find(e=>e.kind === 'king' || e.kind === 'fox') }
-  get charged() { return this.charge >= 0.53 }
+  get charged() { return this.charge >= chargeTime }
+  get chargeTarget() {
+    // Keep an incoming shield charge in focus even if a rat steps in front of it.
+    const guard=this.foes.find(e=>e.kind==='guard' && e.pose==='slam')
+    const target=guard ?? this.closest(this.player)
+    if(target && target.pose!=='leap' && distance(this.player,target)<heavyReach+chargedStep) return target
+  }
 
-  private spawn(kind:Rival,x:number,y:number,i:number) {
+  private spawn(kind:Rival,x:number,y:number,cd:number) {
     const extra = kind==='king' || kind==='fox' ? 0 : 2*missions[this.id].district
-    this.foes.push({...actor(x,y,stats[kind].hp+extra), kind,face:-1,cd:0.7+i*0.49,
+    this.foes.push({...actor(x,y,stats[kind].hp+extra), kind,face:-1,cd,
       aim:{x:0,y:0},count:0,broken:0,wave:0,wind:0})
   }
   private effect(kind:Effect['kind'], at:Point, duration=0.28) {
@@ -126,11 +149,12 @@ export class Fight {
     this.shake = Math.max(0,this.shake-dt*42)
     this.fx = this.fx.filter(f => (f.age += dt)<f.duration)
     this.rallyTime = Math.max(0,this.rallyTime-dt)
+    for (const e of this.foes) if(!living(e)) tick(e,dt)
     if (this.outcome) return
     this.elapsed += dt
     // Keep a short tap through hit stop or the end of the previous animation.
     const action = actions.find(key=>keys[key] && !this.previous[key])
-    if (action) this.buffered = {action,time:0.25,x:keys.x,y:keys.y}
+    if (action) this.buffered = {action,time:action==='heavy'?0.36:0.25,x:keys.x,y:keys.y}
     else if (this.freeze<=0 && this.buffered && (this.buffered.time-=dt)<=0) this.buffered=null
     this.previous = {...keys}
     if (this.freeze>0) { this.freeze-=dt; return }
@@ -141,6 +165,7 @@ export class Fight {
     this.allyTime-=dt
     this.shieldTime-=dt
     this.chainTime-=dt
+    this.counterTime-=dt
     if(this.chainTime<=0) this.combo=0
     this.control(keys,dt)
     if (!this.duel) this.partner(dt)
@@ -173,7 +198,7 @@ export class Fight {
       this.buffered=null
       const len=Math.max(1,Math.hypot(input.x,input.y))
       this.roll = input.x || input.y ? {x:input.x/len,y:input.y/len} : {x:-p.face,y:0}
-      pose(p,'roll',0.225)
+      pose(p,'roll',rollDuration)
       this.cooldown=0.54
       this.immune=0.29
       this.charge=0
@@ -189,10 +214,11 @@ export class Fight {
     // A block cancels the jab animation. Releasing it restores movement
     // immediately, but the next strike still waits for the jab to finish.
     if (p.timer>0 && !guard) {
-      if (p.pose!=='light') this.walkPlayer(dx,dy,dt)
+      if (p.pose==='light') move(p,dx*206*dt,dy*120*dt)
+      else this.walkPlayer(dx,dy,dt)
       return
     }
-    const target=this.closest(p)
+    const target=(this.charged && this.chargeTarget) || this.closest(p)
     if (input?.action!=='dodge') this.buffered=null
     if ((k.rally || input?.action==='rally') && this.rage>=3 && !this.duel) {
       this.rage=0
@@ -233,26 +259,35 @@ export class Fight {
     }
     if (this.charge>0 || k.light || input?.action==='light') {
       const heavy=this.charge>0
-      const powered=this.charged || (heavy && this.combo>=3)
-      const reach=heavy?219:170
+      const finish=heavy && this.combo===3
+      const counter=this.counterTime>0
+      const powered=this.charged || finish || counter
+      const reach=heavy?heavyReach:170
       if(target) {
         const d=distance(p,target)
         p.face=Math.sign(target.x-p.x)||p.face
-        if(d>108 && d<reach+115) walk(p,target,1,Math.min(d-98,73))
-        else if(d>=reach+115) move(p,dx*44,dy*28)
+        // Aiming is automatic. Closing distance requires a direction or an earned opening.
+        const toward=(target.x-p.x)*dx+(target.y-p.y)*dy>0
+        const step=counter?68:finish?48:this.charged?chargedStep:toward?14:0
+        if(d>108 && d<reach+step) walk(p,target,1,Math.min(d-98,step))
       }
-      const damage=heavy ? (powered?5:2)+this.power : 1
-      if(!heavy) this.combo=this.combo%3+1
-      pose(p,heavy?'heavy':'light',heavy?0.46:0.245)
+      const damage=(heavy ? (finish || this.charged?5:2)+this.power : 1) + (counter?2:0)
+      pose(p,heavy?'heavy':'light',heavy?0.46:jabDuration)
       this.sounds.push(heavy?'umbrella_sweep':'umbrella_jab')
-      if (target && distance(target,p)<reach)
-        this.hit(target,damage,heavy?powered?123:75:10,powered,true)
+      const landed=target && distance(target,p)<reach &&
+        this.hit(target,damage,finish?155:heavy?powered?123:75:10,powered,true)
+      if (landed && (finish || counter)) {
+        if(finish) this.gain(0.35)
+        this.effect(finish?'finish':'counter',target,0.5)
+        this.counterTime=0
+      }
+      this.combo=!heavy && landed ? this.combo%3+1 : 0
+      if(this.combo===3) p.timer=0.36
       for(const shot of this.shots) {
         if(shot.origin.kind==='crow' && !shot.reflected && distance(shot,p)<reach) this.reflect(shot)
       }
       this.charge=0
-      this.chainTime=0.81
-      if(heavy) this.combo=0
+      this.chainTime=comboWindow
       return
     }
     this.walkPlayer(dx,dy,dt)
@@ -264,24 +299,29 @@ export class Fight {
     move(p,dx*396*dt,dy*231*dt)
   }
   private hit(e:Enemy, dmg:number, push:number, pierce:boolean, earn:boolean, partner=false) {
+    if (e.pose==='leap') return false
     const boss = e.kind==='king'||e.kind==='fox'
-    const shield = e.kind==='guard' && e.broken<=0 && e.pose!=='stun'
+    const shield = e.kind==='guard' && e.broken<=0
     if (shield && !pierce) {
       this.sounds.push('parade')
       this.effect('block',e)
-      return
+      return false
     }
-    if (shield) e.broken=2.8
+    if (shield) {
+      e.broken=shieldDuration
+      this.effect('break',e,0.62)
+      this.sounds.push('parade')
+    }
     if (earn) this.gain(dmg>1?0.32:0.16)
     e.hp=Math.max(partner?1:0,e.hp-dmg)
     e.flash=0.105
-    const strong=push>70
+    const strong=push>70 || shield
     if (!living(e)) {
-      pose(e,'down',0)
+      pose(e,'down',0.55)
       this.sounds.push('rival_hurt')
       if (this.foes.filter(living).length===1 && this.foes.length>=3) this.pickup={x:e.x,y:e.y}
-    } else if (pierce && (shield || !attacking(e) || (e.pose==='wind' && e.kind!=='guard'))) {
-      pose(e,'stun',0.45)
+    } else if (pierce && (shield || !attacking(e) || (e.pose==='wind' && !boss && e.kind!=='guard'))) {
+      pose(e,'stun',Math.max(e.pose==='stun'?e.timer:0,shield?0.8:0.45))
     } else if (!boss && e.pose!=='stun' && (!attacking(e) || (partner && e.pose==='wind'))) {
       pose(e,'stun',0.10)
     }
@@ -294,16 +334,28 @@ export class Fight {
     this.freeze=Math.max(this.freeze,strong?0.075:0.032)
     this.sounds.push(strong?'treffer-abflug':this.combo%2?'padded_hit_01':'padded_hit_02')
     this.effect('hit',e)
+    return true
   }
 
   private hurt(e:Enemy,damage:number,red=false,shot?:Shot) {
     const p=this.player
-    if (this.immune>0 || !living(p)) return
-    if (!red && p.pose==='block' && (this.guardTime<0.2 || (e.x-p.x)*p.face>=-20)) {
+    if (!living(p)) return
+    if (this.immune>0) {
+      if (p.pose==='roll' && this.counterTime<=0) {
+        this.counterTime=counterWindow
+        this.gain(0.5)
+        this.effect('evade',p,0.5)
+        this.sounds.push('select')
+      }
+      return
+    }
+    if (!red && p.pose==='block' && (this.guardTime<=parryWindow || (e.x-p.x)*p.face>=-20)) {
       this.sounds.push('parade')
-      if(this.guardTime<=0.2) {
+      if(this.guardTime<=parryWindow) {
         if(shot) this.reflect(shot)
-        else { pose(e,'stun',1.25);e.broken=1.5 }
+        else { pose(e,'stun',1.25);if(e.kind==='guard') e.broken=shieldDuration }
+        this.counterTime=counterWindow
+        this.freeze=0.095
         this.effect('parry',p,0.55)
         this.gain(0.75)
       } else this.effect('block',p)
@@ -321,6 +373,7 @@ export class Fight {
     p.hp=Math.max(0,p.hp-damage)
     this.charge=0
     this.combo=0
+    this.counterTime=0
     this.immune=0.65
     this.shake=9
     this.freeze=0.065
@@ -356,6 +409,13 @@ export class Fight {
       this.allyTime=slow?2.45:0.95
     } else a.pose='idle'
   }
+  private warn(e:Enemy,red:boolean,duration:number) {
+    e.aim={x:this.player.x,y:this.player.y}
+    e.count++
+    e.wind=duration
+    pose(e,red?'slam':'wind',duration)
+    if(red) this.sounds.push('warnsignal-rot')
+  }
   private rival(e:Enemy,dt:number) {
     tick(e,dt)
     e.cd-=dt
@@ -363,9 +423,37 @@ export class Fight {
     const p=this.player, d=distance(p,e), s=stats[e.kind]
     if(e.kind==='king' && e.wave<2 && e.hp<=e.max*(2-e.wave)/3) {
       e.wave++
-      this.spawn(e.wave===1?'rat':'guard',e.x>720?145:1295,480,0)
-      this.spawn(e.wave===1?'crow':'rat',e.x>720?265:1155,665,1)
+      // Reinforcements arrive on the player's flank. The last wave opens with a double stomp.
+      const flank=p.x<720?1:-1
+      this.spawn(e.wave===1?'rat':'guard',p.x+flank*408,456,0.7)
+      this.spawn(e.wave===1?'crow':'rat',p.x+flank*536,680,1.19)
+      if(e.wave===2) {
+        // Reset the old swing as well as its count. A committed minion still gets its turn.
+        if(attacking(e)) pose(e,'idle',0)
+        e.count=0
+        e.cd=0
+      }
       this.sounds.push('callSwarm')
+    }
+    if (e.kind==='fox') {
+      if (e.pose==='thrown') return
+      if (e.pose==='leap') {
+        const t=dt/(e.timer+dt)
+        move(e,(e.aim.x-e.x)*t,(e.aim.y-e.y)*t)
+        e.face=Math.sign(p.x-e.x)||e.face
+        if(e.timer<=0) this.warn(e,true,0.85)
+        return
+      }
+      if (e.hp<=e.max/2 && (e.wave===0 || (e.count>=2 && e.timer<=0 && e.cd<=0 && !winding(e)))) {
+        e.wave=1
+        // Spring away before telegraphing the throw. Both passes follow the same line.
+        const side=p.x<652?1:p.x>788?-1:Math.sign(e.x-p.x)||1
+        e.aim={x:p.x+side*540,y:p.y}
+        pose(e,'leap',leapDuration)
+        this.effect('dust',e)
+        this.sounds.push('umbrella_sweep')
+        return
+      }
     }
     if (e.pose==='rush') {
       const ahead=(p.x-e.x)*e.face
@@ -374,12 +462,15 @@ export class Fight {
         this.hurt(e,2,true)
         e.timer=0
       } else move(e,e.face*Math.min(left,dt*865),0)
-      if(e.timer<=0) pose(e,'stun',0.62)
+      if(e.timer<=0) {
+        e.broken=Math.max(e.broken,1.15)
+        pose(e,'stun',0.82)
+      }
       return
     }
     if(e.timer>0) return
     if(winding(e)) {
-      e.cd=e.kind==='fox'?0.77:e.kind==='crow'?2.15:1.28
+      e.cd=e.kind==='fox'?(e.count%2===1?0.34:1.12):e.kind==='crow'?2.15:1.28
       const red=e.pose==='slam'
       if(red && e.kind==='guard') {
         e.aim={x:e.x+345*e.face,y:e.y}
@@ -393,39 +484,46 @@ export class Fight {
           this.shake=12
           this.sounds.push('treffer-abflug')
           if(d<=315) this.hurt(e,3,true)
-        } else this.throw(e)
+          if (e.wave===2 && e.count%3===1) this.warn(e,true,0.78)
+        } else {
+          pose(e,'thrown',0)
+          this.throw(e)
+        }
       } else if(e.kind==='crow') this.throw(e)
-      else if(d<s.range+36 && (p.x-e.x)*e.face>=-20) this.hurt(e,e.kind==='guard'||e.kind==='king'?2:1)
+      else if(d<s.range+36 && (p.x-e.x)*e.face>=-20) this.hurt(e,e.kind==='rat'?1:2)
       return
     }
     e.face=Math.sign(p.x-e.x)||e.face
     const special=(e.kind==='guard' && e.count%2===0 && e.broken<=0)
-        || (e.kind==='king' && e.count%2===0) || (e.kind==='fox' && e.hp<=e.max/2 && e.count%2===0)
-    const range=special?(e.kind==='fox'?795:e.kind==='king'?290:345):s.range
-    // Only one rival commits at a time. Others flank or make room to throw.
-    const busy=this.foes.some(f=>f!==e && attacking(f))
-    if (e.cd>0 && e.count>0) {
+        || (e.kind==='king' && e.count%(e.wave===2?3:2)===0)
+    const range=special?(e.kind==='king'?290:310):s.range
+    // Rats circle to the unguarded side while a partner commits to a strike.
+    const lead=this.foes.find(f=>f!==e && living(f) && attacking(f))
+    if (lead && e.kind==='rat') {
+      const lane=e.y<p.y?-1:1
+      const side=lead.x>=p.x?-1:1
+      walk(e,{x:p.x+side*172,y:p.y+lane*103},s.speed*1.25,dt)
+      e.face=Math.sign(p.x-e.x)||e.face
+    } else if (e.cd>0 && (e.count>0 || (e.kind==='rat' && d<270))) {
       if (e.kind==='crow') {
         if (d<360) walk(e,{x:p.x-e.face*445,y:e.y},s.speed,dt)
         else e.pose='idle'
       } else {
         const side=e.y<p.y?-1:1
-        walk(e,{x:p.x-e.face*205,y:p.y+side*105},s.speed,dt)
+        const offset=e.count===0?166:205
+        walk(e,{x:p.x-e.face*offset,y:p.y+side*105},s.speed,dt)
       }
       e.face=Math.sign(p.x-e.x)||e.face
     } else if(d>range || (e.kind==='guard' && special && Math.abs(e.y-p.y)>42)) {
       walk(e,p,s.speed,dt)
-    } else if(e.cd<=0 && !busy) {
-      e.aim={x:p.x,y:p.y}
-      e.count++
-      e.wind=special?0.94:s.wind
-      pose(e,special?'slam':'wind',e.wind)
-      if(special) this.sounds.push('warnsignal-rot')
+    } else if(!lead && e.cd<=0) {
+      const intro=this.id===0 && e===this.foes[0] && e.count===0
+      this.warn(e,special,intro?0.88:special?(this.id===2?1.12:0.94):s.wind)
     } else e.pose='idle'
   }
 
   private throw(e:Enemy) {
-    const speed=(e.kind==='fox'?710:498)/Math.max(1,distance(e.aim,e))
+    const speed=(e.kind==='fox'?foxThrowSpeed:498)/Math.max(1,distance(e.aim,e))
     this.shots.push({x:e.x,y:e.y,origin:e,vx:(e.aim.x-e.x)*speed,vy:(e.aim.y-e.y)*speed,age:0,reflected:false,back:false,hit:false})
     this.sounds.push('umbrella_sweep')
   }
@@ -438,14 +536,20 @@ export class Fight {
     this.shots=this.shots.filter(s=>{
       s.age+=dt
       const boomerang=s.origin.kind==='fox'
-      if(boomerang && !s.back && (s.age>0.72||s.x<40||s.x>1400)) {
+      if(boomerang && !s.back && (s.age>foxTurnTime||s.x<0||s.x>1440||s.y<290||s.y>840)) {
         s.back=true
         s.hit=false
+        this.sounds.push('umbrella_sweep')
       }
       if(s.back || s.reflected) {
         const d=distance(s,s.origin)
         if(d<34 || !living(s.origin)) {
           if(s.reflected && living(s.origin)) this.hit(s.origin,3,68,true,true)
+          if(boomerang && living(s.origin)) {
+            s.origin.count=0
+            pose(s.origin,'stun',1.45)
+            this.effect('dust',s.origin)
+          }
           return false
         }
         s.vx=(s.origin.x-s.x)*800/d
@@ -465,7 +569,10 @@ export class Fight {
   private spread() {
     const actors=this.foes.filter(living)
     for(const [i,a] of actors.entries()) {
-      if (!attacking(a) && this.player.pose!=='roll') this.separate(a,this.player,112,1)
+      if (this.player.pose!=='roll' && a.pose!=='leap' && a.pose!=='rush') {
+        if(attacking(a)) this.separate(this.player,a,88,1)
+        else this.separate(a,this.player,112,1)
+      }
       if (!this.duel) this.separate(this.ally,a,105,1)
       for(const b of actors.slice(i+1)) {
         const fixedA=attacking(a), fixedB=attacking(b)

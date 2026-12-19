@@ -67,7 +67,7 @@ let music = level('cwu.music', 30),
   effects = level('cwu.effects', 60)
 mix(music, effects)
 let screen: 'home' | 'map' | 'hq' | 'battle' | 'result' | 'won' | 'story' | 'credits' = 'home'
-let overlay: 'pause' | 'help' | 'confirm' | 'settings' | 'difficulty' | 'saves' | null = null
+let overlay: 'pause' | 'help' | 'confirm' | 'settings' | 'difficulty' | 'saves' | 'license' | null = null
 let backup: ReturnType<typeof restore> | undefined
 let selected = 0
 let battle: Fight | null = null
@@ -136,12 +136,12 @@ function title() {
   const count = saved ? progress(saved) : 0
   return `<div class="fill cover" style="background-image:url(${art('titel')})">
     ${tools()}<div class="splash"><h1>CAT<span>WARFARE</span></h1><p>UNITED</p></div>
-    <small class="version">v${GAME_VERSION}</small>
     <div class="homeactions">
     ${saved ? cta('continue', count === 10 ? t('Gassenkrone', 'Alley Crown') : t('Fortsetzen', 'Continue')) : cta('new', t('Neues Spiel', 'New game'))}
     ${saved ? btn('new', t('Neues Spiel', 'New game'), 'flat') : ''}
     ${btn('help', t('Steuerung', 'Controls'), 'flat')}
-    ${btn('saves', t('Spielstand', 'Save file'), 'flat')}</div></div>`
+    ${btn('saves', t('Spielstand', 'Save file'), 'flat')}</div>
+    <footer><span class="version">v${GAME_VERSION}</span> · ${btn('license', t('Lizenz & Quellcode', 'License & source'), 'legal')}</footer></div>`
 }
 function board() {
   const mission = missions[selected]
@@ -349,6 +349,12 @@ function victory() {
     <div class="end-actions">${btn('home', t('Zum Titel', 'Back to title'))}${btn('map', t('Zur Karte', 'District map'))}${btn('hq', t('Hauptquartier', 'Headquarters'))}${btn('credits', t('Abspann', 'Credits'))}</div></div></div>`
 }
 function dialog() {
+  if (overlay === 'license')
+    return `<h2 id="license-heading">${t('Lizenz & Quellcode', 'License & source')}</h2>
+      <p>${t('Das Spiel-ZIP enthält den Quellcode in src/ und die Originalbilder und Tondateien in media-sources/.', 'The game ZIP contains the source code in src/ and the original images and audio in media-sources/.')}</p>
+      <article class="terms" tabindex="0" aria-labelledby="license-heading"></article>
+      <div class="menu-help">↑ ↓ ${t('Scrollen', 'Scroll')} · ← → ${t('Blättern', 'Page')}</div>
+      ${btn('close', t('Zurück', 'Back'))}`
   if (overlay === 'saves') {
     const state = backup ?? saved
     const summary = state
@@ -441,6 +447,17 @@ function render() {
     (volatile
       ? `<p class="warning">${t('Speichern nicht möglich. Spielstand nur für diese Sitzung.', 'Storage unavailable. Progress lasts until you close this tab.')}</p>`
       : '')
+  if (overlay === 'license') {
+    const terms = ui.querySelector<HTMLElement>('.terms')!
+    terms.textContent = ['game-license-' + (de ? 'de' : 'en'), 'license-notice', 'font-license']
+      .map((id) => document.getElementById(id)!.textContent.trim())
+      .join('\n\n')
+      // Omit the repository navigation below each document title in the offline reader.
+      .replace(/^(# .+\n\n).+\n\n/gm, '$1')
+      .replace(/^#+ |\*\*/gm, '')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    terms.focus()
+  }
   if (usingPad && (screen !== 'battle' || overlay)) menuTarget(ui)?.focus()
 }
 function go(next: typeof screen) {
@@ -510,6 +527,7 @@ function action(a: string) {
   if (a === 'close')
     modal((overlay === 'help' || overlay === 'settings') && screen === 'battle' ? 'pause' : null)
   if (a === 'settings') modal('settings')
+  if (a === 'license') modal('license')
   if (a === 'saves') {
     backup = undefined
     modal('saves')
@@ -609,6 +627,10 @@ function back() {
   else if (screen === 'credits') action('crown')
 }
 function navigate(step: number, horizontal: boolean) {
+  if (overlay === 'license') {
+    ui.querySelector('.terms')!.scrollBy(0, step * (horizontal ? 320 : 95))
+    return
+  }
   const current = menuTarget(ui)
   if (horizontal && current instanceof HTMLInputElement) {
     if (step > 0) current.stepUp()

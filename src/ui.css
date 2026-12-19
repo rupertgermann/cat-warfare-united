@@ -93,13 +93,25 @@ img {
   transform: rotate(-5deg);
   text-shadow: 3px 6px 0 #180b06;
 }
-.version {
+.cover footer {
   position: absolute;
   bottom: 17px;
   left: 24px;
   color: #ffe4ae;
   font-size: 17px;
   text-shadow: 0 1px 4px #180b06;
+}
+#ui:has(.warning) footer {
+  bottom: 52px;
+}
+.legal {
+  padding: 5px 2px;
+  text-shadow: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal:hover {
+  color: var(--gold);
 }
 h1 {
   font-size: 149px;
@@ -279,9 +291,23 @@ h1 span {
 .sheet button {
   margin: 6px auto;
 }
-.sheet:has(.guide) {
+.sheet:has(.guide, .terms) {
   width: 900px;
   padding: 35px 60px;
+}
+.terms {
+  max-height: 402px;
+  overflow: auto;
+  margin-bottom: 20px;
+  padding: 14px 20px;
+  background: #ffefd078;
+  font: 19px/1.45 system-ui, sans-serif;
+  text-align: left;
+  white-space: pre-wrap;
+  user-select: text;
+}
+.terms:focus-visible {
+  outline: 2px solid #9a5d31;
 }
 .guide {
   display: grid;

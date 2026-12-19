@@ -1,6 +1,7 @@
 {
   "name": "cat-warfare-united",
-  "version": "1.0.2",
+  "version": "1.0.3",
+  "license": "SEE LICENSE IN LICENSE.md",
   "private": true,
   "type": "module",
   "scripts": {

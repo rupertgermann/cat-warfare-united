@@ -8,7 +8,7 @@
 
 Cat Warfare United ist ein seitlich scrollendes Beat ’em up für einen Spieler. Kämpfe dich im Desktop-Browser durch zehn Straßen und stell dich drei freiwilligen Nebenmissionen. Das ganze Spiel läuft offline in einer einzigen HTML-Datei.
 
-**[v1.0.2 herunterladen (ZIP)](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.2/Cat-Warfare-United-v1.0.2-credits.zip)** · [Steuerung](#steuerung) · [Kampagne](#kampagne) · [Spielstand](#spielstand) · [Build](#build) · [Mitwirkende](#herkunft-und-mitwirkende) · [Lizenzentwurf](#lizenzentwurf) · [Unterstützen](#unterstützen)
+**[v1.0.3 herunterladen (ZIP)](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.3/Cat-Warfare-United-v1.0.3.zip)** · [Steuerung](#steuerung) · [Kampagne](#kampagne) · [Spielstand](#spielstand) · [Build](#build) · [Mitwirkende](#herkunft-und-mitwirkende) · [Lizenz](#lizenz) · [Unterstützen](#unterstützen)
 
 ## Gameplay-Video
 
@@ -18,7 +18,7 @@ https://github.com/user-attachments/assets/f08dc32c-c913-45a0-8fe0-faf0ec76a08e
 
 ## Schnellstart
 
-1. Entpacke **Cat-Warfare-United-v1.0.2-credits.zip** aus [Release 1.0.2](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.2). Öffne **Cat Warfare United.html** in Chrome auf dem Desktop.
+1. Entpacke **Cat-Warfare-United-v1.0.3.zip** aus [Release 1.0.3](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.3). Öffne **Cat Warfare United.html** in Chrome auf dem Desktop.
 2. Falls auf dem Titelbild **New game** steht, klicke oben rechts auf **DE**. Wähle **Neues Spiel** und einen Schwierigkeitsgrad. Drücke die **Eingabetaste** oder klicke auf den roten Pinselstrich, um im Comic weiterzublättern.
 3. Wähle **Ins Viertel**, dann in der **Katzenschild-Gasse** **Kampf starten**. Mit **WASD** bewegst du dich, mit **J** schlägst du zu. Wenn der gelbe Ring fast voll ist, pariere mit **L** und kontere mit **K**.
 
@@ -124,16 +124,20 @@ Die Zeit bei der Krönung umfasst alle beendeten Versuche auf den zehn Hauptstra
 
 ## Build
 
-Für den Build aus dem Quellcode brauchst du Git, Node.js ab Version 24 und npm. Alle nötigen Grafiken, Schriften und Audiodateien liegen im Repository unter `art/`.
+Das [Spiel-ZIP](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.3/Cat-Warfare-United-v1.0.3.zip) enthält den Quellcode, die Build-Skripte und alle benötigten Grafiken, Schriften und Audiodateien in `art/`. Installiere [Node.js ab Version 24 mit npm](https://nodejs.org/en/download) und führe diese Befehle im entpackten Ordner aus. Beim ersten Schritt lädt npm die in `package-lock.json` festgelegten Abhängigkeiten herunter.
 
 ```sh
-git clone https://github.com/rupertgermann/cat-warfare-united.git
-cd cat-warfare-united
 npm ci
 npm run build
 ```
 
-Öffne **Cat Warfare United.html** im Projektordner. Die Datei enthält Spiel, Bilder, Schriften, Musik und Effekte. Du kannst sie auf einen anderen Rechner kopieren und dort offline ohne Server spielen. Unter macOS baut und öffnet `npm start` die Datei in einem Schritt.
+Öffne **Cat Warfare United.html** im Projektordner. Zum Offline-Spielen auf deinem eigenen Rechner genügt diese Datei. Unter macOS baut und öffnet `npm start` die Datei in einem Schritt.
+
+Für einen Build aus Git kannst du dieselben Befehle im Checkout von [`v1.0.3`](https://github.com/rupertgermann/cat-warfare-united/tree/v1.0.3) ausführen. Für einen normalen Build brauchst du die drei Vorgängerprojekte nicht.
+
+### Bilder und Audio neu importieren
+
+Das Spiel-ZIP enthält unter `media-sources/` auch die Ausgangsdateien der Bilder und Audioclips. Um sie nach Änderungen neu zu importieren, installiere [`cwebp`](https://developers.google.com/speed/webp/download) und [`ffmpeg`](https://ffmpeg.org/download.html) und führe im entpackten Ordner `bash tools/pack-art.sh ./media-sources` aus. Das ersetzt die Bilder und Audiodateien in `art/`. Starte anschließend `npm run build` erneut.
 
 ### Tests
 
@@ -174,13 +178,13 @@ Cat Warfare United ist eine eigenständige Kampagne mit eigenem Speicherformat. 
 | `catWarfare` · `4b783fc` | Viertel mit abzweigenden Wegen, Gefährten, Schrott, Porträts, Papiertexturen, Straßenszenen, Illustrationen aus `assets/concepts` und Audioclips. Die Karte verbindet hier Echtzeitkämpfe. |
 | `catWarfare-3d` · `2ee1304` | Vier KI-generierte Musikstücke und Kampfsounds aus `game/audio`. Die Belohnungen für Missionen, dauerhafte Upgrades und die Gassenkrone orientieren sich an Gutter Kings. |
 
-Verwende `tools/pack-art.sh` nur für einen erneuten Medienimport aus den drei Originalprojekten in den Nachbarordnern. Das Skript ersetzt Dateien in `art/` und die Kopie der Skranji-Lizenz. Es braucht `cwebp`, `ffmpeg` und die in `catWarfare` installierte Schrift Skranji.
+## Lizenz
 
-## Lizenzentwurf
+Für Cat Warfare United **1.0.3** gilt die [nichtkommerzielle Lizenz mit Copyleft 1.0](docs/licensing/LICENSE.de.md). Die [Freigabeerklärung](LICENSE.md) nennt die erfassten Bestandteile. [English terms](docs/licensing/LICENSE.en.md)
 
-**Entwurf 0.1 liegt zur Prüfung vor und räumt keine Rechte ein.** Die vorgeschlagene [nichtkommerzielle Lizenz mit Copyleft](docs/licensing/DRAFT.de.md) sieht vor, dass jeder, der eine Fassung weitergibt oder zum Online-Spielen anbietet, auch den zugehörigen Quellcode zu denselben Bedingungen bereitstellt. [English draft](docs/licensing/DRAFT.en.md)
+Du darfst das Spiel nichtkommerziell spielen, verändern und teilen. Wenn du eine Fassung weitergibst oder zum Online-Spielen anbietest, musst du sie unter derselben Lizenz anbieten, die Mitwirkenden nennen und das passende Quellmaterial kostenlos zugänglich machen. Für eine erlaubnispflichtige kommerzielle Nutzung brauchst du vorher eine gesonderte schriftliche Zustimmung.
 
-Die [SIL Open Font License 1.1](docs/licensing/Skranji-OFL-1.1.txt) gilt nur für die Skranji-Schriften. Das Offline-Spiel enthält die vollständige Schriftlizenz.
+Im Spiel findest du die Bedingungen und die Freigabeerklärung auf dem Titelbild unter **Lizenz & Quellcode**. Das vollständige Spiel-ZIP enthält auch das Quellmaterial. Die [SIL Open Font License 1.1](docs/licensing/Skranji-OFL-1.1.txt) gilt nur für die Skranji-Schriften.
 
 ## Unterstützen
 

@@ -1,12 +1,6 @@
-# Cat Warfare United · Noncommercial copyleft license
+# Cat Warfare United · Noncommercial copyleft license 1.0
 
-**English** · [Deutsch](DRAFT.de.md)
-
-> **Draft 0.1 for legal review · 19 December 2026 · Not in force**
->
-> This draft grants no rights and changes no existing permissions. Including it in a repository or game download does not activate it. Adoption requires a separate, explicit notice from the relevant rights holders identifying the approved license version, the licensors, the game version and the material covered. No earlier release is covered automatically.
-
-The following terms are proposed for a future release.
+**English** · [Deutsch](LICENSE.de.md) · [Adoption notice](../../LICENSE.md)
 
 ## 1. Scope
 
@@ -69,5 +63,3 @@ If you breach these conditions, stop the affected use immediately. Your permissi
 ## 8. Support and statutory rights
 
 This license promises no maintenance, updates or support. Statutory rules on liability and remedies apply. Mandatory legal rights remain unaffected.
-
-**End of draft 0.1 · Not in force**

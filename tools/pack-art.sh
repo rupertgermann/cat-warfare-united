@@ -40,6 +40,9 @@ done
 cp "$tactics/audio/playback/"{click,defeat,rally,victory,select,callSwarm}.mp3 art/
 cp "$alley"/{padded_hit_01,padded_hit_02,umbrella_jab,umbrella_sweep,tatters_hurt,rival_hurt}.wav art/
 cp "$street"/Kampfgefuehl/Audio/{parade,warnsignal-rot,treffer-abflug}.wav art/
-cp "$fonts/files/skranji-latin-700-normal.woff2" art/title.woff2
-cp "$fonts/files/skranji-latin-400-normal.woff2" art/body.woff2
-cp "$fonts/LICENSE" docs/licensing/Skranji-OFL-1.1.txt
+# The release already bundles the fonts and their license alongside the media sources.
+if [[ -d "$fonts" ]]; then
+  cp "$fonts/files/skranji-latin-700-normal.woff2" art/title.woff2
+  cp "$fonts/files/skranji-latin-400-normal.woff2" art/body.woff2
+  cp "$fonts/LICENSE" docs/licensing/Skranji-OFL-1.1.txt
+fi

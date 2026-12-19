@@ -1,12 +1,6 @@
-# Cat Warfare United · Nichtkommerzielle Lizenz mit Copyleft
+# Cat Warfare United · Nichtkommerzielle Lizenz mit Copyleft 1.0
 
-**Deutsch** · [English](DRAFT.en.md)
-
-> **Entwurf 0.1 zur rechtlichen Prüfung · 19. Dezember 2026 · Nicht in Kraft**
->
-> Dieser Entwurf räumt keine Rechte ein und ändert keine bestehenden Erlaubnisse. Die Aufnahme in ein Repository oder Spielpaket setzt ihn nicht in Kraft. Erforderlich ist eine gesonderte, ausdrückliche Erklärung der jeweiligen Rechteinhaber, die die freigegebene Lizenzfassung, die Lizenzgeber, die Spielversion und die erfassten Bestandteile benennt. Frühere Releases sind nicht automatisch erfasst.
-
-Die folgenden Bedingungen sind für eine künftige Veröffentlichung vorgeschlagen.
+**Deutsch** · [English](LICENSE.en.md) · [Freigabeerklärung](../../LICENSE.md)
 
 ## 1. Geltungsbereich
 
@@ -69,5 +63,3 @@ Wenn du gegen diese Bedingungen verstößt, beende die betroffene Nutzung sofort
 ## 8. Unterstützung und gesetzliche Rechte
 
 Diese Lizenz enthält keine Zusage für Wartung, Updates oder Unterstützung. Für Haftung und Rechtsbehelfe gelten die gesetzlichen Vorschriften. Zwingende gesetzliche Rechte bleiben unberührt.
-
-**Ende des Entwurfs 0.1 · Nicht in Kraft**

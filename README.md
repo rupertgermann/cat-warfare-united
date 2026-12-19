@@ -8,7 +8,7 @@
 
 Cat Warfare United is a side-scrolling beat ’em up for one player. Fight through ten streets and take on three optional missions in your desktop browser. The whole game runs offline in a single HTML file.
 
-**[Download v1.0.2 (ZIP)](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.2/Cat-Warfare-United-v1.0.2-credits.zip)** · [Controls](#controls) · [Campaign](#campaign) · [Save files](#save-files) · [Build](#build) · [Credits](#origins-and-credits) · [License draft](#license-draft) · [Support](#support)
+**[Download v1.0.3 (ZIP)](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.3/Cat-Warfare-United-v1.0.3.zip)** · [Controls](#controls) · [Campaign](#campaign) · [Save files](#save-files) · [Build](#build) · [Credits](#origins-and-credits) · [License](#license) · [Support](#support)
 
 ## Gameplay video
 
@@ -18,7 +18,7 @@ https://github.com/user-attachments/assets/f08dc32c-c913-45a0-8fe0-faf0ec76a08e
 
 ## Quick start
 
-1. Unzip **Cat-Warfare-United-v1.0.2-credits.zip** from [release 1.0.2](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.2). Open **Cat Warfare United.html** in desktop Chrome.
+1. Unzip **Cat-Warfare-United-v1.0.3.zip** from [release 1.0.3](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.3). Open **Cat Warfare United.html** in desktop Chrome.
 2. If the title screen says **Neues Spiel**, select **EN** at the top right. Choose **New game** and a difficulty. Press **Enter** or click the red brushstroke to advance the comic.
 3. Choose **To the district**, then **Start fight** in **Cat Sign Alley**. Move with **WASD** and strike with **J**. When the yellow ring is almost full, tap **L** to parry, then hit **K** to counter.
 
@@ -124,16 +124,20 @@ The time at the coronation includes completed attempts on the ten main streets u
 
 ## Build
 
-To build from source, install Git, Node.js 24 or newer and npm. The repository includes all required artwork, fonts and audio in `art/`.
+The [game ZIP](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.3/Cat-Warfare-United-v1.0.3.zip) includes the source, build scripts and all required graphics, fonts and audio in `art/`. Install [Node.js 24 or newer with npm](https://nodejs.org/en/download) and run these commands in the extracted folder. The first step downloads the dependencies listed in `package-lock.json`.
 
 ```sh
-git clone https://github.com/rupertgermann/cat-warfare-united.git
-cd cat-warfare-united
 npm ci
 npm run build
 ```
 
-Open **Cat Warfare United.html** in the project root. The file embeds the game, images, fonts, music and sound effects. You can copy it to another computer and play offline without a server. On macOS, `npm start` builds and opens the file in one step.
+Open **Cat Warfare United.html** in the project root. This file alone is enough to play offline on your own computer. On macOS, `npm start` builds and opens the file in one step.
+
+To build from Git, run the same commands in a checkout of [`v1.0.3`](https://github.com/rupertgermann/cat-warfare-united/tree/v1.0.3). A normal build needs none of the three original projects.
+
+### Reimport graphics and audio
+
+The game ZIP also includes the original images and audio clips in `media-sources/`. To reimport them after editing, install [`cwebp`](https://developers.google.com/speed/webp/download) and [`ffmpeg`](https://ffmpeg.org/download.html) and run `bash tools/pack-art.sh ./media-sources` in the extracted folder. This replaces the images and audio in `art/`. Run `npm run build` again to update the game.
 
 ### Tests
 
@@ -174,13 +178,13 @@ Cat Warfare United is a standalone campaign with its own save format. The three 
 | `catWarfare` · `4b783fc` | Branching districts, companions, scrap, portraits, paper textures, street scenes, illustrations from `assets/concepts` and audio clips. The district map now connects real-time fights. |
 | `catWarfare-3d` · `2ee1304` | Four AI-generated music tracks and combat sounds from `game/audio`. Gutter Kings inspired the mission rewards, permanent upgrades and Alley Crown. |
 
-Only use `tools/pack-art.sh` to reimport media from the three original projects in sibling directories. It replaces files in `art/` and the copy of the Skranji license. It requires `cwebp`, `ffmpeg` and the Skranji font installed in `catWarfare`.
+## License
 
-## License draft
+Cat Warfare United **1.0.3** is available under the [noncommercial copyleft license 1.0](docs/licensing/LICENSE.en.md). The [adoption notice](LICENSE.md) identifies the covered material. [Deutsche Lizenzbedingungen](docs/licensing/LICENSE.de.md)
 
-**Draft 0.1 is under review and grants no rights.** The proposed [noncommercial copyleft license](docs/licensing/DRAFT.en.md) would require anyone sharing a version or hosting it for online play to make the corresponding source available under the same terms. [Deutscher Entwurf](docs/licensing/DRAFT.de.md)
+You may play, modify and share the game for noncommercial purposes. If you share a version or host it for online play, you must offer it under the same license, preserve the credits and provide the corresponding source free of charge. Commercial uses that require permission need separate prior written approval.
 
-The [SIL Open Font License 1.1](docs/licensing/Skranji-OFL-1.1.txt) covers the Skranji fonts only. The offline game includes the full font license.
+On the title screen, choose **License & source** to read the terms and adoption notice. The full game ZIP includes the corresponding source. The [SIL Open Font License 1.1](docs/licensing/Skranji-OFL-1.1.txt) covers the Skranji fonts only.
 
 ## Support
 

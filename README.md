@@ -1,12 +1,14 @@
-# Cat Warfare United · 1.0.0
+# Cat Warfare United · 1.0.1
 
 Eine Echtzeitkampagne für den Desktop. Zehn Straßen führen durch die Katzenschild-Gasse, den Fischhafen und den Königshof. An drei Abzweigungen entscheidest du, welchen Kampf du zuerst angehst. Bevor es weitergeht, musst du beide Wege freikämpfen.
+
+**Neu in 1.0.1** · Bei seitlichen Kamerafahrten bewegen sich Pflaster und Holzplanken jetzt im selben Tempo wie die Fassaden und Laternen.
 
 Die [Roadmap und das Prüfprotokoll](https://github.com/rupertgermann/cat-warfare-united/issues/1) dokumentieren alle [veröffentlichten Versionen](https://github.com/rupertgermann/cat-warfare-united/releases).
 
 ## Spielen
 
-1. Lade unter [Release 1.0.0](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.0) die Datei **Cat-Warfare-United-v1.0.0.zip** herunter und entpacke sie.
+1. Lade unter [Release 1.0.1](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.1) die Datei **Cat-Warfare-United-v1.0.1.zip** herunter und entpacke sie.
 2. Öffne **Cat Warfare United.html** in Chrome auf dem Desktop. Bilder, Musik, Effekte und Schrift stecken bereits in der Datei. Das Spiel läuft offline.
 3. Wähle **Neues Spiel**, einen Schwierigkeitsgrad und nach dem Prolog **Ins Viertel**. Klicke in der Katzenschild-Gasse auf **Kampf starten**. Mit **WASD** bewegst du dich, mit **J** schlägst du zu.
 
@@ -68,7 +70,7 @@ Die Katze zielt auf den nächsten Gegner. Drei goldene Punkte am Boden zeigen an
 
 Der Browser speichert Siege, K. o., Bestzeiten, Käufe und Gefährtenwahl lokal. Ein unterbrochener Kampf beginnt von vorn. Ein neuer Durchlauf ersetzt nach Bestätigung und Wahl der Schwierigkeit die Kampagne. Die Bestzeiten bleiben bestehen. Ändert sich der Stand in einem zweiten Tab, fordert das Spiel dich zum Neuladen auf.
 
-**Upgrade von 0.x** — Schließe das Spiel. Ersetze die bisherige **Cat Warfare United.html** am selben Dateipfad und öffne sie im selben Browserprofil. So kann 1.0 deinen bisherigen Spielstand lesen.
+**Update von 0.x oder 1.0.0** — Schließe das Spiel. Ersetze die bisherige **Cat Warfare United.html** am selben Dateipfad und öffne sie im selben Browserprofil. So kann 1.0.1 deinen bisherigen Spielstand lesen.
 
 **Sicherung ab 1.0** — Wähle auf dem Titelbild **Spielstand → Sicherung speichern**. Über **Spielstand → Datei auswählen** kannst du die JSON-Datei auch in einem anderen Ordner oder Browser laden. Prüfe Schwierigkeit, Siege und Zeit in der Vorschau. Erst **Sicherung laden** ersetzt Kampagne und Bestzeiten. Abbrechen und ungültige Dateien lassen den Stand unverändert. Sperrt der Browser den lokalen Speicher, sichere deinen Fortschritt vor dem Schließen des Tabs als Datei.
 

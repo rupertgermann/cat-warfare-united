@@ -1,5 +1,14 @@
 import { span, streets, supplies, type Prop } from './streets.ts'
-import { missions, tier, type Ally, type Campaign, type Rival } from './campaign.ts'
+import {
+  coreCount,
+  forks,
+  firstWin,
+  missions,
+  tier,
+  type Ally,
+  type Campaign,
+  type Rival,
+} from './campaign.ts'
 
 export interface Controls {
   x: number
@@ -81,6 +90,7 @@ interface Effect extends Point {
     | 'scrap'
     | 'debris'
     | 'boost'
+    | 'snack'
   age: number
   duration: number
 }
@@ -196,11 +206,30 @@ export class Fight {
   roll = { x: 0, y: 0 }
   power: number
   rageGain: number
+  trained: boolean
+  bonuses: Set<number>
+  snack = false
+  get remaining() {
+    return Math.max(0, (missions[this.id].limit ?? Infinity) - this.elapsed)
+  }
+  get breakTime() {
+    return shieldDuration + (this.bonuses.has(2) ? 1 : 0)
+  }
+  get requiredCharge() {
+    return chargeTime * (this.bonuses.has(11) ? 0.75 : 1)
+  }
   previous = neutral()
   private buffered: { action: Action; time: number; x: number; y: number } | null = null
   pickup: Point | null = null
   constructor(id: number, run: Campaign) {
     this.id = id
+    this.trained = run.trained.includes(run.crew)
+    this.bonuses = new Set(run.wins.filter((id) => id >= coreCount))
+    for (const district of forks.keys()) {
+      const first = firstWin(run, district)
+      if (first !== undefined) this.bonuses.add(first)
+    }
+    this.snack = this.bonuses.has(10)
     this.player = actor(384, 572, 10 + 2 * tier(run, 'heart'))
     this.power = tier(run, 'power')
     this.rageGain = 1 + 0.4 * tier(run, 'rage')
@@ -213,6 +242,7 @@ export class Fight {
     this.foes = []
     this.shots = []
     this.transition = 1.6
+    if (this.wave === 0 && this.bonuses.has(7)) this.rage = Math.min(3, this.rage + 1)
     // Keep the first strike and the first shield charge clear of flankers.
     const opening = this.stopIndex === 0 && this.wave === 0
     const formation =
@@ -255,7 +285,7 @@ export class Fight {
     return this.captain ?? this.foes.find((e) => e.kind === 'king' || e.kind === 'fox')
   }
   get charged() {
-    return this.charge >= chargeTime
+    return this.charge >= this.requiredCharge
   }
   get chargeTarget() {
     // Keep an incoming shield charge in focus even if a rat steps in front of it.
@@ -293,6 +323,10 @@ export class Fight {
     for (const e of this.foes) if (!living(e)) tick(e, dt)
     if (this.outcome) return
     this.elapsed += dt
+    if (!this.remaining) {
+      this.outcome = 'lost'
+      return
+    }
     // Keep a short tap through hit stop or the end of the previous animation.
     const action = actions.find((key) => keys[key] && !this.previous[key])
     if (action) this.buffered = { action, time: action === 'heavy' ? 0.36 : 0.25, x: keys.x, y: keys.y }
@@ -319,7 +353,7 @@ export class Fight {
     this.spread()
     if (this.pickup && living(p) && p.hp < p.max && distance(p, this.pickup) < 88) {
       this.effect('heart', p, 0.65)
-      p.hp = Math.min(p.max, p.hp + 3)
+      p.hp = Math.min(p.max, p.hp + (this.bonuses.has(3) ? 5 : 3))
       this.sounds.push('select')
       this.pickup = null
     }
@@ -401,7 +435,7 @@ export class Fight {
       const len = Math.max(1, Math.hypot(input.x, input.y))
       this.roll = input.x || input.y ? { x: input.x / len, y: input.y / len } : { x: -p.face, y: 0 }
       pose(p, 'roll', rollDuration)
-      this.cooldown = 0.54
+      this.cooldown = this.bonuses.has(4) ? 0.39 : 0.54
       this.immune = 0.29
       this.charge = 0
       this.effect('dust', p)
@@ -432,7 +466,7 @@ export class Fight {
       pose(p, 'spin', 0.42)
       pose(this.ally, 'rush', 0.42)
       this.effect('rage', p, 0.56)
-      for (const e of this.foes.filter(living)) this.hit(e, 6, 123, true, false)
+      for (const e of this.foes.filter(living)) this.hit(e, this.bonuses.has(12) ? 9 : 6, 123, true, false)
       return
     }
     if (input?.action === 'spin' && this.rage >= 1) {
@@ -515,7 +549,7 @@ export class Fight {
       return false
     }
     if (shield) {
-      e.broken = shieldDuration
+      e.broken = this.breakTime
       this.effect('break', e, 0.62)
       this.sounds.push('parade')
     }
@@ -562,7 +596,7 @@ export class Fight {
         if (shot) this.reflect(shot)
         else {
           pose(e, 'stun', 1.25)
-          if (e.kind === 'guard') e.broken = shieldDuration
+          if (e.kind === 'guard') e.broken = this.breakTime
         }
         this.counterTime = counterWindow
         this.freeze = 0.095
@@ -572,7 +606,7 @@ export class Fight {
       return
     }
     if (!red && !this.duel && this.ally.kind === 'hound' && this.shieldTime <= 0) {
-      this.shieldTime = 4
+      this.shieldTime = this.trained ? 2.5 : 4
       this.ally.x = clamp(p.x + Math.sign(e.x - p.x) * 86, this.origin + 112, this.origin + 1328)
       this.ally.y = p.y + 13
       this.effect('block', this.ally)
@@ -581,6 +615,12 @@ export class Fight {
       return
     }
     p.hp = Math.max(0, p.hp - damage)
+    if (!p.hp && this.snack) {
+      this.snack = false
+      p.hp = 4
+      this.effect('snack', p, 1.3)
+      this.sounds.push('select')
+    }
     this.charge = 0
     this.combo = 0
     this.counterTime = 0
@@ -625,7 +665,12 @@ export class Fight {
     if (distance(a, e) > 131) this.walk(a, e, slow ? 219 : 345, dt)
     else if (this.allyTime <= 0) {
       pose(a, 'heavy', 0.32)
-      this.hit(e, slow ? 2 : 1, slow ? 63 : 8, slow, false, true)
+      this.hit(e, slow ? (this.trained ? 4 : 2) : 1, slow ? 63 : 8, slow, false, true)
+      if (!slow && this.trained) {
+        for (const other of this.foes)
+          if (other !== e && living(other) && distance(a, other) < 255)
+            this.hit(other, 1, 8, false, false, true)
+      }
       this.allyTime = slow ? 2.45 : 0.95
     } else a.pose = 'idle'
   }
@@ -656,7 +701,7 @@ export class Fight {
       e.wave++
       // Reinforcements arrive on the player's flank. The last wave opens with a double stomp.
       const flank = p.x < this.origin + 720 ? 1 : -1
-      this.spawn(e.wave === 1 ? 'rat' : 'guard', p.x + flank * 408, 456, 0.7)
+      if (!this.bonuses.has(8)) this.spawn(e.wave === 1 ? 'rat' : 'guard', p.x + flank * 408, 456, 0.7)
       this.spawn(e.wave === 1 ? 'crow' : 'rat', p.x + flank * 536, 680, 1.19)
       if (e.wave === 2) {
         // Reset the old swing as well as its count. A committed minion still gets its turn.
@@ -804,7 +849,7 @@ export class Fight {
       if (s.back || s.reflected) {
         const d = distance(s, s.origin)
         if (d < 34 || !living(s.origin)) {
-          if (s.reflected && living(s.origin)) this.hit(s.origin, 3, 68, true, true)
+          if (s.reflected && living(s.origin)) this.hit(s.origin, this.bonuses.has(1) ? 6 : 3, 68, true, true)
           if (boomerang && living(s.origin)) {
             s.origin.count = 0
             pose(s.origin, 'stun', 1.45)

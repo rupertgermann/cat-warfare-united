@@ -1,5 +1,5 @@
 import { art } from './media.ts'
-import { available, missions, type Campaign } from './campaign.ts'
+import { available, coreCount, hqLevel, missions, progress, type Campaign } from './campaign.ts'
 
 // Draw the same little street plan each time the player returns to the haven.
 function streets() {
@@ -26,6 +26,7 @@ const blocks = streets()
 export function districtMap(run: Campaign, selection: number, de: boolean) {
   const pos = (i: number) => missions[i].at.map((v) => v * 8)
   const paths = missions
+    .slice(0, coreCount)
     .map((m, i) =>
       m.requires
         .map((id) => {
@@ -40,8 +41,10 @@ export function districtMap(run: Campaign, selection: number, de: boolean) {
     .map((m, i) => {
       const done = run.wins.includes(i),
         enabled = available(run, i)
-      return `<button data-action="place-${i}" class="pin ${done ? 'done' : enabled ? 'open' : 'locked'} ${selection === i ? 'chosen' : ''}"
-      style="left:${m.at[0]}%;top:${m.at[1]}%" ${enabled ? '' : 'disabled'}><b>${done ? '✓' : i + 1}</b><span>${m.title[de ? 0 : 1]}</span></button>`
+      const side = i >= coreCount
+      if (side && !done && !enabled) return ''
+      return `<button data-action="place-${i}" class="pin ${side ? 'side' : ''} ${done ? 'done' : enabled ? 'open' : 'locked'} ${selection === i ? 'chosen' : ''}"
+      style="left:${m.at[0]}%;top:${m.at[1]}%" ${enabled ? '' : 'disabled'}><b>${done ? '✓' : side ? '★' : i + 1}</b><span>${m.title[de ? 0 : 1]}</span></button>`
     })
     .join('')
   return `<div class="city"><svg viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true">
@@ -57,7 +60,7 @@ export function districtMap(run: Campaign, selection: number, de: boolean) {
     <path fill="#623f21" d="M0 -71L12 -11L53 0L12 11L0 71L-12 11L-53 0L-12 -11Z"/>
     <path fill="#e7cda2" d="M0 -71V0L12 -11M0 71V0L-12 11M-53 0H0L-12 -11M53 0H0L12 11"/>
     <text fill="#5d3b20" font-size="21" x="-7" y="-75">N</text></g></svg>
-    <div class="maphead"><h2>${de ? 'Das Viertel' : 'The District'}</h2><p>${run.wins.length} / 10 ${de ? 'Sperren geknackt' : 'barricades cleared'}</p></div>
+    <div class="maphead"><h2>${de ? 'Das Viertel' : 'The District'}</h2><p>${progress(run)} / 10 ${de ? 'Sperren geknackt' : 'barricades cleared'}</p></div>
     ${[
       [12, 52, 'haus1', 'haus4'],
       [21, 72, 'haus2', 'haus0'],
@@ -75,5 +78,5 @@ export function districtMap(run: Campaign, selection: number, de: boolean) {
           `<div class="outpost" style="left:${x}%;top:${y}%"><img alt="" src="${art(String(a))}"><img alt="" src="${art(String(b))}"></div>`
       )
       .join('')}
-    ${pins}</div>`
+    ${pins}<button class="black hq-link" data-action="hq"><img alt="" src="${art('katzenschild')}">${de ? 'Hauptquartier' : 'Headquarters'} · ${hqLevel(run) + 1}</button></div>`
 }

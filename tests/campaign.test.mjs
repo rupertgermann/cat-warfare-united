@@ -1,11 +1,24 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { fresh, available, complete, buy, restore, scrap, missions } from '../src/campaign.ts'
+import {
+  fresh,
+  available,
+  complete,
+  buy,
+  restore,
+  scrap,
+  missions,
+  coreCount,
+  train,
+  hqLevel,
+  firstWin,
+  progress,
+} from '../src/campaign.ts'
 
 test('both branches must be cleared, rewards cannot be collected twice', () => {
   let paths = 0
   function visit(run) {
-    const open = missions.flatMap((_, i) => (available(run, i) ? [i] : []))
+    const open = missions.slice(0, coreCount).flatMap((_, i) => (available(run, i) ? [i] : []))
     if (!open.length) {
       assert.equal(run.wins.length, 10)
       assert.equal(run.wins.at(-1), 9)
@@ -65,4 +78,26 @@ test('A 0.2 save keeps purchases, a hidden cache only pays on the first win', ()
   assert.equal(scrap(s), 2)
   assert.ok(buy(s, 'rage'))
   assert.deepEqual(restore(JSON.stringify(s)), s)
+})
+
+test('Route bonuses follow the first win, jobs leave the main path and training budget intact', () => {
+  const run = fresh()
+  assert.equal(complete(run, 10), false)
+  for (const id of [0, 2, 1, 10]) assert.ok(complete(run, id))
+  assert.equal(progress(run), 3)
+  assert.equal(hqLevel(run), 1)
+  assert.equal(firstWin(run, 0), 2)
+  assert.equal(train(run, 'fox'), false)
+  assert.ok(train(run, 'hound'))
+  assert.equal(train(run, 'hound'), false)
+  assert.equal(scrap(run), 1)
+  assert.equal(train(run, 'hedgehog'), false)
+  assert.equal(restore(JSON.stringify({ ...run, trained: ['fox'] })), null)
+  assert.equal(restore(JSON.stringify({ ...run, trained: ['hound', 'hound'] })), null)
+  for (const id of [3, 4, 5, 6, 8, 7, 9]) assert.ok(complete(run, id))
+  assert.equal(progress(run), 10)
+  assert.equal(hqLevel(run), 4)
+  assert.ok(available(run, 11) && available(run, 12))
+  assert.ok(train(run, 'fox'))
+  assert.deepEqual(restore(JSON.stringify(run)), run)
 })

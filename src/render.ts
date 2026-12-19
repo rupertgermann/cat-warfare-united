@@ -1,7 +1,6 @@
 import { img } from './media.ts'
 import { missions, type Ally, type Rival } from './campaign.ts'
 import {
-  chargeTime,
   comboWindow,
   counterWindow,
   distance,
@@ -11,7 +10,6 @@ import {
   leapDuration,
   parryWindow,
   rollDuration,
-  shieldDuration,
   type Enemy,
   type Fight,
 } from './fight.ts'
@@ -322,7 +320,7 @@ function telegraph(e: Enemy) {
     oval(e.x, e.y, 94 * q, 27 * q, col, 2)
   }
 }
-function shield(e: Enemy, x: number, y: number) {
+function shield(e: Enemy, x: number, y: number, shieldDuration: number) {
   c.save()
   c.translate(x, y)
   c.lineJoin = 'round'
@@ -405,7 +403,7 @@ function callout(f: Fight, de: boolean) {
         return show(
           f.charged ? (de ? 'K  loslassen!' : 'Release K!') : de ? 'K  halten' : 'Hold K',
           gold,
-          Math.min(1, f.charge / chargeTime)
+          Math.min(1, f.charge / f.requiredCharge)
         )
       }
       const twice = warning.kind === 'king' && warning.wave === 2 && warning.count % 3 === 1
@@ -527,6 +525,17 @@ function hud(f: Fight, de: boolean) {
     0
   )
   callout(f, de)
+  if (f.snack) {
+    stamp('baguette', 385, 131, 22)
+  }
+  if (Number.isFinite(f.remaining))
+    text(
+      (de ? 'Flut in ' : 'Tide in ') + Math.ceil(f.remaining) + ' s',
+      1257,
+      182,
+      23,
+      f.remaining < 20 ? '#ff7850' : cream
+    )
   if (f.found) text(de ? '+1 Schrott' : '+1 scrap', 1257, 151, 20, gold)
   if (f.charged && f.chargeTarget) text(de ? 'LOS!' : 'NOW!', p.x - f.camera, p.y - 228, 26, gold)
 }
@@ -594,7 +603,7 @@ export function paint(f: Fight, de: boolean) {
     const y = e.y - (188 + (e.y - 430) * 0.14) * scale[e.kind] * (e === f.captain ? 1.18 : 1)
     if (e === f.captain) text('★', e.x, y - 10, 24, gold)
     if (e.hp < e.max && e !== f.boss) meter(e.x - 45, y - 12, 90, 7, e.hp / e.max, '#ef4628')
-    if (e.kind === 'guard') shield(e, e.x - 69, y - 10)
+    if (e.kind === 'guard') shield(e, e.x - 69, y - 10, f.breakTime)
     if (e.pose === 'wind' || e.pose === 'slam')
       text(e.pose === 'slam' ? '!!' : '!', e.x, y - 38, 42, e.pose === 'slam' ? '#ff3724' : gold)
   }
@@ -657,6 +666,8 @@ export function paint(f: Fight, de: boolean) {
         28,
         gold
       )
+    } else if (fx.kind === 'snack') {
+      text(de ? 'BROTZEIT!' : 'SNACK TIME!', fx.x, fx.y - 260 - 55 * t, 30, gold)
     } else if (fx.kind === 'debris') {
       for (let i = 0; i < 15; i++) {
         c.save()

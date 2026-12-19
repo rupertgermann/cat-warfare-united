@@ -2,7 +2,16 @@ import {
   allies,
   available,
   buy,
+  benefits,
+  coreCount,
   complete,
+  firstWin,
+  forks,
+  hqLevel,
+  progress,
+  train,
+  training,
+  trainingCost,
   fresh,
   missions,
   restore,
@@ -44,7 +53,7 @@ let conflict = false
 let run = saved ?? fresh()
 let de = read('cwu.language') !== 'en'
 let off = read('cwu.mute') === '1'
-let screen: 'home' | 'map' | 'battle' | 'result' | 'won' = 'home'
+let screen: 'home' | 'map' | 'hq' | 'battle' | 'result' | 'won' = 'home'
 let overlay: 'pause' | 'help' | 'confirm' | null = null
 let selected = 0
 let battle: Fight | null = null
@@ -96,10 +105,10 @@ function tools(playing = false) {
    </nav>`
 }
 function title() {
-  const count = saved?.wins.length ?? 0
+  const count = saved ? progress(saved) : 0
   return `<div class="fill cover" style="background-image:url(${art('titel')})">
     ${tools()}<div class="splash"><h1>CAT<span>WARFARE</span></h1><p>UNITED</p></div>
-    <small class="version">v0.3</small>
+    <small class="version">v0.4</small>
     <div class="homeactions">
     ${saved ? cta('continue', count === 10 ? t('Gassenkrone', 'Alley Crown') : t('Fortsetzen', 'Continue')) : cta('new', t('Neues Spiel', 'New game'))}
     ${saved ? btn('new', t('Neues Spiel', 'New game'), 'flat') : ''}
@@ -113,7 +122,16 @@ function board() {
     t('Fischhafen', 'Fish Harbour'),
     t('Königshof', 'Royal Court'),
   ][chapter]
-  const choices = missions.filter((_, i) => available(run, i)).length
+  const bonus =
+    selected >= coreCount
+      ? label(benefits[selected])
+      : forks[chapter].includes(selected) && firstWin(run, chapter) === undefined
+        ? t('Zuerst hier? ', 'Go here first? ') + label(benefits[selected])
+        : missions.some((_, i) => i >= coreCount && available(run, i))
+          ? t('★ Ein optionaler Auftrag wartet auf der Karte.', '★ An optional job is waiting on the map.')
+          : volatile
+            ? ''
+            : t('Fortschritt wird nach jedem Sieg gespeichert.', 'Progress saves after each victory.')
   const team = (Object.keys(allies) as Ally[])
     .map((id) => {
       const locked = id === 'fox' && !run.wins.includes(6)
@@ -132,7 +150,7 @@ function board() {
   return `<div class="fill board">${districtMap(run, selected, de)}
    <div class="panel paper">
     <nav class="tools left">${btn('home', '‹ ' + t('Titel', 'Title'), 'wide')}${btn('help', '?', 'lang')}</nav>${tools()}
-    <p class="eyebrow">${badge} &nbsp; / &nbsp; +${reward(selected)} ${t('Schrott', 'scrap')}</p>
+    <p class="eyebrow">${selected >= coreCount ? t('★ Optional', '★ Optional') : badge} &nbsp; / &nbsp; +${reward(selected)} ${t('Schrott', 'scrap')}</p>
     <h2>${label(mission.title)}</h2>
     <div class="enemies"><span>${streets[selected].length} ${t('Abschnitte', 'stops')}</span>${roster(
       selected
@@ -145,14 +163,70 @@ function board() {
     ${
       selected === 6
         ? `<div class="duel">${pic('portrait-fox')}${t('Der Fuchs kämpft nur gegen dich. Deine Bande wartet am Kai.', 'The fox will only face you alone. Your crew waits on the quay.')}</div>`
-        : `<div class="crew">${team}</div><p class="effect">${label(allies[run.crew].effect)}</p>`
+        : `<div class="crew">${team}</div><p class="effect">${run.trained.includes(run.crew) ? '★ ' + label(training[run.crew]) : label(allies[run.crew].effect)}</p>`
     }
     <div class="rule"></div>
     <h3 class="sub">${t('Werkstatt', 'Workshop')} <small>${scrap(run)} ${t('Schrott', 'scrap')}</small></h3>
     <div class="shop">${shop}</div>
-    <div class="mission-note">${choices > 1 ? t('Zwei Wege offen. Wähle eine Sperre auf der Karte.', 'Two paths open. Choose a barricade on the map.') : volatile ? '' : t('Fortschritt wird nach jedem Sieg gespeichert.', 'Progress saves after each victory.')}</div>
+    <div class="mission-note">${bonus}</div>
     ${cta('fight', t('Kampf starten', 'Start fight'))}
    </div></div>`
+}
+function headquarters() {
+  const level = hqLevel(run)
+  const homes = [
+    t('Hinterhof', 'Back yard'),
+    t('Bandenversteck', 'Hideout'),
+    t('Hafenhaus', 'Harbour house'),
+    t('Gildenhaus', 'Guildhall'),
+    t('Freie Stadt', 'Free city'),
+  ]
+  const buildings = ['haus1', 'haus3', 'hafen-haus2', 'hof-haus5', 'hof-haus2'].slice(0, level + 1)
+  const routes = forks
+    .map((pair, d) => {
+      const winner = firstWin(run, d)
+      return `<li><strong>${winner !== undefined ? label(missions[winner].title) : [t('Gassen', 'Alleys'), t('Fischhafen', 'Harbour'), t('Königshof', 'Court')][d]}</strong>
+    <span>${winner !== undefined ? label(benefits[winner]) : pair.map((id) => label(missions[id].title)).join(t(' oder ', ' or '))}</span></li>`
+    })
+    .join('')
+  const crew = (Object.keys(training) as Ally[])
+    .map((id) => {
+      const known = run.trained.includes(id),
+        locked = id === 'fox' && !run.wins.includes(6)
+      return `<button data-action="train-${id}" ${known || locked || scrap(run) < trainingCost ? 'disabled' : ''}>
+      ${pic('portrait-' + id)}<span><b>${label(allies[id].name)}</b>${label(training[id])}</span>
+      <strong>${known ? t('✓ Gelernt', '✓ Trained') : locked ? t('Ab Duell', 'After duel') : trainingCost + t(' Schrott', ' scrap')}</strong></button>`
+    })
+    .join('')
+  const jobs = missions
+    .slice(coreCount)
+    .map((m, index) => {
+      const id = coreCount + index
+      const done = run.wins.includes(id),
+        open = available(run, id)
+      return `<button data-action="job-${id}" ${open ? '' : 'disabled'}><span><b>${label(m.title)}</b>${label(benefits[id])}</span>
+      <strong>${done ? t('✓ Aktiv', '✓ Active') : open ? t('Ansehen →', 'View →') : t('Nach ', 'After ') + m.requires.map((i) => i + 1).join(' + ')}</strong></button>`
+    })
+    .join('')
+  return `<div class="fill basecamp paper">
+    <nav class="tools left">${btn('map', '‹ ' + (run.wins.length === missions.length ? t('Krone', 'Crown') : t('Karte', 'Map')), 'wide')}</nav>${tools()}
+    <div class="hideout"><p class="eyebrow">${t('Hauptquartier', 'Headquarters')} · ${level + 1}/5</p>
+      <h2>${homes[level]}</h2>
+      <div class="village">
+        ${buildings.map((b) => pic(b)).join('')}
+        ${pic('katzenschild', 'emblem')}
+      </div>
+      <h3>${t('Eure Gebiete', 'Your territories')}</h3>
+      <p>${t('Der erste Sieg an jeder Abzweigung bestimmt den Vorteil für den Rest der Kampagne.', 'The first win at each fork sets your bonus for the rest of the campaign.')}</p>
+      <ol>${routes}</ol>
+    </div>
+    <div class="training">
+      <h3>${t('Training', 'Training')} <small>${scrap(run)} ${t('Schrott', 'scrap')}</small></h3>
+      ${crew}
+      <h3>★ ${t('Optionale Aufträge', 'Optional jobs')}<small>${run.wins.length - progress(run)}/3</small></h3>
+      ${jobs}
+    </div>
+  </div>`
 }
 function combat() {
   const rally = battle!.duel ? '' : '　 U  Rally'
@@ -165,10 +239,11 @@ function combat() {
 function result() {
   const won = battle!.outcome === 'won'
   const fox = selected === 6 && won
+  const gained = selected >= coreCount || firstWin(run, missions[selected].district) === selected
   return `<div class="fill scrim result"><section class="sheet paper">
     <p class="eyebrow">${label(missions[selected].title)}</p>
     ${fox ? pic('portrait-fox', 'join') : ''}
-    <h2>${fox ? t('Pfote drauf!', 'Paw shake!') : won ? t('Weg frei!', 'Street cleared!') : t('K. o.!', 'Knocked out!')}</h2>
+    <h2>${fox ? t('Pfote drauf!', 'Paw shake!') : won ? t('Weg frei!', 'Street cleared!') : !battle!.remaining ? t('Flut!', 'High tide!') : t('K. o.!', 'Knocked out!')}</h2>
     <p>${
       fox
         ? t(
@@ -176,10 +251,12 @@ function result() {
             'The fox switches sides. He’ll fight alongside you.'
           )
         : won
-          ? t('Die Bande hat die Sperre geknackt.', 'Your crew broke the barricade.')
+          ? gained
+            ? '★ ' + label(benefits[selected])
+            : t('Die Bande hat die Sperre geknackt.', 'Your crew broke the barricade.')
           : t('Deine Verbesserungen bleiben erhalten.', 'Your upgrades are safe.')
     }</p>
-    ${won ? `<p class="eyebrow">+${reward(selected) + Number(battle!.found)} ${t('Schrott', 'scrap')} &nbsp; · &nbsp; ${run.wins.length} / 10</p>` : cta('fight', t('Noch einmal', 'Retry'))}
+    ${won ? `<p class="eyebrow">+${reward(selected) + Number(battle!.found)} ${t('Schrott', 'scrap')} &nbsp; · &nbsp; ${progress(run)} / 10</p>` : cta('fight', t('Noch einmal', 'Retry'))}
     ${won && battle!.found ? '<p>' + t('Versteckten Schrott geborgen!', 'Hidden scrap recovered!') + '</p>' : ''}
     ${won ? cta('map', t('Zum Viertel', 'District map')) : btn('map', t('Zum Viertel', 'District map'))}
     </section></div>`
@@ -188,7 +265,7 @@ function victory() {
   return `<div class="fill cover" style="background-image:url(${art('sieg')})">${tools()}<div class="winbox">
     <h2>${t('Die Gassenkrone gehört dir!', 'The Alley Crown is yours!')}</h2>
     <p>${t('Alle zehn Sperren sind gefallen.', 'All ten barricades have fallen.')} &nbsp; · &nbsp; ${clock(run.seconds)} &nbsp; · &nbsp; ${run.falls} K.o.</p>
-    ${btn('home', t('Zum Titel', 'Back to title'))}</div></div>`
+    <div class="end-actions">${btn('home', t('Zum Titel', 'Back to title'))}${btn('hq', t('Hauptquartier', 'Headquarters'))}</div></div></div>`
 }
 function dialog() {
   if (overlay === 'confirm')
@@ -227,7 +304,7 @@ function render() {
   }
   document.documentElement.lang = de ? 'de' : 'en'
   ui.dataset.screen = screen
-  const base = { home: title, map: board, battle: combat, result, won: victory }[screen]()
+  const base = { home: title, map: board, hq: headquarters, battle: combat, result, won: victory }[screen]()
   ui.innerHTML =
     `<div ${overlay ? 'inert' : ''}>${base}</div>` +
     (overlay ? `<div class="modal"><div role="dialog" class="sheet paper">${dialog()}</div></div>` : '') +
@@ -285,7 +362,9 @@ function action(a: string) {
   if (a === 'help') modal('help')
   if (a === 'pause' && !battle?.outcome) modal('pause')
   if (a === 'home') go('home')
-  if (a === 'map' || a === 'continue') go('map')
+  if (a === 'hq') go('hq')
+  if (a === 'map') go('map')
+  if (a === 'continue') go(run.wins.includes(9) ? 'won' : 'map')
   if (a === 'new' && (saved || lastSave)) {
     modal('confirm')
     return
@@ -297,6 +376,15 @@ function action(a: string) {
     go('map')
   }
   const [type, id] = a.split('-')
+  if (type === 'train' && Object.hasOwn(training, id) && train(run, id as Ally)) {
+    save()
+    sound('select')
+    render()
+  }
+  if (type === 'job' && available(run, +id)) {
+    selected = +id
+    go('map')
+  }
   if (type === 'place' && available(run, +id)) {
     selected = +id
     render()
@@ -332,6 +420,7 @@ window.addEventListener('keydown', (e) => {
     if (overlay) action('close')
     else if (screen === 'battle') action('pause')
     else if (screen === 'map') action('home')
+    else if (screen === 'hq') action('map')
     return
   }
   if (screen === 'battle' && !overlay) {
@@ -389,18 +478,18 @@ function animate(now: number) {
     paint(battle, de)
     if (battle.outcome) {
       if (!finish) {
-        run.seconds += battle.elapsed
+        if (selected < coreCount) run.seconds += battle.elapsed
         if (battle.outcome === 'won') {
           complete(run, selected, battle.found)
           sound('victory')
         } else {
-          run.falls++
+          if (selected < coreCount) run.falls++
           sound('defeat')
         }
         save()
         finish = now + 650
       }
-      if (now >= finish) go(run.wins.length === missions.length ? 'won' : 'result')
+      if (now >= finish) go(selected === 9 && battle.outcome === 'won' ? 'won' : 'result')
     }
   }
   requestAnimationFrame(animate)

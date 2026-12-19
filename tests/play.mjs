@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url'
 import { mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { Fight } from '../src/fight.ts'
-import { fresh, buy, complete } from '../src/campaign.ts'
+import { fresh, buy, complete, train } from '../src/campaign.ts'
 import { choose } from './controls.mjs'
 
 // Plan legal inputs against the same fixed-step rules. Only keys, clicks and frame
@@ -143,14 +143,29 @@ try {
   await press('map')
   await press('ally-hedgehog')
   const s = fresh()
-  for (const id of [0, 2, 1, 3, 4, 5, 6, 8, 7, 9]) {
-    await press('place-' + id)
-    for (const perk of ['heart', 'power', 'rage']) {
-      if (buy(s, perk)) {
-        await press('buy-' + perk)
-        break
-      }
+  for (const id of [0, 2, 1, 10, 3, 4, 5, 11, 6, 8, 7, 12, 9]) {
+    if (id === 10) {
+      await press('hq')
+      await check('hq')
+      await shot('hideout')
+      await press('job-10')
+      await check('map')
+      await shot('side-job')
+    } else await press('place-' + id)
+    if (id === 3 || id === 8) {
+      await press('hq')
+      assert.ok(train(s, s.crew))
+      await press('train-' + s.crew)
+      assert.ok(await page.locator('[data-action=train-' + s.crew + ']').isDisabled())
+      await page.keyboard.press('Escape')
     }
+    if (id < 10)
+      for (const perk of ['heart', 'power', 'rage']) {
+        if (buy(s, perk)) {
+          await press('buy-' + perk)
+          break
+        }
+      }
     if (id === 1) {
       await page.reload()
       await press('continue')
@@ -180,6 +195,10 @@ try {
     console.log('Victory', id + 1)
   }
   await shot('crown')
+  await press('hq')
+  await page.getByText('Freie Stadt', { exact: true }).waitFor()
+  await shot('free-city')
+  await page.getByText('3/3', { exact: true }).waitFor()
   await page.reload()
   await press('continue')
   await check('won')

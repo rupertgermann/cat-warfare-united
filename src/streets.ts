@@ -86,6 +86,22 @@ export const streets: Stop[][] = [
     stop('Vor dem Thron', 'At the throne', [g, g, g], [c, r, r, g]),
     stop('Die Krone', 'The crown', missions[9].foes),
   ],
+  [
+    stop('Die Speisekammer', 'The larder', missions[10].foes, [r, r, r]),
+    stop('Die Räucherei', 'Smokehouse', [r, r, c], [r, r, r, r]),
+    captain('Der Vorkoster', 'The taster', r, r, r),
+  ],
+  [
+    stop('Ebbe', 'Low tide', missions[11].foes),
+    stop('Hinter dem Zoll', 'Past customs', [g, c, r], [r, c, c]),
+    stop('Letzte Fähre', 'Last ferry', [g, r, r]),
+    captain('Schwarze Flut', 'Black Tide', c, g),
+  ],
+  [
+    captain('Der Türsteher', 'The doorman', ...missions[12].foes),
+    captain('Die Glöcknerin', 'The bell ringer', c, r, c),
+    captain('Meister Mitternacht', 'Master Midnight', r, g, c),
+  ],
 ]
 
 export function roster(id: number) {

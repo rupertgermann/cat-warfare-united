@@ -243,7 +243,41 @@ test('Cat Sign Alley waits for the player, lets them loot and retreat, then lock
   assert.deepEqual(run, fresh())
 })
 
-test('All ten fights are winnable via Controls at 60 Hz with base health and no upgrades', () => {
+test('The first route choice changes combat, and only the pantry grants a single rescue', () => {
+  const pantry = fresh(),
+    pier = fresh()
+  for (const id of [0, 2, 1, 10, 3, 4, 5]) assert.ok(complete(pantry, id))
+  for (const id of [0, 1, 2, 4, 3, 5, 11]) assert.ok(complete(pier, id))
+  const a = new Fight(6, pantry),
+    b = new Fight(6, pier)
+  assert.equal(a.breakTime, b.breakTime + 1)
+  assert.ok(b.requiredCharge < a.requiredCharge)
+  for (const f of [a, b]) {
+    f.player.hp = 1
+    until(f, () => f.player.hp !== 1)
+  }
+  assert.equal(b.outcome, 'lost')
+  assert.equal(a.player.hp, 4)
+  assert.equal(a.snack, false)
+  a.player.hp = 1
+  until(a, () => !!a.outcome)
+  assert.equal(a.outcome, 'lost')
+})
+
+test('High tide ends a pier run even during the pause between stops', () => {
+  const fight = new Fight(11, fresh())
+  for (let n = 0; n < 340 && fight.phase !== 'walk'; n++) {
+    const keys = choose(fight)
+    for (let i = 0; i < 6; i++) fight.step(dt, keys)
+  }
+  assert.equal(fight.phase, 'walk')
+  while (!fight.outcome && fight.elapsed < 120) fight.step(dt, neutral())
+  assert.equal(fight.remaining, 0)
+  assert.equal(fight.outcome, 'lost')
+  assert.ok(fight.player.hp > 0)
+})
+
+test('All main streets and optional jobs are winnable with base health and no purchases', () => {
   const run = fresh()
   for (const [id, mission] of missions.entries()) {
     const fight = new Fight(id, run)
@@ -277,5 +311,5 @@ test('All ten fights are winnable via Controls at 60 Hz with base health and no 
     if (id === 9) assert.equal(fight.boss.wave, 2)
     assert.ok(complete(run, id))
   }
-  assert.equal(run.wins.length, 10)
+  assert.equal(run.wins.length, missions.length)
 })

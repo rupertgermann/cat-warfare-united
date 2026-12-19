@@ -1,4 +1,4 @@
-# Cat Warfare United · 0.3
+# Cat Warfare United · 0.4
 
 Eine Echtzeitkampagne für den Desktop. Zehn Straßen führen durch die Katzenschild-Gasse, den Fischhafen und den Königshof. An drei Abzweigungen entscheidest du, welchen Kampf du zuerst angehst. Bevor es weitergeht, musst du beide Wege freikämpfen.
 
@@ -9,6 +9,16 @@ Die [Roadmap bis Version 1.0](https://github.com/rupertgermann/cat-warfare-unite
 Öffne **Cat Warfare United.html** in Chrome. Die Datei enthält das Spiel mit Bildern, Musik und Schrift. Sie funktioniert offline. Für einen frischen Checkout stehen die Build-Befehle unten.
 
 Wähle auf der Karte eine offene Sperre und einen Gefährten. Der Igel trifft über Schilde hinweg, der Hund fängt Treffer ab. Auf der Fuchsbrücke trittst du zum Duell an. Wenn du gewinnst, läuft der Fuchs zu dir über. In der Werkstatt kaufst du mit Schrott zusätzliche Herzen, stärkere Schläge oder schnelleren Wutaufbau. Jede Verbesserung gilt bis zum Ende der Kampagne.
+
+### Hauptquartier und Gebiete
+
+Der erste Sieg an einer Abzweigung bestimmt deinen Vorteil für die übrige Kampagne. Die Karte zeigt die Auswirkung vor dem Kampf. Hinter den Tonnen gibt es doppelten Schaden für zurückgeschlagene Dosen, auf dem Schrottplatz längere Schildbrüche. Im Hafen wählst du zwischen stärkerer Heilung und schnelleren Rollen, am Königshof zwischen zusätzlicher Wut und weniger Verstärkung für den König.
+
+Unten rechts auf der Karte öffnest du das Hauptquartier. Es wächst vom Hinterhof zur freien Stadt. Für je drei Schrott lernst du dort mit dem Igel einen doppelt starken Schlag, mit dem Hund eine schnellere Deckung oder mit dem Fuchs einen Angriff auf mehrere Gegner.
+
+Die drei Sterne auf der Karte sind freiwillig. Im **Vorratskeller** findest du eine Brotzeit, die dich einmal pro Straße vor dem K. o. rettet. Am **Schmugglersteg** bleiben 115 Sekunden bis zur Flut. Der Silbergriff verkürzt danach das Aufladen von K. Im **Glockenturm** bewachen drei Anführer die Sturmglocke für eine stärkere Rally. Offene Aufträge kannst du nach der Krönung im Hauptquartier nachholen. Ihre Zeit und Niederlagen zählen separat von der Hauptkampagne.
+
+### Steuerung
 
 | Eingabe | Aktion |
 | --- | --- |
@@ -47,7 +57,7 @@ npm run test:browser
 Auf macOS baut und öffnet `npm start` die Datei. Die HTML-Datei ist ein lokales Build-Ergebnis. Editiere die Quellen in `src/`. Die Tests prüfen alle acht Reihenfolgen auf der Karte, gezielte Kampfregeln und alle zehn Siege ohne Käufe. Der Chrome-Test spielt eine Route mit Werkstattkäufen über Tastatur und Menüs bei kontrolliertem Zeittakt. Er verändert keine Spielwerte und setzt keine Siege ein. Screenshots von Parade, Schildbruch, Fuchsduell und Finale landen unter `artifacts/`.
 
 - `src/campaign.ts` enthält Wege, Gegnergruppen, Werkstatt und Spielstandsprüfung.
-- `src/streets.ts` beschreibt 48 Straßenabschnitte mit 75 Wellen, neun Anführern und den Vorräten zwischen den Kämpfen.
+- `src/streets.ts` beschreibt die 48 Haupt- und zehn Nebenabschnitte mit ihren Wellen, Anführern und Vorräten.
 - `src/fight.ts` simuliert den Kampf in 60 Schritten pro Sekunde.
 - `src/render.ts` zeichnet Kulissen, Figuren und Treffer auf das Canvas.
 - `src/main.ts`, `src/map.ts`, `src/ui.css` und `src/media.ts` steuern Szenen, Karte, Eingaben, Speichern und Audio.

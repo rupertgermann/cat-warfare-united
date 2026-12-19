@@ -1,0 +1,403 @@
+import {
+  allies,
+  available,
+  buy,
+  complete,
+  fresh,
+  missions,
+  restore,
+  reward,
+  scrap,
+  tier,
+  upgrades,
+  type Ally,
+  type Upgrade,
+} from './campaign.ts'
+import { Fight, neutral } from './fight.ts'
+import { paint } from './render.ts'
+import { districtMap } from './map.ts'
+import { art, audioOn, preload, sound, soundtrack, volume } from './media.ts'
+
+const stage = document.querySelector<HTMLElement>('#stage')!
+const ui = document.querySelector<HTMLElement>('#ui')!
+const saveKey = 'cat-warfare-united.v1'
+let volatile = false
+function read(key: string) {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    volatile = true
+    return null
+  }
+}
+function write(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    volatile = true
+  }
+}
+let lastSave = read(saveKey)
+let saved = restore(lastSave)
+let conflict = false
+let run = saved ?? fresh()
+let de = read('cwu.language') !== 'en'
+let off = read('cwu.mute') === '1'
+let screen: 'home' | 'map' | 'battle' | 'result' | 'won' = 'home'
+let overlay: 'pause' | 'help' | 'confirm' | null = null
+let selected = 0
+let battle: Fight | null = null
+let finish = 0
+const keys = new Set<string>()
+const taps = new Set<string>()
+const t = (a: string, b: string) => (de ? a : b)
+const label = (pair: [string, string]) => pair[de ? 0 : 1]
+function checkSave() {
+  const current = read(saveKey)
+  if (!volatile && current !== lastSave) {
+    conflict = true
+    keys.clear()
+    taps.clear()
+    volume(off, true)
+    render()
+  }
+  return !conflict
+}
+window.addEventListener('storage', (e) => {
+  if (e.key === saveKey || e.key === null) checkSave()
+})
+function save() {
+  if (!checkSave()) return
+  saved = run
+  lastSave = JSON.stringify(run)
+  write(saveKey, lastSave)
+}
+const clock = (s: number) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0')
+function resize() {
+  stage.style.setProperty('--scale', String(Math.min(innerWidth / 1440, innerHeight / 810)))
+}
+resize()
+window.addEventListener('resize', resize)
+stage.style.setProperty('--brush', 'url(' + art('strich') + ')')
+stage.style.setProperty('--paperimg', 'url(' + art('paper') + ')')
+const btn = (action: string, name: string, cls = 'black') =>
+  `<button data-action="${action}" class="${cls}">${name}</button>`
+const cta = (action: string, name: string) =>
+  btn(action, name + '<span aria-hidden="true">→</span>', 'primary')
+const pic = (name: string, cls = '') => `<img alt="" class="${cls}" src="${art(name)}">`
+const icon = (action: string, title: string, d: string) =>
+  `<button aria-label="${title}" title="${title}" data-action="${action}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`
+function tools(playing = false) {
+  return `<nav class="tools">${playing ? '' : btn('language', de ? 'EN' : 'DE', 'lang')}
+   ${icon('sound', off ? t('Ton an', 'Enable audio') : t('Ton aus', 'Mute'), 'M3 9H7L12 5V19L7 15H3Z ' + (off ? 'M16 9L22 15M22 9L16 15' : 'M16 8Q20 12 16 16M19 5Q26 12 19 19'))}
+   ${document.fullscreenEnabled ? icon('full', t('Vollbild', 'Fullscreen'), 'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15') : ''}
+   ${playing ? icon('pause', 'Pause', 'M8 5H10V19H8ZM15 5H17V19H15Z') : ''}
+   </nav>`
+}
+function title() {
+  const count = saved?.wins.length ?? 0
+  return `<div class="fill cover" style="background-image:url(${art('titel')})">
+    ${tools()}<div class="splash"><h1>CAT<span>WARFARE</span></h1><p>UNITED</p></div>
+    <div class="homeactions">
+    ${saved ? cta('continue', count === 10 ? t('Gassenkrone', 'Alley Crown') : t('Fortsetzen', 'Continue')) : cta('new', t('Neues Spiel', 'New game'))}
+    ${saved ? btn('new', t('Neues Spiel', 'New game'), 'flat') : ''}
+    ${btn('help', t('Steuerung', 'Controls'), 'flat')}</div></div>`
+}
+function board() {
+  const mission = missions[selected]
+  const chapter = mission.district
+  const badge = [
+    t('Die Gassen', 'The alleys'),
+    t('Fischhafen', 'Fish Harbour'),
+    t('Königshof', 'Royal Court'),
+  ][chapter]
+  const choices = missions.filter((_, i) => available(run, i)).length
+  const team = (Object.keys(allies) as Ally[])
+    .map((id) => {
+      const locked = id === 'fox' && !run.wins.includes(6)
+      return `<button class="${run.crew === id ? 'on' : ''}" aria-pressed="${run.crew === id}" data-action="ally-${id}" ${locked ? 'disabled' : ''}>
+      ${pic('portrait-' + id)}${locked ? t('Ab Fuchsbrücke', 'After Fox Bridge') : label(allies[id].name)}</button>`
+    })
+    .join('')
+  const shop = (Object.keys(upgrades) as Upgrade[])
+    .map((id) => {
+      const n = tier(run, id)
+      const u = upgrades[id]
+      return `<button data-action="buy-${id}" ${n === 2 || scrap(run) < u.cost ? 'disabled' : ''}>
+      ${label(u.label)}<small>${n === 2 ? 'MAX' : u.cost + t(' Schrott', ' scrap') + ' · ' + n + '/2'}</small></button>`
+    })
+    .join('')
+  return `<div class="fill board">${districtMap(run, selected, de)}
+   <div class="panel paper">
+    <nav class="tools left">${btn('home', '‹ ' + t('Titel', 'Title'), 'wide')}${btn('help', '?', 'lang')}</nav>${tools()}
+    <p class="eyebrow">${badge} &nbsp; / &nbsp; +${reward(selected)} ${t('Schrott', 'scrap')}</p>
+    <h2>${label(mission.title)}</h2>
+    <div class="enemies"><span>${t('Gegner', 'Rivals')}</span>${mission.foes.map((kind) => pic('portrait-' + (kind === 'guard' ? 'raccoon' : kind === 'king' ? 'boss' : kind))).join('')}</div>
+    <p class="hint">${label(mission.hint)}</p>
+    <div class="rule"></div>
+    <h3 class="sub">${t('Gefährte', 'Companion')} <small>${selected === 6 ? t('Duell', 'Duel') : t('Wähle einen', 'Choose one')}</small></h3>
+    ${
+      selected === 6
+        ? `<div class="duel">${pic('portrait-fox')}${t('Der Fuchs kämpft nur gegen dich. Deine Bande wartet am Kai.', 'The fox will only face you alone. Your crew waits on the quay.')}</div>`
+        : `<div class="crew">${team}</div><p class="effect">${label(allies[run.crew].effect)}</p>`
+    }
+    <div class="rule"></div>
+    <h3 class="sub">${t('Werkstatt', 'Workshop')} <small>${scrap(run)} ${t('Schrott', 'scrap')}</small></h3>
+    <div class="shop">${shop}</div>
+    <div class="mission-note">${choices > 1 ? t('Zwei Wege offen. Wähle eine Sperre auf der Karte.', 'Two paths open. Choose a barricade on the map.') : volatile ? '' : t('Fortschritt wird nach jedem Sieg gespeichert.', 'Progress saves after each victory.')}</div>
+    ${cta('fight', t('Kampf starten', 'Start fight'))}
+   </div></div>`
+}
+function combat() {
+  return `<div class="battle">${tools(true)}
+    <div class="ribbon">${t(
+      'WASD  Bewegen　 J  Schlag　 K  Aufladen　 L  Schirm　 Leertaste  Rolle　 I  Rundumschlag　 U  Rally',
+      'WASD  Move　 J  Strike　 K  Charge　 L  Guard　 Space  Roll　 I  Spin attack　 U  Rally'
+    )}</div></div>`
+}
+function result() {
+  const won = battle!.outcome === 'won'
+  const fox = selected === 6 && won
+  return `<div class="fill scrim result"><section class="sheet paper">
+    <p class="eyebrow">${label(missions[selected].title)}</p>
+    ${fox ? pic('portrait-fox', 'join') : ''}
+    <h2>${fox ? t('Pfote drauf!', 'Paw shake!') : won ? t('Weg frei!', 'Street cleared!') : t('K. o.!', 'Knocked out!')}</h2>
+    <p>${
+      fox
+        ? t(
+            'Der Fuchs wechselt die Seite. Ab jetzt kämpft er für dich.',
+            'The fox switches sides. He’ll fight alongside you.'
+          )
+        : won
+          ? t('Die Bande hat die Sperre geknackt.', 'Your crew broke the barricade.')
+          : t('Deine Verbesserungen bleiben erhalten.', 'Your upgrades are safe.')
+    }</p>
+    ${won ? `<p class="eyebrow">+${reward(selected)} ${t('Schrott', 'scrap')} &nbsp; · &nbsp; ${run.wins.length} / 10</p>` : cta('fight', t('Noch einmal', 'Retry'))}
+    ${won ? cta('map', t('Zum Viertel', 'District map')) : btn('map', t('Zum Viertel', 'District map'))}
+    </section></div>`
+}
+function victory() {
+  return `<div class="fill cover" style="background-image:url(${art('sieg')})">${tools()}<div class="winbox">
+    <h2>${t('Die Gassenkrone gehört dir!', 'The Alley Crown is yours!')}</h2>
+    <p>${t('Alle zehn Sperren sind gefallen.', 'All ten barricades have fallen.')} &nbsp; · &nbsp; ${clock(run.seconds)} &nbsp; · &nbsp; ${run.falls} K.o.</p>
+    ${btn('home', t('Zum Titel', 'Back to title'))}</div></div>`
+}
+function dialog() {
+  if (overlay === 'confirm')
+    return `<h2>${t('Neu anfangen?', 'Start over?')}</h2><p>${t('Damit ersetzt du deinen Spielstand.', 'This replaces your saved campaign.')}</p>
+    ${btn('close', t('Abbrechen', 'Cancel'))}${btn('reset', t('Spielstand ersetzen', 'Replace save'))}`
+  if (overlay === 'pause')
+    return `<h2>Pause</h2><p>${label(missions[selected].title)}</p>
+    ${cta('close', t('Weiter', 'Resume'))}${btn('help', t('Steuerung', 'Controls'))}
+    ${btn('map', t('Kampf verlassen', 'Leave fight'))}${btn('home', t('Zum Titel', 'Title'))}`
+  const rows = [
+    ['WASD / ↑ ↓ ← →', t('Bewegen', 'Move')],
+    [t('J / Linksklick', 'J / Left click'), t('Schlagen, halten für Kombo', 'Strike, hold for combo')],
+    [t('K / Rechtsklick', 'K / Right click'), t('Halten und loslassen', 'Charge and release')],
+    ['L / Shift', t('Blocken, kurz davor parieren', 'Block, tap to parry')],
+    [t('Leertaste', 'Space'), t('Rollen bei roter Warnung', 'Roll on a red warning')],
+    ['I', t('Rundumschlag · 1 Wut', 'Spin attack · 1 rage')],
+    ['U', t('Rally mit Gefährten · 3 Wut', 'Crew rally · 3 rage')],
+    ['Esc', 'Pause'],
+  ]
+  return `<h2>${t('Steuerung', 'Controls')}</h2><div class="guide">${rows.map(([k, a]) => `<b>${k}</b><span>${a}</span>`).join('')}</div>
+    ${btn('close', t('Zurück', 'Back'))}`
+}
+function render() {
+  if (conflict) {
+    ui.innerHTML = `<div class="modal"><section class="sheet paper"><h2>${t('Neuer Spielstand', 'Save changed')}</h2>
+      <p>${t(
+        'In einem anderen Tab hat sich dein Spielstand geändert. Lade ihn hier neu, um weiterzuspielen.',
+        'Your progress changed in another tab. Reload here to continue.'
+      )}</p>${btn('reload', t('Neu laden', 'Reload'))}</section></div>`
+    return
+  }
+  document.documentElement.lang = de ? 'de' : 'en'
+  ui.dataset.screen = screen
+  const base = { home: title, map: board, battle: combat, result, won: victory }[screen]()
+  ui.innerHTML =
+    `<div ${overlay ? 'inert' : ''}>${base}</div>` +
+    (overlay ? `<div class="modal"><div role="dialog" class="sheet paper">${dialog()}</div></div>` : '') +
+    (volatile
+      ? `<p class="warning">${t('Speichern nicht möglich. Spielstand nur für diese Sitzung.', 'Storage unavailable. Progress lasts until you close this tab.')}</p>`
+      : '')
+}
+function go(next: typeof screen) {
+  if (conflict) return
+  overlay = null
+  keys.clear()
+  taps.clear()
+  screen = next
+  if (screen === 'map' || screen === 'home') battle = null
+  if (screen === 'map' && !available(run, selected))
+    selected = missions.findIndex((_, i) => available(run, i))
+  if (screen === 'map' && selected < 0) screen = 'won'
+  volume(off)
+  soundtrack(screen === 'battle' ? 'music_swing_0' + (missions[selected].district + 1) : 'music_alley')
+  render()
+}
+function modal(value: typeof overlay) {
+  keys.clear()
+  taps.clear()
+  overlay = value
+  volume(off, !!overlay && screen === 'battle')
+  render()
+}
+function action(a: string) {
+  if (conflict) {
+    if (a === 'reload') location.reload()
+    return
+  }
+  audioOn()
+  if (a !== 'sound') sound('click')
+  if (a === 'language') {
+    de = !de
+    write('cwu.language', de ? 'de' : 'en')
+    render()
+  }
+  if (a === 'sound') {
+    off = !off
+    write('cwu.mute', off ? '1' : '0')
+    volume(off)
+    sound('select')
+    render()
+  }
+  if (a === 'full') {
+    const change = document.fullscreenElement
+      ? document.exitFullscreen()
+      : document.documentElement.requestFullscreen()
+    void change.catch(() => {})
+  }
+  if (a === 'close') modal(overlay === 'help' && screen === 'battle' ? 'pause' : null)
+  if (a === 'help') modal('help')
+  if (a === 'pause' && !battle?.outcome) modal('pause')
+  if (a === 'home') go('home')
+  if (a === 'map' || a === 'continue') go('map')
+  if (a === 'new' && (saved || lastSave)) {
+    modal('confirm')
+    return
+  }
+  if (a === 'new' || a === 'reset') {
+    run = fresh()
+    selected = 0
+    save()
+    go('map')
+  }
+  const [type, id] = a.split('-')
+  if (type === 'place' && available(run, +id)) {
+    selected = +id
+    render()
+  }
+  if (type === 'ally' && Object.hasOwn(allies, id) && (id !== 'fox' || run.wins.includes(6))) {
+    run.crew = id as Ally
+    save()
+    render()
+  }
+  if (type === 'buy' && Object.hasOwn(upgrades, id) && buy(run, id as Upgrade)) {
+    save()
+    sound('select')
+    render()
+  }
+  if (a === 'fight' && available(run, selected)) {
+    battle = new Fight(selected, run)
+    carry = 0
+    finish = 0
+    paint(battle, de)
+    go('battle')
+  }
+}
+ui.addEventListener('click', (e) => {
+  const button = (e.target as Element).closest('button')
+  if (button?.dataset.action) action(button.dataset.action)
+})
+window.addEventListener('keydown', (e) => {
+  if (conflict) return
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
+  audioOn()
+  if (e.code === 'Escape') {
+    e.preventDefault()
+    if (overlay) action('close')
+    else if (screen === 'battle') action('pause')
+    else if (screen === 'map') action('home')
+    return
+  }
+  if (screen === 'battle' && !overlay) {
+    if (e.code === 'Space' && e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible'))
+      return
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault()
+    keys.add(e.code)
+    taps.add(e.code)
+  } else if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
+    ui.querySelector<HTMLButtonElement>(overlay ? '.modal button' : '.primary, .winbox button')?.click()
+  }
+})
+window.addEventListener('keyup', (e) => keys.delete(e.code))
+ui.addEventListener('contextmenu', (e) => e.preventDefault())
+ui.addEventListener('pointerdown', (e) => {
+  if (screen === 'battle' && !overlay && !(e.target as Element).closest('button')) {
+    if (e.button === 0 || e.button === 2) {
+      keys.add('Mouse' + e.button)
+      taps.add('Mouse' + e.button)
+    }
+  }
+})
+window.addEventListener('pointerup', (e) => keys.delete('Mouse' + e.button))
+window.addEventListener('blur', () => {
+  keys.clear()
+  taps.clear()
+  if (!conflict && screen === 'battle' && !overlay && !battle?.outcome) modal('pause')
+})
+function controls() {
+  const k = neutral()
+  const down = (...codes: string[]) => codes.some((code) => keys.has(code) || taps.has(code))
+  k.x = +down('KeyD', 'ArrowRight') - +down('KeyA', 'ArrowLeft')
+  k.y = +down('KeyS', 'ArrowDown') - +down('KeyW', 'ArrowUp')
+  k.light = down('KeyJ', 'Mouse0')
+  k.heavy = down('KeyK', 'Mouse2')
+  k.dodge = down('Space')
+  k.guard = down('KeyL', 'ShiftLeft', 'ShiftRight')
+  k.spin = down('KeyI')
+  k.rally = down('KeyU')
+  taps.clear()
+  return k
+}
+let last = 0,
+  carry = 0
+function animate(now: number) {
+  const dt = Math.max(0, Math.min((now - last) / 1000, 0.1))
+  last = now
+  if (!conflict && screen === 'battle' && !overlay && battle) {
+    carry += dt
+    while (carry >= 1 / 60 - 1e-9) {
+      battle.step(1 / 60, controls())
+      carry -= 1 / 60
+    }
+    for (const s of battle.sounds.splice(0)) sound(s)
+    paint(battle, de)
+    if (battle.outcome) {
+      if (!finish) {
+        run.seconds += battle.elapsed
+        if (battle.outcome === 'won') {
+          complete(run, selected)
+          sound('victory')
+        } else {
+          run.falls++
+          sound('defeat')
+        }
+        save()
+        finish = now + 650
+      }
+      if (now >= finish) go(run.wins.length === missions.length ? 'won' : 'result')
+    }
+  }
+  requestAnimationFrame(animate)
+}
+preload()
+  .then(() => {
+    go('home')
+    requestAnimationFrame(animate)
+  })
+  .catch((e) => {
+    console.error(e)
+    ui.textContent = t('Grafik konnte nicht geladen werden.', 'Unable to load artwork.')
+  })

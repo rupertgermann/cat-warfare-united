@@ -1,0 +1,19 @@
+{
+  "name": "cat-warfare-united",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "tsc --noEmit && node --test tests/*.test.mjs",
+    "test:browser": "node tests/play.mjs",
+    "start": "npm run build && open 'Cat Warfare United.html'"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2"
+  }
+}

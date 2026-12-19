@@ -1,0 +1,203 @@
+export type Pair = [de: string, en: string]
+export type Rival = 'rat' | 'guard' | 'crow' | 'fox' | 'king'
+export type Ally = 'hedgehog' | 'hound' | 'fox'
+export type Upgrade = 'heart' | 'power' | 'rage'
+
+interface Mission {
+  title: Pair
+  district: 0 | 1 | 2
+  requires: number[]
+  foes: Rival[]
+  at: [number, number]
+  hint: Pair
+}
+
+// Barricades and rival groups follow the playable Streetfight build, with three forks.
+export const missions: Mission[] = [
+  {
+    title: ['Katzenschild-Gasse', 'Cat Sign Alley'],
+    district: 0,
+    requires: [],
+    foes: ['rat', 'rat', 'rat'],
+    at: [13, 77],
+    hint: [
+      'Die Ratten sperren den Weg. Mit J schlägst du zu, mit K beendest du die Kombo.',
+      'Rats block the alley. Strike with J, then finish the combo with K.',
+    ],
+  },
+  {
+    title: ['Hinter den Tonnen', 'Bin Row'],
+    district: 0,
+    requires: [0],
+    foes: ['rat', 'rat', 'crow'],
+    at: [33, 86],
+    hint: [
+      'Die Krähe wirft Dosen. Schlag sie mit dem Schirm zurück!',
+      'The crow throws cans. Bat them back with your umbrella!',
+    ],
+  },
+  {
+    title: ['Schrottplatz', 'Scrapyard'],
+    district: 0,
+    requires: [0],
+    foes: ['rat', 'rat', 'rat', 'guard'],
+    at: [28, 59],
+    hint: [
+      'Der Waschbär hat einen Schild. Halte K, bis der Schirm leuchtet, und lass los.',
+      'The raccoon has a shield. Hold K until your umbrella glows, then release.',
+    ],
+  },
+  {
+    title: ['Fischmarkt', 'Fish Market'],
+    district: 1,
+    requires: [1, 2],
+    foes: ['rat', 'crow', 'crow'],
+    at: [49, 69],
+    hint: [
+      'Zwei Krähen auf den Dächern! Mit L kurz vor dem Treffer parierst du ihre Würfe.',
+      'Two crows on the rooftops! Tap L just before a can hits to parry it.',
+    ],
+  },
+  {
+    title: ['Fischgrätenhof', 'Fishbone Yard'],
+    district: 1,
+    requires: [1, 2],
+    foes: ['guard', 'rat', 'rat', 'crow'],
+    at: [15, 35],
+    hint: [
+      'Rot kündigt einen Sturmangriff an. Weiche mit der Leertaste aus.',
+      'Red marks a charge. Dodge with Space.',
+    ],
+  },
+  {
+    title: ['Alter Kai', 'Old Quay'],
+    district: 1,
+    requires: [3, 4],
+    foes: ['guard', 'guard', 'crow'],
+    at: [42, 40],
+    hint: [
+      'Zwei Schilde. Der Igel trifft über die Deckung hinweg.',
+      'Two shields. The hedgehog can strike over them.',
+    ],
+  },
+  {
+    title: ['Fuchsbrücke', 'Fox Bridge'],
+    district: 1,
+    requires: [5],
+    foes: ['fox'],
+    at: [61, 53],
+    hint: [
+      'Der Fuchs fordert dich zum Duell. Sein Baguette kommt zurück. Weiche zweimal aus!',
+      'A duel with the fox. His baguette comes back. Dodge twice!',
+    ],
+  },
+  {
+    title: ['Laternengasse', 'Lantern Lane'],
+    district: 2,
+    requires: [6],
+    foes: ['rat', 'rat', 'crow', 'guard'],
+    at: [53, 20],
+    hint: [
+      'Der Fuchs kennt den Weg zum Hof. Seine schnellen Hiebe unterbrechen Angriffe.',
+      'The fox knows the way in. His quick jabs interrupt attacks.',
+    ],
+  },
+  {
+    title: ['Kronenwache', 'Crown Guard'],
+    district: 2,
+    requires: [6],
+    foes: ['guard', 'guard', 'crow', 'crow'],
+    at: [79, 37],
+    hint: [
+      'Spare drei Wutmarken für den gemeinsamen Angriff mit U.',
+      'Save three rage marks and press U to rally your crew.',
+    ],
+  },
+  {
+    title: ['Hof des Rattenkönigs', 'Rat King’s Court'],
+    district: 2,
+    requires: [7, 8],
+    foes: ['king'],
+    at: [84, 12],
+    hint: [
+      'Der König ruft Verstärkung. Rolle durch die Stoßwelle, wenn er aufstampft.',
+      'The king calls reinforcements. Roll through the shockwave when he stomps.',
+    ],
+  },
+]
+export const allies: Record<Ally, { name: Pair; effect: Pair }> = {
+  hedgehog: {
+    name: ['Igel', 'Hedgehog'],
+    effect: ['Knackt Schilde mit dem Flegel.', 'Smashes through shields.'],
+  },
+  hound: {
+    name: ['Hund', 'Hound'],
+    effect: ['Fängt alle 4 Sekunden einen Treffer ab.', 'Blocks one hit every 4 seconds.'],
+  },
+  fox: {
+    name: ['Fuchs', 'Fox'],
+    effect: ['Unterbricht Gegner mit schnellen Hieben.', 'Interrupts enemies with quick jabs.'],
+  },
+}
+export const upgrades: Record<Upgrade, { label: Pair; cost: number }> = {
+  heart: { label: ['+1 Herz', '+1 heart'], cost: 2 },
+  power: { label: ['+1 Schaden mit K', '+1 heavy damage'], cost: 3 },
+  rage: { label: ['+40 % Wut', '+40% rage'], cost: 2 },
+}
+
+export interface Campaign {
+  wins: number[]
+  crew: Ally
+  perks: Upgrade[]
+  falls: number
+  seconds: number
+}
+export function fresh(): Campaign {
+  return { wins: [], crew: 'hedgehog', perks: [], falls: 0, seconds: 0 }
+}
+export const available = (s: Campaign, i: number) =>
+  !!missions[i] && !s.wins.includes(i) && missions[i].requires.every((id) => s.wins.includes(id))
+export const reward = (i: number) => (i === 6 || i === 9 ? 3 : 1)
+export const scrap = (s: Campaign) =>
+  s.wins.reduce((sum, id) => sum + reward(id), 0) -
+  s.perks.reduce((cost, type) => cost + upgrades[type].cost, 0)
+export const tier = (s: Campaign, type: Upgrade) => s.perks.filter((p) => p === type).length
+
+export function buy(s: Campaign, type: Upgrade) {
+  if (tier(s, type) >= 2 || scrap(s) < upgrades[type].cost) return false
+  s.perks.push(type)
+  return true
+}
+export function complete(s: Campaign, id: number) {
+  if (!available(s, id)) return false
+  s.wins.push(id)
+  if (id === 6) s.crew = 'fox'
+  return true
+}
+
+export function restore(raw: string | null): Campaign | null {
+  if (!raw) return null
+  try {
+    const data = JSON.parse(raw)
+    if (
+      !Array.isArray(data.wins) ||
+      !Array.isArray(data.perks) ||
+      !Number.isSafeInteger(data.falls) ||
+      data.falls < 0 ||
+      !Number.isFinite(data.seconds) ||
+      data.seconds < 0 ||
+      !Object.hasOwn(allies, data.crew) ||
+      typeof data.crew !== 'string'
+    )
+      return null
+    const s = fresh()
+    for (const id of data.wins) if (!Number.isInteger(id) || !complete(s, id)) return null
+    for (const type of data.perks) {
+      if (typeof type !== 'string' || !Object.hasOwn(upgrades, type) || !buy(s, type as Upgrade)) return null
+    }
+    if (data.crew === 'fox' && !s.wins.includes(6)) return null
+    return { ...s, crew: data.crew, falls: data.falls, seconds: data.seconds }
+  } catch {
+    return null
+  }
+}

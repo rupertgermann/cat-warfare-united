@@ -57,7 +57,7 @@ let lastSave = read(saveKey)
 let saved = restore(lastSave)
 let conflict = false
 let run = saved ?? fresh()
-let de = read('cwu.language') !== 'en'
+let de = read('cwu.language') === 'de'
 let off = read('cwu.mute') === '1'
 function level(key: string, fallback: number) {
   const n = Number(read(key) ?? fallback)

@@ -29,7 +29,7 @@ const output = await build({
 const css = await readFile('src/ui.css', 'utf8')
 const license = await readFile('FONT-LICENSE.txt', 'utf8')
 const html = `<!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cat Warfare United ${version}</title><link rel="icon" href="${files.marke}">
 <style>@font-face{font-family:Ink;font-weight:700;src:url(${files.title})}
 @font-face{font-family:Ink;font-weight:400;src:url(${files.body})}

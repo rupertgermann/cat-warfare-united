@@ -10,9 +10,10 @@ Die [Roadmap und das Prüfprotokoll](https://github.com/rupertgermann/cat-warfar
 
 1. Lade unter [Release 1.0.1](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.1) die Datei **Cat-Warfare-United-v1.0.1.zip** herunter und entpacke sie.
 2. Öffne **Cat Warfare United.html** in Chrome auf dem Desktop. Bilder, Musik, Effekte und Schrift stecken bereits in der Datei. Das Spiel läuft offline.
-3. Wähle **Neues Spiel**, einen Schwierigkeitsgrad und nach dem Prolog **Ins Viertel**. Klicke in der Katzenschild-Gasse auf **Kampf starten**. Mit **WASD** bewegst du dich, mit **J** schlägst du zu.
+3. Beim ersten Start ist im aktuellen Entwicklungsstand Englisch voreingestellt. Der Download von 1.0.1 öffnet sich auf Deutsch. Oben rechts wechselst du mit **DE** oder **EN** die Sprache. Das Spiel merkt sich deine Wahl im Browser.
+4. Wähle **Neues Spiel**, einen Schwierigkeitsgrad und nach dem Prolog **Ins Viertel**. Klicke in der Katzenschild-Gasse auf **Kampf starten**. Mit **WASD** bewegst du dich, mit **J** schlägst du zu.
 
-**English quick start** — Unzip the release, open **Cat Warfare United.html** in desktop Chrome and select **EN** at the top right. Choose **New game**, pick a difficulty and enter the district. Move with **WASD**, strike with **J**, charge and release **K** to break shields, parry with **L** and roll with **Space**. Use **Save file** on the title screen to move a campaign between browsers.
+**English quick start** — Unzip the release and open **Cat Warfare United.html** in desktop Chrome. New builds start in English. If you see **Neues Spiel**, select **EN** at the top right. Choose **New game**, pick a difficulty and enter the district. Move with **WASD**, strike with **J**, charge and release **K** to break shields, parry with **L** and roll with **Space**. Use **Save file** on the title screen to move a campaign between browsers.
 
 Der Rattenkönig verlangt an der Brücke einen Laib Brot pro Pfote. Tatters und ihre Bande folgen den verschwundenen Brotwagen bis zum Palast. Die Geschichte beginnt mit einer Comicseite. Drücke die Eingabetaste oder klicke auf den roten Pinselstrich, um weiterzulesen. Nach dem Finale erreichst du über den Abspann die Gassenkrone.
 

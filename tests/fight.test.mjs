@@ -11,6 +11,14 @@ function until(fight, done, keys = neutral()) {
   assert.ok(done(), 'Expected combat state within five seconds')
 }
 
+function playUntil(fight, done) {
+  for (let n = 0; n < 1800 && !fight.outcome && !done(); n++) {
+    const keys = choose(fight)
+    for (let i = 0; i < 6 && !done(); i++) fight.step(dt, keys)
+  }
+  assert.ok(done(), 'Failed to reach the next objective')
+}
+
 test('A jab singles out the closest rival and a dodge tapped during hit stop keeps its direction', () => {
   const fight = new Fight(0, fresh())
   const {
@@ -292,6 +300,63 @@ test('Harbour attacks commit to the marked spot, so stepping out avoids both lea
   }
 })
 
+test('The pantry waits for the three marked bread crates before calling reinforcements', () => {
+  const f = new Fight(10, fresh())
+  assert.equal(f.props.length, 3)
+  assert.ok(f.props.every((o) => o.loot === 'bread'))
+  playUntil(f, () => f.foes.every((e) => !e.hp))
+  for (let i = 0; i < 160; i++) f.step(dt, neutral())
+  assert.equal(f.phase, 'fight')
+  assert.ok(f.props.length > 0)
+  playUntil(f, () => f.phase === 'incoming')
+  assert.equal(f.props.length, 0)
+  assert.equal(f.found, false)
+  until(f, () => f.wave === 1)
+  assert.equal(f.props.length, 0)
+})
+
+test('Deflecting the can at the fish market prevents a second wave at that stop only', () => {
+  for (const deflect of [true, false]) {
+    const f = new Fight(3, fresh())
+    playUntil(f, () => f.stop.task === 'alarm')
+    if (deflect) {
+      until(f, () => f.shots.some((s) => distance(f.player, s) < 145))
+      f.step(dt, { ...neutral(), light: true })
+      assert.ok(f.shots.some((s) => s.reflected))
+    }
+    playUntil(f, () => f.phase !== 'fight')
+    assert.equal(f.phase, deflect ? 'walk' : 'incoming')
+    assert.equal(f.silenced, deflect)
+    playUntil(f, () => f.stop.task !== 'alarm')
+    assert.equal(f.silenced, false)
+    assert.equal(f.wave, 0)
+  }
+})
+
+test('Breaking the gate in the upper or lower lane picks birds or guards for both waves', () => {
+  for (const lower of [false, true]) {
+    const f = new Fight(8, fresh())
+    playUntil(f, () => f.fork)
+    until(f, () => f.barrier.x - f.player.x <= 100, { ...neutral(), x: 1 })
+    until(f, () => (lower ? f.player.y > 660 : f.player.y < 470), { ...neutral(), y: lower ? 1 : -1 })
+    f.step(dt, { ...neutral(), heavy: true })
+    until(f, () => !f.barrier)
+    assert.equal(f.lower, lower)
+    until(f, () => f.stopIndex === 1, { ...neutral(), x: 1, y: lower ? -1 : 1 })
+    for (const wave of [0, 1]) {
+      playUntil(f, () => f.wave === wave)
+      assert.equal(
+        f.foes.some((e) => e.kind === 'crow'),
+        !lower
+      )
+      assert.equal(
+        f.foes.some((e) => e.kind === 'guard'),
+        lower
+      )
+    }
+  }
+})
+
 test('High tide ends a pier run even during the pause between stops', () => {
   const fight = new Fight(11, fresh())
   for (let n = 0; n < 340 && fight.phase !== 'walk'; n++) {
@@ -315,8 +380,13 @@ test('All main streets and optional jobs are winnable with base health and no pu
     let frame = 0,
       keys
     const waves = new Set()
+    const silent = new Set()
     while (!fight.outcome && fight.elapsed < 300) {
       if (fight.phase === 'fight') waves.add(fight.stopIndex + '/' + fight.wave)
+      if (fight.silenced) {
+        assert.equal(fight.stop.task, 'alarm')
+        silent.add(fight.stopIndex)
+      }
       const foes = fight.foes.filter((e) => e.hp > 0)
       const warnings = foes.filter((e) => ['wind', 'slam', 'rush'].includes(e.pose))
       assert.ok(warnings.length <= 1, mission.title[1])
@@ -326,7 +396,7 @@ test('All main streets and optional jobs are winnable with base health and no pu
     }
     assert.equal(fight.outcome, 'won', mission.title[1])
     assert.equal(
-      waves.size,
+      waves.size + silent.size,
       fight.street.reduce((n, stop) => n + stop.waves.length, 0)
     )
     assert.ok(fight.found)

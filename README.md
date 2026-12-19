@@ -1,12 +1,16 @@
-# Cat Warfare United · 0.9
+# Cat Warfare United · 1.0.0
 
 Eine Echtzeitkampagne für den Desktop. Zehn Straßen führen durch die Katzenschild-Gasse, den Fischhafen und den Königshof. An drei Abzweigungen entscheidest du, welchen Kampf du zuerst angehst. Bevor es weitergeht, musst du beide Wege freikämpfen.
 
-Die [Roadmap bis Version 1.0](https://github.com/rupertgermann/cat-warfare-united/issues/1) enthält den aktuellen Stand, die Prüfergebnisse und die nächsten Schritte.
+Die [Roadmap und das Prüfprotokoll](https://github.com/rupertgermann/cat-warfare-united/issues/1) dokumentieren alle [veröffentlichten Versionen](https://github.com/rupertgermann/cat-warfare-united/releases).
 
 ## Spielen
 
-Öffne **Cat Warfare United.html** in Chrome. Die Datei enthält das Spiel mit Bildern, Musik und Schrift. Sie funktioniert offline. Für einen frischen Checkout stehen die Build-Befehle unten.
+1. Lade unter [Release 1.0.0](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.0) die Datei **Cat-Warfare-United-v1.0.0.zip** herunter und entpacke sie.
+2. Öffne **Cat Warfare United.html** in Chrome auf dem Desktop. Bilder, Musik, Effekte und Schrift stecken bereits in der Datei. Das Spiel läuft offline.
+3. Wähle **Neues Spiel**, einen Schwierigkeitsgrad und nach dem Prolog **Ins Viertel**. Klicke in der Katzenschild-Gasse auf **Kampf starten**. Mit **WASD** bewegst du dich, mit **J** schlägst du zu.
+
+**English quick start** — Unzip the release, open **Cat Warfare United.html** in desktop Chrome and select **EN** at the top right. Choose **New game**, pick a difficulty and enter the district. Move with **WASD**, strike with **J**, charge and release **K** to break shields, parry with **L** and roll with **Space**. Use **Save file** on the title screen to move a campaign between browsers.
 
 Der Rattenkönig verlangt an der Brücke einen Laib Brot pro Pfote. Tatters und ihre Bande folgen den verschwundenen Brotwagen bis zum Palast. Die Geschichte beginnt mit einer Comicseite. Drücke die Eingabetaste oder klicke auf den roten Pinselstrich, um weiterzulesen. Nach dem Finale erreichst du über den Abspann die Gassenkrone.
 
@@ -42,9 +46,15 @@ Wähle eine bereits gewonnene Straße auf der Karte für eine **Revanche**. Pro 
 | ↑ ↓, Enter, Esc | ↑ ↓, A, B | Menüauswahl, bestätigen, zurück |
 | ← → | ← → | Auf der Karte die Straße wechseln, im Tonmenü die Lautstärke ändern |
 
-Drücke eine Taste am angeschlossenen Gamepad, damit der Browser es erkennt. X öffnet auf der Karte direkt das Hauptquartier. Die Belegung folgt dem Standardlayout der Gamepad-API mit A unten, B rechts, X links und Y oben. Bei gesperrtem Ton einmal ins Spiel klicken.
+Drücke eine Taste am angeschlossenen Gamepad, damit der Browser es erkennt. X öffnet auf der Karte direkt das Hauptquartier. Die Belegung folgt dem Standardlayout der Gamepad-API mit A unten, B rechts, X links und Y oben. Bei gesperrtem Ton einmal ins Spiel klicken. Für den Dateidialog beim Laden einer Sicherung verwende Maus oder Tastatur.
 
 Die Katze zielt auf den nächsten Gegner. Drei goldene Punkte am Boden zeigen an, dass du die Kombo abschließen kannst. Sobald der Weg frei ist, geh nach rechts. Zertrümmere die mit Sternchen markierten Kisten und Fässer mit J. Laufe zum Fisch, um dich zu heilen. Einmal pro Straße steckt ein Stück Schrott in den Vorräten. Es zählt erst beim Sieg. Schlage die Barrikade mit K oder drei leichten Hieben ein. Ein Stern über einem Gegner markiert einen Anführer. Bei halber Lebensenergie ruft er Verstärkung, wirft eine zweite Dose oder stürmt zweimal.
+
+### Aufträge unterwegs
+
+- **Brotkisten** — Öffne alle drei Kisten mit einem Baguette darüber. Zwei leichte Schläge oder ein schwerer reichen pro Kiste. Jede gibt dir Wut. Sobald die Gruppe besiegt und das Brot geborgen ist, rückt die nächste Welle an.
+- **Krähenalarm** — Wenn der Alarmhinweis erscheint, schlage eine heranfliegende Dose mit J zurück oder pariere sie mit L. So bleibt die zweite Welle in diesem Abschnitt aus.
+- **Weggabelung** — Manche Sperren im Königshof tragen zwei Schilder. Bewege dich nach oben zu den Vögeln oder nach unten zu den Schildträgern. Der letzte Schlag auf die Sperre legt fest, welche Gruppe dir im nächsten Abschnitt begegnet.
 
 ### Die wichtigsten Kämpfe
 
@@ -54,7 +64,13 @@ Die Katze zielt auf den nächsten Gegner. Drei goldene Punkte am Boden zeigen an
 - **Fuchsbrücke** — Das Duell geht über drei Brückenabschnitte. Ab dem zweiten springt der Fuchs bei halber Lebensenergie zurück und wirft sein Baguette. Rolle durch den Wurf und beim Rückflug seitlich aus der Spur. Nutze die Pause beim Fangen.
 - **Königshof** — Der Rattenkönig ruft zweimal Verstärkung. Im letzten Drittel folgen zwei Stampfer direkt aufeinander. Spare die zweite Rolle für den zweiten Ring auf.
 
-**Spielstand** – Benutze im selben Browserprofil immer dieselbe Datei am selben Ort. Der Browser speichert Siege, K. o., die Zeit abgeschlossener Kämpfe, Käufe und Gefährtenwahl lokal. Ein unterbrochener Kampf beginnt von vorn. Ein neuer Durchlauf ersetzt nach Bestätigung den bisherigen. Wenn der Browser lokalen Speicher sperrt, gilt der Spielstand nur für diese Sitzung. Ein geänderter Stand in einem zweiten Tab löst eine Aufforderung zum Neuladen aus.
+### Speichern und aktualisieren
+
+Der Browser speichert Siege, K. o., Bestzeiten, Käufe und Gefährtenwahl lokal. Ein unterbrochener Kampf beginnt von vorn. Ein neuer Durchlauf ersetzt nach Bestätigung und Wahl der Schwierigkeit die Kampagne. Die Bestzeiten bleiben bestehen. Ändert sich der Stand in einem zweiten Tab, fordert das Spiel dich zum Neuladen auf.
+
+**Upgrade von 0.x** — Schließe das Spiel. Ersetze die bisherige **Cat Warfare United.html** am selben Dateipfad und öffne sie im selben Browserprofil. So kann 1.0 deinen bisherigen Spielstand lesen.
+
+**Sicherung ab 1.0** — Wähle auf dem Titelbild **Spielstand → Sicherung speichern**. Über **Spielstand → Datei auswählen** kannst du die JSON-Datei auch in einem anderen Ordner oder Browser laden. Prüfe Schwierigkeit, Siege und Zeit in der Vorschau. Erst **Sicherung laden** ersetzt Kampagne und Bestzeiten. Abbrechen und ungültige Dateien lassen den Stand unverändert. Sperrt der Browser den lokalen Speicher, sichere deinen Fortschritt vor dem Schließen des Tabs als Datei.
 
 ## Entwicklung
 
@@ -67,7 +83,7 @@ npm run build
 npm run test:browser
 ```
 
-Auf macOS baut und öffnet `npm start` die Datei. Die HTML-Datei ist ein lokales Build-Ergebnis. Editiere die Quellen in `src/`. Die Tests prüfen alle acht Reihenfolgen auf der Karte, gezielte Kampfregeln und alle 13 Siege ohne Käufe. Der Chrome-Test spielt eine Route mit Werkstattkäufen über Tastatur und Menüs bei kontrolliertem Zeittakt. Eine Revanche läuft mit einem simulierten Standard-Gamepad. Der Test verändert keine Spielwerte und setzt keine Siege ein. Screenshots landen unter `artifacts/`.
+Auf macOS baut und öffnet `npm start` die Datei. Die HTML-Datei ist ein lokales Build-Ergebnis. Editiere die Quellen in `src/`. Die Tests prüfen alle acht Reihenfolgen auf der Karte, gezielte Kampfregeln und alle 13 Siege ohne Käufe. Der Chrome-Test spielt offline eine Route mit Werkstattkäufen über Tastatur und Menüs bei kontrolliertem Zeittakt. Eine Revanche läuft mit einem simulierten Standard-Gamepad. Danach prüft der Test das Sichern, Abbrechen und Wiederherstellen des erspielten Stands. Screenshots und die Testsicherung landen unter `artifacts/`.
 
 - `src/campaign.ts` enthält Wege, Gegnergruppen, Werkstatt und Spielstandsprüfung.
 - `src/streets.ts` beschreibt die 48 Haupt- und zehn Nebenabschnitte mit ihren Wellen, Anführern und Vorräten.
@@ -82,7 +98,7 @@ Dies ist eine eigenständige Browserkampagne mit eigenem Speicherformat. Die dre
 
 | Lokales Original | Übernommen |
 | --- | --- |
-| `catWarfare-streetfight` · `8c9550d` | Die spielbare Unity-Fassung aus `brainstorming/unity-probe/projekt` liefert die seitlichen Bildfolgen, Häuser, Pflaster, Titel- und Schlussbild, Anzeigen und Effekte. Die zehn Gegnergruppen und die Schirmsteuerung stammen aus `Level.cs`. |
+| `catWarfare-streetfight` · `8c9550d` | Die spielbare Unity-Fassung aus `brainstorming/unity-probe/projekt` liefert die seitlichen Bildfolgen, Häuser, Pflaster, Titelbild, Anzeigen und Effekte. Die zehn Gegnergruppen und die Schirmsteuerung stammen aus `Level.cs`. |
 | `catWarfare` · `4b783fc` | Viertel mit abzweigenden Wegen, Gefährtenwahl, Schrott, Porträts, Papier, Straßenansichten, Illustrationen aus `assets/concepts` und Audioclips. Die Karte verbindet hier Echtzeitkämpfe. |
 | `catWarfare-3d` · `2ee1304` | Vier Remiqora-Musikstücke und Kampfsounds aus `game/audio`. Missionsbelohnungen, dauerhafte Verbesserungen und die Gassenkrone orientieren sich an Gutter Kings. |
 

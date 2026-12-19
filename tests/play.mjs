@@ -1,6 +1,6 @@
 import { chromium } from 'playwright-core'
 import { pathToFileURL } from 'node:url'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { Fight } from '../src/fight.ts'
 import { fresh, buy, complete, train } from '../src/campaign.ts'
@@ -38,6 +38,10 @@ function plan(id, run) {
     if (id === 0 && match.fx.some((o) => o.kind === 'finish')) capture('alley-finish')
     if (id === 2 && match.foes.some((o) => o.pose === 'slam' && o.timer < 0.83)) capture('scrapyard-charge')
     if (id === 2 && match.fx.some((o) => o.kind === 'break')) capture('scrapyard-break')
+    if (id === 1 && match.stop.task === 'bread' && match.phase === 'fight' && match.props.length === 3)
+      capture('bread')
+    if (id === 3 && match.stop.task === 'alarm' && match.shots.length) capture('alarm')
+    if (id === 7 && match.fork && match.barrier && match.barrier.x - match.player.x < 286) capture('fork')
     if (id === 3 && match.foes.some((e) => e.kind === 'rabbit' && e.pose === 'leap' && e.timer < 0.3))
       capture('rabbit')
     if (id === 4 && match.clouds.length) capture('dust-cloud')
@@ -46,7 +50,7 @@ function plan(id, run) {
     if (id === 6 && match.boss.wave === 1 && match.boss.pose === 'stun' && match.boss.count === 0)
       capture('fox-catch')
     if (id === 9 && match.boss?.wave === 2 && match.boss.pose === 'slam') capture('king-last-phase')
-    if ([5, 6, 9].includes(id) && i === 12) capture('arena-' + id)
+    if ([5, 6, 7, 9, 11].includes(id) && i === 12) capture('arena-' + id)
   }
   assert.equal(match.outcome, 'won', 'Bot could not beat mission ' + id)
   if (id === 0 && !match.replay) assert.ok(shots.has('alley-parry') && shots.has('alley-finish'))
@@ -58,7 +62,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true })
 const errors = []
 try {
   await mkdir('artifacts', { recursive: true })
-  const context = await browser.newContext({ viewport: { width: 1440, height: 810 } })
+  const context = await browser.newContext({ viewport: { width: 1440, height: 810 }, offline: true })
   const page = await context.newPage()
   page.setDefaultTimeout(7500)
   page.on('pageerror', (e) => errors.push(String(e)))
@@ -110,6 +114,9 @@ try {
   const idle = (n) => advance(Array.from({ length: n }, () => [[], 6]))
   await page.goto(pathToFileURL(process.argv[2] || 'Cat Warfare United.html').href)
   await page.locator('[data-action=new]').waitFor()
+  const { version } = JSON.parse(await readFile('package.json', 'utf8'))
+  assert.equal(await page.locator('.version').textContent(), 'v' + version)
+  assert.equal(await page.title(), 'Cat Warfare United ' + version)
   await page.waitForTimeout(300)
   await shot('title')
   await press('language')
@@ -158,6 +165,8 @@ try {
   await page.keyboard.press('Escape')
   await idle(440)
   await check('result')
+  await page.getByText(/kurz L und kontere mit K/).waitFor()
+  await shot('try-again')
   await press('fight')
   await check('battle')
   await page.keyboard.press('Escape')
@@ -291,6 +300,7 @@ try {
   for (let n = 0; n < 4; n++) await tapPad('Right')
   assert.equal(await page.locator('.panel h2').textContent(), 'Katzenschild-Gasse')
   assert.match(await page.locator('.panel .hint').innerText(), /Stick.* A .* LB /)
+  assert.match(await page.locator('[data-action=buy-power]').innerText(), /Schaden mit X/)
   const money = await page.locator('.sub small').last().textContent()
   await shot('replay-map')
   await tapPad('KeyJ')
@@ -325,6 +335,16 @@ try {
   await page.getByText(/Bestzeit .*Kein weiterer Schrott/).waitFor()
   console.log('Gamepad menu, disconnect, replay and record passed')
   await press('home')
+  await shot('title-saved')
+  await press('saves')
+  await shot('backup')
+  const download = page.waitForEvent('download')
+  await press('export')
+  const file = await download
+  await file.saveAs('artifacts/' + file.suggestedFilename())
+  const backup = await readFile(await file.path())
+  assert.equal(JSON.parse(backup).wins.length, 13)
+  await press('close')
   await press('new')
   await press('close')
   await press('continue')
@@ -346,7 +366,35 @@ try {
   await stale.locator('[data-action=continue]').click()
   assert.equal(await stale.locator('[data-action=ally-hound]').getAttribute('aria-pressed'), 'true')
   await stale.close()
-  console.log('Offline Chrome campaign passed, including loss, retry, save, reload, fox, crown and reset.')
+  await press('home')
+  const loadFile = async (buffer) => {
+    const picker = page.waitForEvent('filechooser')
+    await press('import')
+    await (await picker).setFiles({ name: file.suggestedFilename(), mimeType: 'application/json', buffer })
+  }
+  await press('saves')
+  await loadFile(Buffer.from('{"wins":[9]}'))
+  await page.getByText(/Ungültige Datei/).waitFor()
+  await loadFile(backup)
+  await page.locator('[data-action=restore]').waitFor()
+  await shot('backup-confirm')
+  await page.keyboard.press('Escape')
+  await press('continue')
+  assert.equal(await page.locator('[data-action=ally-hound]').getAttribute('aria-pressed'), 'true')
+  await page.getByText('0 / 10', { exact: false }).waitFor()
+  await press('home')
+  await press('saves')
+  await loadFile(backup)
+  await press('restore')
+  await page.reload()
+  await press('continue')
+  await check('won')
+  await press('hq')
+  await page.getByText('3/3', { exact: true }).waitFor()
+  assert.deepEqual(errors, [])
+  console.log(
+    'Offline Chrome campaign passed, including loss, retry, save, reload, fox, crown, reset and backup restore.'
+  )
 } finally {
   await browser.close()
 }

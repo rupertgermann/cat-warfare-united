@@ -33,6 +33,7 @@ import { chapters, comic, opening } from './story.ts'
 import { art, audioOn, mix, preload, sound, soundtrack, volume } from './media.ts'
 import { padKeys, padLabel, menuTarget } from './input.ts'
 
+declare const GAME_VERSION: string
 const stage = document.querySelector<HTMLElement>('#stage')!
 const ui = document.querySelector<HTMLElement>('#ui')!
 const saveKey = 'cat-warfare-united.v1'
@@ -66,7 +67,8 @@ let music = level('cwu.music', 30),
   effects = level('cwu.effects', 60)
 mix(music, effects)
 let screen: 'home' | 'map' | 'hq' | 'battle' | 'result' | 'won' | 'story' | 'credits' = 'home'
-let overlay: 'pause' | 'help' | 'confirm' | 'settings' | 'difficulty' | null = null
+let overlay: 'pause' | 'help' | 'confirm' | 'settings' | 'difficulty' | 'saves' | null = null
+let backup: ReturnType<typeof restore> | undefined
 let selected = 0
 let battle: Fight | null = null
 let finish = 0
@@ -83,6 +85,8 @@ function device(pad: boolean) {
 }
 const t = (a: string, b: string) => (de ? a : b)
 const label = (pair: [string, string]) => pair[de ? 0 : 1]
+const controlLabel = (value: string) =>
+  `<span>${value}</span><span class="controller">${padLabel(value)}</span>`
 function checkSave() {
   const current = read(saveKey)
   if (!volatile && current !== lastSave) {
@@ -132,11 +136,12 @@ function title() {
   const count = saved ? progress(saved) : 0
   return `<div class="fill cover" style="background-image:url(${art('titel')})">
     ${tools()}<div class="splash"><h1>CAT<span>WARFARE</span></h1><p>UNITED</p></div>
-    <small class="version">v0.9</small>
+    <small class="version">v${GAME_VERSION}</small>
     <div class="homeactions">
     ${saved ? cta('continue', count === 10 ? t('Gassenkrone', 'Alley Crown') : t('Fortsetzen', 'Continue')) : cta('new', t('Neues Spiel', 'New game'))}
     ${saved ? btn('new', t('Neues Spiel', 'New game'), 'flat') : ''}
-    ${btn('help', t('Steuerung', 'Controls'), 'flat')}</div></div>`
+    ${btn('help', t('Steuerung', 'Controls'), 'flat')}
+    ${btn('saves', t('Spielstand', 'Save file'), 'flat')}</div></div>`
 }
 function board() {
   const mission = missions[selected]
@@ -170,7 +175,7 @@ function board() {
       const n = tier(run, id)
       const u = upgrades[id]
       return `<button data-action="buy-${id}" ${n === 2 || scrap(run) < u.cost ? 'disabled' : ''}>
-      ${label(u.label)}<small>${n === 2 ? 'MAX' : u.cost + t(' Schrott', ' scrap') + ' · ' + n + '/2'}</small></button>`
+      ${controlLabel(label(u.label))}<small>${n === 2 ? 'MAX' : u.cost + t(' Schrott', ' scrap') + ' · ' + n + '/2'}</small></button>`
     })
     .join('')
   return `<div class="fill board">${districtMap(run, selected, de)}
@@ -183,7 +188,7 @@ function board() {
     )
       .map((kind) => pic('portrait-' + (kind === 'guard' ? 'raccoon' : kind === 'king' ? 'boss' : kind)))
       .join('')}</div>
-    <p class="hint"><span>${label(mission.hint)}</span><span class="controller">${padLabel(label(mission.hint))}</span></p>
+    <p class="hint">${controlLabel(label(mission.hint))}</p>
     <div class="rule"></div>
     <h3 class="sub">${t('Gefährte', 'Companion')} <small>${selected === 6 ? t('Duell', 'Duel') : t('Wähle einen', 'Choose one')}</small></h3>
     ${
@@ -267,6 +272,22 @@ function result() {
   const won = battle!.outcome === 'won'
   const fox = selected === 6 && won && !record.replay
   const gained = selected >= coreCount || firstWin(run, missions[selected].district) === selected
+  const tip = !battle!.remaining
+    ? t(
+        'Schlag am Zoll eine Dose mit J zurück. Das spart eine ganze Welle.',
+        'Bat a can back with J at customs to skip a whole wave.'
+      )
+    : selected === 6 && battle!.stopIndex > 0
+      ? t(
+          'Rolle mit Leertaste durch den Wurf. Geh dann nach oben oder unten. Beim Fangen ist der Fuchs wehrlos.',
+          'Roll through the throw with Space. Move up or down to avoid the return. The fox is open when he catches it.'
+        )
+      : selected === 6 || selected === 0
+        ? t(
+            'Drücke bei „Jetzt!“ kurz L und kontere mit K. Gegen rote Angriffe hilft die Rolle.',
+            'Tap L at “Now!” and counter with K. Roll through red attacks.'
+          )
+        : label(missions[selected].hint)
   return `<div class="fill scrim result"><section class="sheet paper">
     <p class="eyebrow">${label(missions[selected].title)}</p>
     ${fox ? pic('portrait-fox', 'join') : ''}
@@ -283,7 +304,7 @@ function result() {
             : gained
               ? '★ ' + label(benefits[selected])
               : t('Die Bande hat die Sperre geknackt.', 'Your crew broke the barricade.')
-          : t('Deine Verbesserungen bleiben erhalten.', 'Your upgrades are safe.')
+          : controlLabel(tip)
     }</p>
     ${won ? `<p class="time">${raceTime(battle!.elapsed)} · ${record.improved ? t('Neue Bestzeit!', 'New best!') : t('Bestzeit ', 'Best ') + raceTime(record.previous!)}</p>` : cta('fight', t('Noch einmal', 'Retry'))}
     ${won && !record.replay ? `<p class="eyebrow">+${reward(selected) + Number(battle!.found)} ${t('Schrott', 'scrap')} ${battle!.found ? '★' : ''} &nbsp; · &nbsp; ${progress(run)} / 10</p>` : ''}
@@ -313,12 +334,42 @@ function credits() {
     ${cta('crown', t('Zur Krone', 'Alley Crown'))}</section></div>`
 }
 function victory() {
-  return `<div class="fill cover" style="background-image:url(${art('sieg')})">${tools()}<div class="winbox">
+  return `<div class="fill cover victory" style="background-image:url(${art('panel-05')})">${tools()}
+    <div class="lineup">
+      ${pic('cast-hound', 'hound')}${pic('cast-fox', 'fox')}
+      ${pic('cast-leader', 'leader')}${pic('cast-boss', 'crown')}
+      ${pic('cast-kitten', 'kitten')}${pic('cast-hedgehog', 'hedgehog')}
+    </div>
+    <div class="winbox">
     <h2>${t('Die Gassenkrone gehört dir!', 'The Alley Crown is yours!')}</h2>
-    <p>${label(levels[run.difficulty].name)} · ${t('Hauptkampagne', 'Main campaign')} ${clock(run.seconds)} · ${run.falls} K.o. ${run.best[run.difficulty][9] ? ' · ' + t('Bestzeit im Hof ', 'Court best ') + raceTime(run.best[run.difficulty][9]!) : ''}</p>
+    <p>${label(levels[run.difficulty].name)} · ${t('Hauptkampagne', 'Main campaign')} ${clock(run.seconds)} · ${run.falls} ${t('K. o.', 'KOs')} ${run.best[run.difficulty][9] ? ' · ' + t('Bestzeit im Hof ', 'Court best ') + raceTime(run.best[run.difficulty][9]!) : ''} · ★ ${run.wins.length - coreCount} / 3</p>
     <div class="end-actions">${btn('home', t('Zum Titel', 'Back to title'))}${btn('map', t('Zur Karte', 'District map'))}${btn('hq', t('Hauptquartier', 'Headquarters'))}${btn('credits', t('Abspann', 'Credits'))}</div></div></div>`
 }
 function dialog() {
+  if (overlay === 'saves') {
+    const state = backup ?? saved
+    const summary = state
+      ? label(levels[state.difficulty].name) +
+        ' · ' +
+        progress(state) +
+        ' / 10 · ★ ' +
+        (state.wins.length - progress(state)) +
+        ' / 3 · ' +
+        clock(state.seconds)
+      : ''
+    if (backup)
+      return `<h2>${t('Sicherung laden?', 'Load backup?')}</h2>
+      <p class="time">${summary}</p>
+      <p>${t('Die Datei ersetzt den aktuellen Spielstand und die Bestzeiten.', 'This file will replace your current campaign and best times.')}</p>
+      ${btn('close', t('Abbrechen', 'Cancel'))}
+      ${btn('restore', t('Sicherung laden', 'Load backup'))}`
+    return `<h2>${t('Spielstand', 'Save file')}</h2>
+      ${summary ? `<p class="time">${summary}</p>` : ''}
+      <p>${backup === null ? t('Ungültige Datei. Dein Spielstand bleibt unverändert.', 'Invalid file. Your save is unchanged.') : t('Mit einer Sicherung kannst du deine Bande in einen anderen Browser oder Ordner mitnehmen.', 'Use a backup to take your crew to another browser or folder.')}</p>
+      ${saved ? btn('export', t('Sicherung speichern', 'Download backup')) : ''}
+      ${btn('import', t('Datei auswählen', 'Choose file'))}
+      ${btn('close', t('Zurück', 'Back'))}`
+  }
   if (overlay === 'difficulty')
     return `<h2>${t('Schwierigkeit', 'Difficulty')}</h2>
     <div class="levels">${(Object.keys(levels) as Difficulty[]).map((id) => `<button data-action="level-${id}"><b>${label(levels[id].name)}</b><span>${label(levels[id].description)}</span></button>`).join('')}</div>
@@ -413,6 +464,21 @@ function modal(value: typeof overlay) {
   volume(off, !!overlay && screen === 'battle')
   render()
 }
+function chooseBackup() {
+  const picker = document.createElement('input')
+  picker.type = 'file'
+  picker.accept = '.json,application/json'
+  const dialog = ui.querySelector('[role=dialog]')
+  picker.onchange = async () => {
+    const file = picker.files?.[0]
+    if (!file) return
+    const raw = file.size <= 65536 ? await file.text().catch(() => null) : null
+    if (!dialog?.isConnected) return
+    backup = restore(raw)
+    render()
+  }
+  picker.click()
+}
 function action(a: string) {
   if (conflict) {
     if (a === 'reload') location.reload()
@@ -441,6 +507,23 @@ function action(a: string) {
   if (a === 'close')
     modal((overlay === 'help' || overlay === 'settings') && screen === 'battle' ? 'pause' : null)
   if (a === 'settings') modal('settings')
+  if (a === 'saves') {
+    backup = undefined
+    modal('saves')
+  }
+  if (a === 'export' && saved) {
+    const link = document.createElement('a')
+    link.download = 'Cat-Warfare-United.json'
+    link.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(saved))
+    link.click()
+  }
+  if (a === 'import') chooseBackup()
+  if (a === 'restore' && backup && checkSave()) {
+    run = backup
+    backup = undefined
+    save()
+    go('home')
+  }
   if (a === 'help') modal('help')
   if (a === 'pause' && !battle?.outcome) modal('pause')
   if (a === 'home') go('home')

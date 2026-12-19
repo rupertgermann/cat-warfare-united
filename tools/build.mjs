@@ -3,6 +3,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 const files = {}
+const { version } = JSON.parse(await readFile('package.json', 'utf8'))
 const mime = {
   webp: 'image/webp',
   jpg: 'image/jpeg',
@@ -19,6 +20,7 @@ for (const name of (await readdir('art')).sort()) {
 }
 const output = await build({
   entryPoints: ['src/main.ts'],
+  define: { GAME_VERSION: JSON.stringify(version) },
   format: 'iife',
   bundle: true,
   write: false,
@@ -28,7 +30,7 @@ const css = await readFile('src/ui.css', 'utf8')
 const license = await readFile('FONT-LICENSE.txt', 'utf8')
 const html = `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cat Warfare United</title><link rel="icon" href="${files.marke}">
+<title>Cat Warfare United ${version}</title><link rel="icon" href="${files.marke}">
 <style>@font-face{font-family:Ink;font-weight:700;src:url(${files.title})}
 @font-face{font-family:Ink;font-weight:400;src:url(${files.body})}
 ${css}</style></head>

@@ -356,11 +356,11 @@ input:focus-visible,
 }
 .ribbon.controller,
 .gamepad .ribbon:not(.controller),
-.hint .controller,
-.gamepad .hint span:first-child {
+:is(.panel, .result) .controller,
+.gamepad :is(.hint, .shop button, .result p) span:first-child {
   display: none;
 }
-.gamepad .hint .controller {
+.gamepad :is(.panel, .result) .controller {
   display: inline;
 }
 .gamepad .ribbon.controller {
@@ -640,6 +640,46 @@ input:focus-visible,
   mix-blend-mode: multiply;
   margin-bottom: 12px;
 }
+.lineup {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 38%, #ffe6adc4 5%, #ffcf7838 42%, #270e0587 84%);
+}
+.lineup img {
+  position: absolute;
+  filter: drop-shadow(3px 7px 4px #25130796);
+}
+.lineup .hound {
+  width: 464px;
+  left: 76px;
+  top: 151px;
+}
+.lineup .fox {
+  width: 393px;
+  right: 91px;
+  top: 103px;
+}
+.lineup .leader {
+  width: 400px;
+  left: 524px;
+  top: 86px;
+}
+.lineup .crown {
+  width: 400px;
+  left: 524px;
+  top: 44px;
+  clip-path: polygon(20% 0, 58% 0, 58% 13%, 54% 13%, 48% 14%, 42% 16%, 36% 19.7%, 29% 21%, 20% 15%);
+}
+.lineup .kitten {
+  width: 295px;
+  left: 302px;
+  top: 321px;
+}
+.lineup .hedgehog {
+  width: 345px;
+  right: 268px;
+  top: 323px;
+}
 .winbox {
   position: absolute;
   bottom: 0;
@@ -647,7 +687,7 @@ input:focus-visible,
   width: 100%;
   text-align: center;
   padding: 112px 35px 36px;
-  background: linear-gradient(transparent, #170c07e3 40%);
+  background: linear-gradient(transparent, #170c07ec 43%);
   color: var(--paper);
 }
 .winbox h2 {

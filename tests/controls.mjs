@@ -7,8 +7,8 @@ export function choose(f) {
   const foes = f.foes.filter((o) => o.hp > 0)
   const target = foes.sort((a, b) => distance(a, p) - distance(b, p))[0]
   if (!target) {
-    if (f.phase !== 'walk') return k
-    const box = f.props.find((prop) => prop.loot && prop.x > p.x - 120)
+    if (f.phase !== 'walk' && !f.props.length) return k
+    const box = f.props.find((prop) => prop.loot === 'bread' || (prop.loot && prop.x > p.x - 120))
     const point = box || (p.hp < p.max && f.pickup && f.pickup.x >= p.x - 165 ? f.pickup : null)
     if (point) {
       if (Math.abs(point.y - p.y) > 23) k.y = Math.sign(point.y - p.y)

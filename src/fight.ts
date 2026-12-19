@@ -96,6 +96,7 @@ interface Effect extends Point {
     | 'debris'
     | 'boost'
     | 'snack'
+    | 'silence'
   age: number
   duration: number
 }
@@ -152,6 +153,14 @@ export class Fight {
   transition = 0
   props: Prop[] = []
   found = false
+  silenced = false
+  lower = false
+  get fork() {
+    return this.phase === 'walk' && !!this.street[this.stopIndex + 1]?.lower
+  }
+  get waves() {
+    return this.lower && this.stop.lower ? this.stop.lower : this.stop.waves
+  }
   get street() {
     return streets[this.id]
   }
@@ -257,6 +266,14 @@ export class Fight {
     this.foes = []
     this.shots = []
     this.transition = 1.6
+    this.silenced = false
+    if (this.wave === 0 && this.stop.task === 'bread') {
+      this.props = [
+        [206, 465],
+        [706, 672],
+        [1234, 473],
+      ].map(([x, y]) => ({ x: this.origin + x, y, kind: 'kiste', loot: 'bread', hp: 2 }))
+    }
     if (this.wave === 0 && this.bonuses.has(7)) this.rage = Math.min(3, this.rage + 1)
     // Keep the first strike and the first shield charge clear of flankers.
     const opening = this.stopIndex === 0 && this.wave === 0
@@ -280,7 +297,7 @@ export class Fight {
               [1187, 652],
               [889, 692],
             ]
-    this.stop.waves[this.wave].forEach((kind, i) => {
+    this.waves[this.wave].forEach((kind, i) => {
       let [x, y, delay = 0.7 + i * 0.49] = formation[i]
       if (this.wave > 0) {
         const far = this.player.x - this.origin < 720 ? 1 : -1
@@ -402,7 +419,8 @@ export class Fight {
     } else if (!this.foes.some(living) || (this.boss?.kind === 'king' && !living(this.boss))) {
       this.shots = []
       this.clouds = []
-      if (this.wave + 1 < this.stop.waves.length) {
+      if (this.props.length) return
+      if (!this.silenced && this.wave + 1 < this.waves.length) {
         this.phase = 'incoming'
         this.transition = 1.85
         this.sounds.push('callSwarm')
@@ -422,12 +440,17 @@ export class Fight {
       // The barricade spans the whole street. Supplies only occupy one lane.
       const d = prop.loot === null ? Math.abs(prop.x - p.x) : distance(prop, p)
       if (d > reach) continue
-      p.face = Math.sign(prop.x - p.x) || p.face
+      if (prop.loot !== 'bread' || !this.foes.some(living)) p.face = Math.sign(prop.x - p.x) || p.face
       prop.hp -= damage
       this.effect('debris', prop, 0.45)
       this.shake = prop.hp > 0 ? 3 : 7
       this.sounds.push(prop.hp > 0 ? 'padded_hit_01' : 'treffer-abflug')
       if (prop.hp > 0) continue
+      if (prop.loot === null && this.fork) this.lower = p.y >= 565
+      if (prop.loot === 'bread') {
+        this.gain(0.5)
+        this.effect('boost', prop, 0.8)
+      }
       if (prop.loot === 'scrap') {
         this.found = true
         this.effect('scrap', prop, 1.3)
@@ -483,7 +506,7 @@ export class Fight {
     }
     const target = (this.charged && this.chargeTarget) || this.closest(p)
     if (input?.action !== 'dodge') this.buffered = null
-    if ((k.rally || input?.action === 'rally') && this.rage >= 3 && !this.duel && this.phase === 'fight') {
+    if ((k.rally || input?.action === 'rally') && this.rage >= 3 && !this.duel && target) {
       this.rage = 0
       this.charge = 0
       this.rallyTime = 0.8
@@ -876,6 +899,11 @@ export class Fight {
   }
   private reflect(s: Shot) {
     s.reflected = true
+    if (this.stop.task === 'alarm' && this.wave === 0 && !this.silenced) {
+      this.silenced = true
+      this.effect('silence', this.player, 1.3)
+      this.sounds.push('select')
+    }
     s.hit = false
     this.sounds.push('parade')
   }

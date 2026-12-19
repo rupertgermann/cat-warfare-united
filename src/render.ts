@@ -103,22 +103,119 @@ function text(
 const layer = document.createElement('canvas')
 layer.width = 5040
 layer.height = 850
+const tiles = document.createElement('canvas')
+const paving = document.createElement('canvas')
+tiles.width = 6 * 630
+tiles.height = 690
+paving.width = 1480
+paving.height = 470
+let lastCamera = -1
+
+// Keep the vanishing point centred as the street scrolls. A fixed camera reuses the same floor.
+function floorAt(camera: number) {
+  if (camera === lastCamera) return paving
+  const ctx = paving.getContext('2d')!
+  const centre = 1260 + ((camera + 315) % 1260)
+  for (let y = 0; y < paving.height; y += 2) {
+    const t = y / paving.height
+    const width = (paving.width * 630) / (455 + 370 * t)
+    const sy = (1.53 * t - 0.53 * t * t) * (tiles.height - 3)
+    ctx.drawImage(tiles, centre - width / 2, sy, width, 3, 0, y, paving.width, 2)
+  }
+  lastCamera = camera
+  return paving
+}
 let scene = -1
+function river() {
+  for (let x = 0; x < layer.width; x += 1680) {
+    pic('backdrop', x, -42, 1680, 331)
+    glow(x + 786, 105, 530, '#ffde9a90', '#f6912c00')
+  }
+  // Reflect the opposite bank in short, broken strokes. This is cached with the street.
+  for (let y = 0; y < 150; y += 2) {
+    const dx = Math.round(Math.sin(y * 4) * y * 0.13)
+    c.drawImage(layer, 0, 241 - y, layer.width, 3, dx - 22, 222 + y, layer.width + 44, 2)
+  }
+  c.fillStyle = '#13445591'
+  c.fillRect(0, 222, layer.width, 148)
+  for (let i = 0; i < 1450; i++) {
+    c.fillStyle = i % 3 ? '#ffe4a073' : '#1a1b1a9c'
+    c.fillRect((i * 197) % layer.width, 222 + ((i * 397) % 139), 5 + (i % 26), 1.4)
+  }
+  for (let x = 0; x < layer.width; x += 360) {
+    for (const y of [258, 304]) {
+      c.beginPath()
+      c.moveTo(x, y)
+      c.quadraticCurveTo(x + 164, y + 65, x + 360, y)
+      c.strokeStyle = ink
+      c.lineWidth = 9
+      c.stroke()
+      c.strokeStyle = '#c89155'
+      c.lineWidth = 3
+      c.setLineDash([6, 3])
+      c.stroke()
+      c.setLineDash([])
+    }
+  }
+  for (let x = 0; x <= layer.width; x += 360) {
+    c.fillStyle = ink
+    c.fillRect(x - 18, 244, 36, 125)
+    c.drawImage(img('hafen-pflaster'), 16, 0, 85, 330, x - 15, 244, 30, 122)
+    oval(x, 244, 18, 6, '#ab794d')
+    oval(x, 244, 18, 6, ink, 3)
+    for (const y of [258, 304]) oval(x, y, 5, 5, ink)
+  }
+}
+
+function lanterns() {
+  c.fillStyle = '#07193677'
+  c.fillRect(0, -20, layer.width, 850)
+  for (let x = 0; x < layer.width; x += 840) {
+    c.beginPath()
+    c.moveTo(x, -12)
+    c.quadraticCurveTo(x + 420, 224, x + 840, -12)
+    c.strokeStyle = '#130f13'
+    c.lineWidth = 5
+    c.stroke()
+    for (const t of [0.18, 0.5, 0.82]) {
+      const xx = x + 840 * t,
+        y = -12 + 472 * t * (1 - t)
+      stamp('lampion', xx, y + 88, 94)
+      glow(xx, y + 48, 145, '#ffc252b8', '#ff690000')
+      glow(xx, 409, 222, '#ffb3495e', '#f7780000', 0.47)
+    }
+  }
+}
+
 function scenery(id: number) {
   c = layer.getContext('2d')!
   const district = missions[id].district
   const prefix = ['', 'hafen-', 'hof-'][district]
   const ground = img(prefix + 'pflaster')
-  // Render the static street once. Mirrored tiles grow toward the camera.
+  const strip = tiles.getContext('2d')!
+  for (let i = 0; i < 6; i++) {
+    strip.save()
+    strip.translate((i + (i % 2)) * 630, 0)
+    if (i % 2) strip.scale(-1, 1)
+    strip.drawImage(ground, 0, 0, 630, tiles.height)
+    strip.restore()
+  }
+  lastCamera = -1
+  // The lights and shadows extend from the static street onto the moving floor.
   c.save()
   c.translate(0, 20)
   c.fillStyle = '#594032'
   c.fillRect(0, -20, layer.width, 850)
+  const waterfront = id === 6 || id === 11
   for (let x = 0; x < layer.width; x += 1680)
-    pic(district === 2 ? 'backdrop-courtyard' : 'backdrop', x, -12, 1680, 489)
+    pic(district === 2 ? 'backdrop-courtyard' : 'backdrop', x, -20, 1680, 489)
+  if (waterfront) river()
+  // Leave the throne gate visible behind the last encounter.
+  if (id === 9) pic('backdrop-courtyard', 600, -70, 1680, 476)
   // The facades at either end overlap the same building on the next tile.
   for (let i = -1; i <= 15; i++) {
     const j = (i + 15) % 15
+    if (waterfront || (id === 9 && j >= 2 && j <= 5)) continue
     const building = prefix + 'haus' + ((j * 5 + id) % 6)
     const a = img(building)
     const w = 359 + (j % 3) * 16
@@ -128,24 +225,10 @@ function scenery(id: number) {
   const shade = c.createLinearGradient(0, 0, 0, 390)
   shade.addColorStop(0, '#1c110b48')
   shade.addColorStop(0.7, '#250d0428')
-  shade.addColorStop(1, '#130904b0')
+  shade.addColorStop(1, waterfront ? '#13090463' : '#130904b0')
   c.fillStyle = shade
   c.fillRect(0, -20, layer.width, 390)
-  for (let y = 362; y < 835; y += 2) {
-    const t = (y - 362) / 473
-    const w = 455 + 370 * t
-    const sy = Math.min(ground.height - 3, Math.floor((1.53 * t - 0.53 * t * t) * ground.height))
-    for (let i = -2; i <= 11; i++) {
-      c.save()
-      c.translate(720 + (i - 0.5) * w, y)
-      if (i % 2 !== 0) {
-        c.translate(w, 0)
-        c.scale(-1, 1)
-      }
-      c.drawImage(ground, 0, sy, ground.width, 3, 0, 0, w + 1, 2.1)
-      c.restore()
-    }
-  }
+  c.clearRect(0, 362, layer.width, 480)
   const floor = c.createLinearGradient(0, 360, 0, 810)
   floor.addColorStop(0, '#1d0d06d0')
   floor.addColorStop(0.26, '#2c130725')
@@ -153,10 +236,11 @@ function scenery(id: number) {
   floor.addColorStop(1, '#180b04be')
   c.fillStyle = floor
   c.fillRect(0, 361, layer.width, 483)
+  if (id === 7 || id === 11) lanterns()
   for (const x of [148, 1245, 2074, 2830, 3775, 4631]) {
     stamp('laterne', x, 393, 343)
-    glow(x, 109, 117, '#ffb34190', '#ff902100')
-    glow(x, 407, 195, '#ffbc5f79', '#ed7b0000', 0.35)
+    glow(x + 39, 170, 114, '#ffb34190', '#ff902100')
+    glow(x + 36, 407, 195, '#ffbc5f79', '#ed7b0000', 0.35)
   }
   const props = [
     ['tonne', 209, 396, 126],
@@ -171,6 +255,7 @@ function scenery(id: number) {
     ['tonne', 4170, 375, 90],
   ] as const
   for (const [k, px, py, h] of props) {
+    if (id === 6 || (id === 9 && px > 600 && px < 2280)) continue
     glow(px, py, 110, '#190a06e0', '#1b0b0300', 0.22)
     stamp(k, px, py, h)
   }
@@ -411,6 +496,14 @@ function callout(f: Fight, de: boolean, pad: boolean) {
   if (f.phase === 'incoming')
     return show(de ? 'Verstärkung!' : 'Reinforcements!', '#ff9954', 1 - f.transition / 1.85)
   if (f.phase === 'walk') {
+    if (f.fork) {
+      if (!f.barrier)
+        return show(
+          f.lower ? (de ? 'Zum Tor  →' : 'To the gate  →') : de ? 'Über die Dächer  →' : 'Over the roofs  →'
+        )
+      if (f.barrier.x - f.player.x < 620)
+        return show(de ? '↑ ↓   Weg wählen   ·   K' : '↑ ↓   Choose a route   ·   K')
+    }
     const close = f.barrier && f.barrier.x - f.player.x <= 230
     if (close) return show(de ? 'K   ·   Sperre knacken' : 'K   ·   Break the gate')
     if (f.props.some((o) => o.loot && o.x > f.player.x - 120 && o.x - f.player.x < 500))
@@ -420,13 +513,23 @@ function callout(f: Fight, de: boolean, pad: boolean) {
   const warning = f.foes.find((e) => e.pose === 'wind' || e.pose === 'slam')
   const bread = f.shots.find((s) => s.origin.kind === 'fox')
   if (bread)
-    return show(bread.back ? (de ? 'Rückflug!' : 'Coming back!') : de ? 'Wurf!' : 'Throw!', '#ff835c')
+    return show(
+      bread.back
+        ? de
+          ? '↑ ↓   ·   Rückflug!'
+          : '↑ ↓   ·   Coming back!'
+        : de
+          ? 'Leertaste   ·   Durchrollen!'
+          : 'Space   ·   Roll through!',
+      '#ff835c'
+    )
   if (boss?.kind === 'fox' && boss.pose === 'leap') return show(de ? 'Der Bumerang' : 'The boomerang')
   const jumper = f.foes.find((e) => e.kind === 'rabbit' && e.pose === 'leap')
   if (jumper) return show(de ? 'Sprung!' : 'Leap!', '#ff835c', 1 - jumper.timer / leapDuration)
   if (warning) {
     const q = 1 - warning.timer / warning.wind
     if (warning.pose === 'slam') {
+      if (warning.kind === 'fox') return show(de ? 'Wurf abwarten …' : 'Wait for the throw …', gold, q)
       if (warning.kind === 'rabbit' || warning.kind === 'pigeon')
         return show(
           warning.kind === 'rabbit'
@@ -475,6 +578,13 @@ function callout(f: Fight, de: boolean, pad: boolean) {
     return show(de ? 'J / K   ·   Konter' : 'J / K   ·   Counter', gold, f.counterTime / counterWindow)
   if (f.combo === 3)
     return show(de ? 'K   ·   Abschluss' : 'K   ·   Finisher', gold, f.chainTime / comboWindow)
+  if (f.stop.task === 'bread' && f.props.length)
+    return show((de ? 'J / K   ·   Brotkisten ' : 'J / K   ·   Bread crates ') + (3 - f.props.length) + '/3')
+  if (f.stop.task === 'alarm' && !f.wave) {
+    if (f.silenced) return show(de ? 'Alarm gestoppt!' : 'Alarm silenced!')
+    if (f.foes.some((e) => e.hp && e.kind === 'crow') || f.shots.length)
+      return show(de ? 'J   ·   Dose zurück, Alarm aus' : 'J   ·   Bat a can to stop the alarm')
+  }
   if (boss?.kind === 'fox' && boss.wave === 1 && boss.pose === 'stun' && boss.count === 0)
     return show(de ? 'Jetzt angreifen!' : 'Strike now!')
   if (f.transition > 0 && !f.captain)
@@ -501,7 +611,7 @@ function hud(f: Fight, de: boolean, pad: boolean) {
     c.fillRect(155 + i * 84, 80, 4, 16)
   }
   text(
-    f.rage >= 3 && !f.duel
+    f.rage >= 3 && !f.duel && f.foes.some((e) => e.hp)
       ? pad
         ? 'RB   RALLY!'
         : 'U   RALLY!'
@@ -560,7 +670,7 @@ function hud(f: Fight, de: boolean, pad: boolean) {
         ? de
           ? 'Frei!'
           : 'Clear!'
-        : (de ? 'Welle ' : 'Wave ') + (f.wave + 1) + '/' + f.stop.waves.length),
+        : (de ? 'Welle ' : 'Wave ') + (f.wave + 1) + '/' + f.waves.length),
     1257,
     92,
     19,
@@ -600,6 +710,7 @@ export function paint(f: Fight, de: boolean, pad = false) {
   const pan = f.camera % layer.width
   const dx = Math.cos(f.elapsed * 138) * f.shake
   const dy = Math.sin(f.elapsed * 171) * f.shake * 0.65
+  c.drawImage(floorAt(f.camera), -20 + dx, 361 + dy)
   c.drawImage(layer, -pan + dx, -20 + dy)
   if (pan < 14) c.drawImage(layer, -pan - layer.width + dx, -20 + dy)
   if (pan + 1454 > layer.width) c.drawImage(layer, -pan + layer.width + dx, -20 + dy)
@@ -615,12 +726,25 @@ export function paint(f: Fight, de: boolean, pad = false) {
         stamp(i === 0 ? 'sperre-b' : kind, x, yy, 173 + i * 14)
       }
       meter(x - 58, 235, 116, 9, prop.hp / 3, gold)
+      if (f.fork) {
+        const routes = de ? ['Dächer · Vögel', 'Tor · Schilde'] : ['Roofs · Birds', 'Gate · Shields']
+        routes.forEach((name, index) => {
+          const chosen = index === Number(f.player.y >= 565)
+          const yy = index ? 644 : 454
+          pic('strich', x - 115, yy - 37, 241, 72)
+          text((chosen ? '➜  ' : '') + name, x, yy, 23, chosen ? gold : cream)
+          if (chosen) oval(x, yy + 58, 111, 25, gold, 4)
+        })
+      }
     } else {
       glow(x, y, 105, '#180d08e8', '#21120900', 0.25)
       glow(x, y - 48, 99, '#ffb13c7f', '#ffb03500')
       stamp(kind, x, y, 126)
       const bounce = Math.sin(f.elapsed * 5 + x) * 5
-      text('✦', x, y - 144 + bounce, 28, gold)
+      if (loot === 'bread') {
+        stamp('baguette', x, y - 144 + bounce, 29)
+        meter(x - 40, y - 133, 80, 7, prop.hp / 2, gold)
+      } else text('✦', x, y - 144 + bounce, 28, gold)
     }
   }
   if (f.pickup) {
@@ -741,6 +865,8 @@ export function paint(f: Fight, de: boolean, pad = false) {
         28,
         gold
       )
+    } else if (fx.kind === 'silence') {
+      text(de ? 'KEIN NACHSCHUB!' : 'NO BACKUP!', fx.x, fx.y - 260 - 55 * t, 27, gold)
     } else if (fx.kind === 'snack') {
       text(de ? 'BROTZEIT!' : 'SNACK TIME!', fx.x, fx.y - 260 - 55 * t, 30, gold)
     } else if (fx.kind === 'debris') {

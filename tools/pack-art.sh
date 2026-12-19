@@ -28,6 +28,7 @@ for f in "$street"/Level/Kulisse/*.png "$street"/Level/Hud/{herz,herz-leer,katze
   pack "$f" "$(basename "$f" .png)"
 done
 pack "$tactics/game/prop-cat-sign.png" katzenschild 263
+pack "$tactics/game/prop-lantern.png" lampion 136
 for hero in hedgehog fox hound rat crow raccoon boss rabbit pigeon; do pack "$tactics/game/portrait-$hero.png" "portrait-$hero"; done
 for hero in leader kitten hedgehog fox hound boss rabbit pigeon rat; do pack "$tactics/game/$hero.webp" "cast-$hero" 400; done
 for number in 05 06 07 08 09; do pack "$tactics"/concepts/"$number"-*.png "panel-$number" 1170; done

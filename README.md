@@ -1,6 +1,6 @@
-# Cat Warfare United · 0.2
+# Cat Warfare United · 0.3
 
-Eine kurze Echtzeitkampagne für den Desktop. Zehn Sperren führen durch die Katzenschild-Gasse, den Fischhafen und den Königshof. An drei Abzweigungen entscheidest du, welchen Kampf du zuerst angehst. Bevor es weitergeht, musst du beide Wege freikämpfen.
+Eine Echtzeitkampagne für den Desktop. Zehn Straßen führen durch die Katzenschild-Gasse, den Fischhafen und den Königshof. An drei Abzweigungen entscheidest du, welchen Kampf du zuerst angehst. Bevor es weitergeht, musst du beide Wege freikämpfen.
 
 Die [Roadmap bis Version 1.0](https://github.com/rupertgermann/cat-warfare-united/issues/1) enthält den aktuellen Stand, die Prüfergebnisse und die nächsten Schritte.
 
@@ -22,13 +22,13 @@ Wähle auf der Karte eine offene Sperre und einen Gefährten. Der Igel trifft ü
 | U | Gemeinsamer Angriff für drei Wutmarken, außer im Duell |
 | Esc | Pausieren und fortsetzen |
 
-Die Katze zielt auf den nächsten Gegner. Drei goldene Punkte am Boden zeigen an, dass du die Kombo abschließen kannst. Ein Fisch auf dem Pflaster heilt dich.
+Die Katze zielt auf den nächsten Gegner. Drei goldene Punkte am Boden zeigen an, dass du die Kombo abschließen kannst. Sobald der Weg frei ist, geh nach rechts. Zertrümmere die mit Sternchen markierten Kisten und Fässer mit J. Laufe zum Fisch, um dich zu heilen. Einmal pro Straße steckt ein Stück Schrott in den Vorräten. Es zählt erst beim Sieg. Schlage die Barrikade mit K oder drei leichten Hieben ein. Ein Stern über einem Gegner markiert einen Anführer. Bei halber Lebensenergie ruft er Verstärkung, wirft eine zweite Dose oder stürmt zweimal.
 
 ### Die wichtigsten Kämpfe
 
 - **Katzenschild-Gasse** — Drücke L kurz bevor der gelbe Ring voll ist. Eine Parade oder eine Rolle durch einen Treffer eröffnet für 1,2 Sekunden einen stärkeren Konter mit J oder K.
 - **Schrottplatz** — Brich mit einem aufgeladenen Schlag den Schild des Waschbären oder rolle aus der roten Spur. Das gesprungene Schild und der Ring zeigen, wie lange seine Deckung offen ist.
-- **Fuchsbrücke** — Nach der Hälfte seiner Lebensleiste springt der Fuchs zurück und wirft sein Baguette. Rolle durch den Wurf und beim Rückflug seitlich aus der Spur. Nutze die Pause beim Fangen.
+- **Fuchsbrücke** — Das Duell geht über drei Brückenabschnitte. Ab dem zweiten springt der Fuchs bei halber Lebensenergie zurück und wirft sein Baguette. Rolle durch den Wurf und beim Rückflug seitlich aus der Spur. Nutze die Pause beim Fangen.
 - **Königshof** — Der Rattenkönig ruft zweimal Verstärkung. Im letzten Drittel folgen zwei Stampfer direkt aufeinander. Spare die zweite Rolle für den zweiten Ring auf.
 
 **Spielstand** – Benutze im selben Browserprofil immer dieselbe Datei am selben Ort. Der Browser speichert Siege, K. o., die Zeit abgeschlossener Kämpfe, Käufe und Gefährtenwahl lokal. Ein unterbrochener Kampf beginnt von vorn. Ein neuer Durchlauf ersetzt nach Bestätigung den bisherigen. Wenn der Browser lokalen Speicher sperrt, gilt der Spielstand nur für diese Sitzung. Ein geänderter Stand in einem zweiten Tab löst eine Aufforderung zum Neuladen aus.
@@ -47,6 +47,7 @@ npm run test:browser
 Auf macOS baut und öffnet `npm start` die Datei. Die HTML-Datei ist ein lokales Build-Ergebnis. Editiere die Quellen in `src/`. Die Tests prüfen alle acht Reihenfolgen auf der Karte, gezielte Kampfregeln und alle zehn Siege ohne Käufe. Der Chrome-Test spielt eine Route mit Werkstattkäufen über Tastatur und Menüs bei kontrolliertem Zeittakt. Er verändert keine Spielwerte und setzt keine Siege ein. Screenshots von Parade, Schildbruch, Fuchsduell und Finale landen unter `artifacts/`.
 
 - `src/campaign.ts` enthält Wege, Gegnergruppen, Werkstatt und Spielstandsprüfung.
+- `src/streets.ts` beschreibt 48 Straßenabschnitte mit 75 Wellen, neun Anführern und den Vorräten zwischen den Kämpfen.
 - `src/fight.ts` simuliert den Kampf in 60 Schritten pro Sekunde.
 - `src/render.ts` zeichnet Kulissen, Figuren und Treffer auf das Canvas.
 - `src/main.ts`, `src/map.ts`, `src/ui.css` und `src/media.ts` steuern Szenen, Karte, Eingaben, Speichern und Audio.

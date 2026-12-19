@@ -15,7 +15,7 @@ function plan(id, run) {
   function capture(name) {
     if (!shots.has(name)) shots.set(name, frames.length)
   }
-  for (let i = 0; i < 900 && !match.outcome; i++) {
+  for (let i = 0; i < 3300 && !match.outcome; i++) {
     const k = choose(match)
     for (let j = 0; j < 6; j++) match.step(1 / 60, k)
     const keys = [
@@ -29,6 +29,10 @@ function plan(id, run) {
       k.guard ? 'KeyL' : '',
     ].filter(Boolean)
     frames.push([keys, 6])
+    if (id === 0 && match.camera > 680 && match.camera < 1150) capture('alley-supplies')
+    if (id === 0 && match.phase === 'incoming') capture('alley-backup')
+    if (id === 0 && match.captain?.wave === 1) capture('alley-captain')
+    if (id === 0 && match.barrier && match.barrier.x - match.player.x < 190) capture('alley-gate')
     if (id === 0 && match.foes[0].pose === 'wind' && match.foes[0].timer < 0.44) capture('alley-windup')
     if (id === 0 && match.fx.some((o) => o.kind === 'parry')) capture('alley-parry')
     if (id === 0 && match.fx.some((o) => o.kind === 'finish')) capture('alley-finish')
@@ -38,14 +42,14 @@ function plan(id, run) {
     if (id === 6 && match.shots.some((s) => s.back)) capture('fox-return')
     if (id === 6 && match.boss.wave === 1 && match.boss.pose === 'stun' && match.boss.count === 0)
       capture('fox-catch')
-    if (id === 9 && match.boss.wave === 2 && match.boss.pose === 'slam') capture('king-last-phase')
+    if (id === 9 && match.boss?.wave === 2 && match.boss.pose === 'slam') capture('king-last-phase')
     if ([5, 6, 9].includes(id) && i === 12) capture('arena-' + id)
   }
   assert.equal(match.outcome, 'won', 'Bot could not beat mission ' + id)
   if (id === 0) assert.ok(shots.has('alley-parry') && shots.has('alley-finish'))
   if (id === 2) assert.ok(shots.has('scrapyard-charge') && shots.has('scrapyard-break'))
   if (id === 6) assert.ok(shots.has('fox-return') && shots.has('fox-catch'))
-  return { frames, shots }
+  return { frames, shots, found: match.found }
 }
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 const errors = []
@@ -151,13 +155,13 @@ try {
       await page.reload()
       await press('continue')
       await check('map')
-      assert.match(await page.locator('[data-action=buy-heart]').innerText(), /1\/2/)
+      assert.match(await page.locator('[data-action=buy-heart]').innerText(), /MAX/)
     }
     if (id === 8) {
       await shot('court-map')
       assert.equal(await page.locator('[data-action=ally-fox]').getAttribute('aria-pressed'), 'true')
     }
-    const { frames, shots } = plan(id, s)
+    const { frames, shots, found } = plan(id, s)
     await press('fight')
     await check('battle')
     let start = 0
@@ -170,7 +174,7 @@ try {
     await idle(9)
     assert.deepEqual(errors, [])
     await check(id === 9 ? 'won' : 'result')
-    complete(s, id)
+    complete(s, id, found)
     if (id === 6) await shot('fox')
     if (id !== 9) await press('map')
     console.log('Victory', id + 1)

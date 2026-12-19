@@ -147,19 +147,20 @@ export const upgrades: Record<Upgrade, { label: Pair; cost: number }> = {
 
 export interface Campaign {
   wins: number[]
+  finds: number[]
   crew: Ally
   perks: Upgrade[]
   falls: number
   seconds: number
 }
 export function fresh(): Campaign {
-  return { wins: [], crew: 'hedgehog', perks: [], falls: 0, seconds: 0 }
+  return { wins: [], finds: [], crew: 'hedgehog', perks: [], falls: 0, seconds: 0 }
 }
 export const available = (s: Campaign, i: number) =>
   !!missions[i] && !s.wins.includes(i) && missions[i].requires.every((id) => s.wins.includes(id))
 export const reward = (i: number) => (i === 6 || i === 9 ? 3 : 1)
 export const scrap = (s: Campaign) =>
-  s.wins.reduce((sum, id) => sum + reward(id), 0) -
+  s.wins.reduce((sum, id) => sum + reward(id), s.finds.length) -
   s.perks.reduce((cost, type) => cost + upgrades[type].cost, 0)
 export const tier = (s: Campaign, type: Upgrade) => s.perks.filter((p) => p === type).length
 
@@ -168,9 +169,10 @@ export function buy(s: Campaign, type: Upgrade) {
   s.perks.push(type)
   return true
 }
-export function complete(s: Campaign, id: number) {
+export function complete(s: Campaign, id: number, found = false) {
   if (!available(s, id)) return false
   s.wins.push(id)
+  if (found) s.finds.push(id)
   if (id === 6) s.crew = 'fox'
   return true
 }
@@ -192,6 +194,14 @@ export function restore(raw: string | null): Campaign | null {
       return null
     const s = fresh()
     for (const id of data.wins) if (!Number.isInteger(id) || !complete(s, id)) return null
+    // Older versions have no hidden scrap.
+    if (data.finds !== undefined) {
+      if (!Array.isArray(data.finds)) return null
+      for (const id of data.finds) {
+        if (!s.wins.includes(id) || s.finds.includes(id)) return null
+        s.finds.push(id)
+      }
+    }
     for (const type of data.perks) {
       if (typeof type !== 'string' || !Object.hasOwn(upgrades, type) || !buy(s, type as Upgrade)) return null
     }

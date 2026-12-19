@@ -13,6 +13,7 @@ import {
   type Ally,
   type Upgrade,
 } from './campaign.ts'
+import { roster, streets } from './streets.ts'
 import { Fight, neutral } from './fight.ts'
 import { paint } from './render.ts'
 import { districtMap } from './map.ts'
@@ -98,7 +99,7 @@ function title() {
   const count = saved?.wins.length ?? 0
   return `<div class="fill cover" style="background-image:url(${art('titel')})">
     ${tools()}<div class="splash"><h1>CAT<span>WARFARE</span></h1><p>UNITED</p></div>
-    <small class="version">v0.2</small>
+    <small class="version">v0.3</small>
     <div class="homeactions">
     ${saved ? cta('continue', count === 10 ? t('Gassenkrone', 'Alley Crown') : t('Fortsetzen', 'Continue')) : cta('new', t('Neues Spiel', 'New game'))}
     ${saved ? btn('new', t('Neues Spiel', 'New game'), 'flat') : ''}
@@ -133,7 +134,11 @@ function board() {
     <nav class="tools left">${btn('home', '‹ ' + t('Titel', 'Title'), 'wide')}${btn('help', '?', 'lang')}</nav>${tools()}
     <p class="eyebrow">${badge} &nbsp; / &nbsp; +${reward(selected)} ${t('Schrott', 'scrap')}</p>
     <h2>${label(mission.title)}</h2>
-    <div class="enemies"><span>${t('Gegner', 'Rivals')}</span>${mission.foes.map((kind) => pic('portrait-' + (kind === 'guard' ? 'raccoon' : kind === 'king' ? 'boss' : kind))).join('')}</div>
+    <div class="enemies"><span>${streets[selected].length} ${t('Abschnitte', 'stops')}</span>${roster(
+      selected
+    )
+      .map((kind) => pic('portrait-' + (kind === 'guard' ? 'raccoon' : kind === 'king' ? 'boss' : kind)))
+      .join('')}</div>
     <p class="hint">${label(mission.hint)}</p>
     <div class="rule"></div>
     <h3 class="sub">${t('Gefährte', 'Companion')} <small>${selected === 6 ? t('Duell', 'Duel') : t('Wähle einen', 'Choose one')}</small></h3>
@@ -174,7 +179,8 @@ function result() {
           ? t('Die Bande hat die Sperre geknackt.', 'Your crew broke the barricade.')
           : t('Deine Verbesserungen bleiben erhalten.', 'Your upgrades are safe.')
     }</p>
-    ${won ? `<p class="eyebrow">+${reward(selected)} ${t('Schrott', 'scrap')} &nbsp; · &nbsp; ${run.wins.length} / 10</p>` : cta('fight', t('Noch einmal', 'Retry'))}
+    ${won ? `<p class="eyebrow">+${reward(selected) + Number(battle!.found)} ${t('Schrott', 'scrap')} &nbsp; · &nbsp; ${run.wins.length} / 10</p>` : cta('fight', t('Noch einmal', 'Retry'))}
+    ${won && battle!.found ? '<p>' + t('Versteckten Schrott geborgen!', 'Hidden scrap recovered!') + '</p>' : ''}
     ${won ? cta('map', t('Zum Viertel', 'District map')) : btn('map', t('Zum Viertel', 'District map'))}
     </section></div>`
 }
@@ -385,7 +391,7 @@ function animate(now: number) {
       if (!finish) {
         run.seconds += battle.elapsed
         if (battle.outcome === 'won') {
-          complete(run, selected)
+          complete(run, selected, battle.found)
           sound('victory')
         } else {
           run.falls++

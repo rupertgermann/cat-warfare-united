@@ -27,6 +27,7 @@ done
 for f in "$street"/Level/Kulisse/*.png "$street"/Level/Hud/{herz,herz-leer,katze,koenig,marke,strich,strich-hell,zettel,titel,sieg}.png; do
   pack "$f" "$(basename "$f" .png)"
 done
+pack "$tactics/game/prop-cat-sign.png" katzenschild 263
 for hero in hedgehog fox hound rat crow raccoon boss; do pack "$tactics/game/portrait-$hero.png" "portrait-$hero"; done
 cp "$tactics/game/"{paper,backdrop,backdrop-courtyard}.jpg art/
 for f in "$alley"/music_{swing_01,swing_02,swing_03,alley}.ogg; do

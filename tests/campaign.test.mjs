@@ -46,8 +46,23 @@ test('locked companions, forged progression and broken saves are rejected', () =
     { wins: [-1] },
     { perks: ['power'] },
     { crew: 'fox' },
+    { finds: [0] },
+    { wins: [0], finds: [0, 0] },
+    { wins: [0], finds: [1] },
     { seconds: -1 },
   ])
     assert.equal(restore(JSON.stringify({ ...run, ...bad })), null)
   assert.equal(restore('broken'), null)
+})
+
+test('A 0.2 save keeps purchases, a hidden cache only pays on the first win', () => {
+  const old = { wins: [0, 1], crew: 'hound', perks: ['heart'], falls: 2, seconds: 37 }
+  const s = restore(JSON.stringify(old))
+  assert.deepEqual(s, { ...fresh(), ...old })
+  assert.equal(scrap(s), 0)
+  assert.ok(complete(s, 2, true))
+  assert.equal(complete(s, 2, true), false)
+  assert.equal(scrap(s), 2)
+  assert.ok(buy(s, 'rage'))
+  assert.deepEqual(restore(JSON.stringify(s)), s)
 })

@@ -87,7 +87,7 @@ function text(
 }
 
 const layer = document.createElement('canvas')
-layer.width = 1540
+layer.width = 5040
 layer.height = 850
 let scene = -1
 function scenery(id: number) {
@@ -97,30 +97,31 @@ function scenery(id: number) {
   const ground = img(prefix + 'pflaster')
   // Render the static street once. Mirrored tiles grow toward the camera.
   c.save()
-  c.translate(50, 20)
+  c.translate(0, 20)
   c.fillStyle = '#594032'
-  c.fillRect(-60, -30, 1560, 880)
-  pic(district === 2 ? 'backdrop-courtyard' : 'backdrop', -50, -12, 1540, 489)
-  let x = -137 - ((id * 101) % 260)
-  for (let i = 0; x < 1510; i++) {
-    const building = prefix + 'haus' + ((i * 5 + id) % 6)
+  c.fillRect(0, -20, layer.width, 850)
+  for (let x = 0; x < layer.width; x += 1680)
+    pic(district === 2 ? 'backdrop-courtyard' : 'backdrop', x, -12, 1680, 489)
+  // The facades at either end overlap the same building on the next tile.
+  for (let i = -1; i <= 15; i++) {
+    const j = (i + 15) % 15
+    const building = prefix + 'haus' + ((j * 5 + id) % 6)
     const a = img(building)
-    const w = 335 + (i % 3) * 21
+    const w = 359 + (j % 3) * 16
     const h = (w * a.height) / a.width
-    if (i !== 3 || district === 1) pic(building, x, 368 - h, w, h)
-    x += w - 26
+    if ((j + id) % 5 !== 2 || district === 1) pic(building, (i * layer.width) / 15 + 53, 368 - h, w, h)
   }
   const shade = c.createLinearGradient(0, 0, 0, 390)
   shade.addColorStop(0, '#1c110b48')
   shade.addColorStop(0.7, '#250d0428')
   shade.addColorStop(1, '#130904b0')
   c.fillStyle = shade
-  c.fillRect(-50, -20, 1540, 390)
+  c.fillRect(0, -20, layer.width, 390)
   for (let y = 362; y < 835; y += 2) {
     const t = (y - 362) / 473
     const w = 455 + 370 * t
     const sy = Math.min(ground.height - 3, Math.floor((1.53 * t - 0.53 * t * t) * ground.height))
-    for (let i = -2; i <= 2; i++) {
+    for (let i = -2; i <= 11; i++) {
       c.save()
       c.translate(720 + (i - 0.5) * w, y)
       if (i % 2 !== 0) {
@@ -137,23 +138,23 @@ function scenery(id: number) {
   floor.addColorStop(0.7, '#53220012')
   floor.addColorStop(1, '#180b04be')
   c.fillStyle = floor
-  c.fillRect(-50, 361, 1540, 483)
-  for (const x of [147, 1280]) {
+  c.fillRect(0, 361, layer.width, 483)
+  for (const x of [148, 1245, 2074, 2830, 3775, 4631]) {
     stamp('laterne', x, 393, 343)
     glow(x, 109, 117, '#ffb34190', '#ff902100')
     glow(x, 407, 195, '#ffbc5f79', '#ed7b0000', 0.35)
   }
   const props = [
-    ['kiste', 190, 386, 94],
-    ['sperre-a', 424, 380, 114],
-    ['fass', 516, 387, 104],
-    ['saecke', 1005, 392, 78],
-    ['sperre-b', 1198, 386, 151],
-    ['tonne', 1338, 403, 147],
-    ['sperre-b', -25, 598, 240],
-    ['sperre-a', 1462, 582, 230],
-    ['tonne', 2, 800, 193],
-    ['kiste', 1427, 818, 174],
+    ['tonne', 209, 396, 126],
+    ['saecke', 424, 380, 72],
+    ['tonne', 1168, 382, 115],
+    ['saecke', 1250, 386, 67],
+    ['saecke', 1835, 394, 82],
+    ['tonne', 2536, 378, 139],
+    ['saecke', 2611, 396, 61],
+    ['saecke', 3224, 377, 92],
+    ['tonne', 3690, 394, 133],
+    ['tonne', 4170, 375, 90],
   ] as const
   for (const [k, px, py, h] of props) {
     glow(px, py, 110, '#190a06e0', '#1b0b0300', 0.22)
@@ -177,8 +178,8 @@ function coat(u: Unit, sprite: string, w: number, angle = 0, lift = 0, highlight
   // The pointing pose includes the tip of the baguette. In flight it is a separate sprite.
   if (u.pose === 'thrown') {
     c.beginPath()
-    c.rect(-w / 2, -w, w, 0.60 * w)
-    c.rect(-w / 2, -0.40 * w, 0.64 * w, w)
+    c.rect(-w / 2, -w, w, 0.6 * w)
+    c.rect(-w / 2, -0.4 * w, 0.64 * w, w)
     c.clip()
   }
   if (highlight || u.flash > 0) {
@@ -216,9 +217,9 @@ function rivalFrame(u: Unit, kind: Rival | Ally) {
       return kind === 'rat' || kind === 'crow' || kind === 'hedgehog' ? 8 : 15
   }
 }
-function rival(u: Unit, kind: Rival | Ally) {
+function rival(u: Unit, kind: Rival | Ally, captain = false) {
   const frame = rivalFrame(u, kind)
-  const w = (263 + (u.y - 430) * 0.19) * scale[kind]
+  const w = (263 + (u.y - 430) * 0.19) * scale[kind] * (captain ? 1.18 : 1)
   const lift = u.pose === 'leap' ? Math.sin((Math.PI * u.timer) / leapDuration) * 95 : 0
   const tilt =
     u.pose === 'stun' ? 0.08 : u.pose === 'heavy' ? (0.16 * u.timer) / 0.32 : u.pose === 'wind' ? -0.07 : 0
@@ -382,6 +383,15 @@ function callout(f: Fight, de: boolean) {
     }
   }
   if (f.outcome) return
+  if (f.phase === 'incoming')
+    return show(de ? 'Verstärkung!' : 'Reinforcements!', '#ff9954', 1 - f.transition / 1.85)
+  if (f.phase === 'walk') {
+    const close = f.barrier && f.barrier.x - f.player.x <= 230
+    if (close) return show(de ? 'K   ·   Sperre knacken' : 'K   ·   Break the gate')
+    if (f.props.some((o) => o.loot && o.x > f.player.x - 120 && o.x - f.player.x < 500))
+      return show(de ? 'J   ·   Vorräte öffnen' : 'J   ·   Smash supplies')
+    return show(de ? 'Weiter nach rechts  →' : 'Move right  →')
+  }
   const warning = f.foes.find((e) => e.pose === 'wind' || e.pose === 'slam')
   const bread = f.shots.find((s) => s.origin.kind === 'fox')
   if (bread)
@@ -427,7 +437,9 @@ function callout(f: Fight, de: boolean) {
   if (f.combo === 3)
     return show(de ? 'K   ·   Abschluss' : 'K   ·   Finisher', gold, f.chainTime / comboWindow)
   if (boss?.kind === 'fox' && boss.wave === 1 && boss.pose === 'stun' && boss.count === 0)
-    show(de ? 'Jetzt angreifen!' : 'Strike now!')
+    return show(de ? 'Jetzt angreifen!' : 'Strike now!')
+  if (f.transition > 0 && !f.captain)
+    show(f.wave === 0 ? f.stop.name[de ? 0 : 1] : (de ? 'Welle ' : 'Wave ') + (f.wave + 1))
 }
 function hud(f: Fight, de: boolean) {
   const p = f.player
@@ -477,16 +489,17 @@ function hud(f: Fight, de: boolean) {
     )
   }
   const boss = f.boss
-  if (boss) {
+  if (boss && boss.hp > 0) {
     pic('strich', 483, 22, 478, 85)
     text(
-      boss.kind === 'fox' ? (de ? 'DER FUCHS' : 'THE FOX') : de ? 'DER RATTENKÖNIG' : 'THE RAT KING',
+      f.stop.captain?.[de ? 0 : 1] ??
+        (boss.kind === 'fox' ? (de ? 'DER FUCHS' : 'THE FOX') : de ? 'DER RATTENKÖNIG' : 'THE RAT KING'),
       720,
       49,
       26
     )
     meter(528, 75, 385, 13, boss.hp / boss.max, '#d72c19')
-    const phases = boss.kind === 'fox' ? 2 : 3
+    const phases = boss.kind === 'king' ? 3 : f.duel && f.stopIndex === 0 ? 1 : 2
     for (let i = 1; i < phases; i++) {
       c.fillStyle = cream
       c.fillRect(526 + (385 * i) / phases, 73, 4, 17)
@@ -496,7 +509,16 @@ function hud(f: Fight, de: boolean) {
   pic('zettel', 1095, 8, 328, 135)
   text(missions[f.id].title[de ? 0 : 1], 1257, 54, 23, ink, 'center', 0)
   text(
-    (de ? 'Gegner übrig   ' : 'Rivals left   ') + f.foes.filter((e) => e.hp > 0).length,
+    (de ? 'Abschnitt ' : 'Stop ') +
+      (f.stopIndex + 1) +
+      '/' +
+      f.street.length +
+      '   ·   ' +
+      (f.phase === 'walk'
+        ? de
+          ? 'Frei!'
+          : 'Clear!'
+        : (de ? 'Welle ' : 'Wave ') + (f.wave + 1) + '/' + f.stop.waves.length),
     1257,
     92,
     19,
@@ -505,16 +527,38 @@ function hud(f: Fight, de: boolean) {
     0
   )
   callout(f, de)
-  if (f.charged && f.chargeTarget) text(de ? 'LOS!' : 'NOW!', p.x, p.y - 228, 26, gold)
+  if (f.found) text(de ? '+1 Schrott' : '+1 scrap', 1257, 151, 20, gold)
+  if (f.charged && f.chargeTarget) text(de ? 'LOS!' : 'NOW!', p.x - f.camera, p.y - 228, 26, gold)
 }
 export function paint(f: Fight, de: boolean) {
   if (scene !== f.id) scenery(f.id)
   c.save()
-  const pan = (f.player.x - 720) * 0.035
+  const pan = f.camera % layer.width
   const dx = Math.cos(f.elapsed * 138) * f.shake
   const dy = Math.sin(f.elapsed * 171) * f.shake * 0.65
-  c.drawImage(layer, -50 - pan + dx, -20 + dy)
-  c.translate(dx, dy)
+  c.drawImage(layer, -pan + dx, -20 + dy)
+  if (pan < 14) c.drawImage(layer, -pan - layer.width + dx, -20 + dy)
+  if (pan + 1454 > layer.width) c.drawImage(layer, -pan + layer.width + dx, -20 + dy)
+  c.translate(dx - f.camera, dy)
+  if (f.id === 0 && f.camera < 720) stamp('katzenschild', 516, 252, 159)
+  for (const prop of f.props) {
+    const { x, y, kind, loot } = prop
+    if (x - f.camera > 1590) continue
+    if (!loot) {
+      for (let i = 0; i < 3; i++) {
+        const yy = 455 + 131 * i
+        glow(x, yy, 119, '#180d08e8', '#21120900', 0.28)
+        stamp(i === 0 ? 'sperre-b' : kind, x, yy, 173 + i * 14)
+      }
+      meter(x - 58, 235, 116, 9, prop.hp / 3, gold)
+    } else {
+      glow(x, y, 105, '#180d08e8', '#21120900', 0.25)
+      glow(x, y - 48, 99, '#ffb13c7f', '#ffb03500')
+      stamp(kind, x, y, 126)
+      const bounce = Math.sin(f.elapsed * 5 + x) * 5
+      text('✦', x, y - 144 + bounce, 28, gold)
+    }
+  }
   if (f.pickup) {
     glow(f.pickup.x, f.pickup.y - 28, 65, '#ffe690de', '#ffe89000')
     stamp('fisch', f.pickup.x, f.pickup.y - 6 + Math.sin(f.elapsed * 4) * 6, 48)
@@ -525,7 +569,8 @@ export function paint(f: Fight, de: boolean) {
   }
   const people: Array<{ u: Unit; draw: () => void }> = [{ u: f.player, draw: () => hero(f) }]
   if (!f.duel) people.push({ u: f.ally, draw: () => rival(f.ally, f.ally.kind) })
-  for (const e of f.foes) if (e.hp > 0 || e.timer > 0) people.push({ u: e, draw: () => rival(e, e.kind) })
+  for (const e of f.foes)
+    if (e.hp > 0 || e.timer > 0) people.push({ u: e, draw: () => rival(e, e.kind, e === f.captain) })
   for (const { u } of people) {
     if (u.hp > 0) shadow(u, 123)
     if (u === f.player) {
@@ -546,7 +591,8 @@ export function paint(f: Fight, de: boolean) {
   }
   for (const e of f.foes) {
     if (e.hp <= 0) continue
-    const y = e.y - (188 + (e.y - 430) * 0.14) * scale[e.kind]
+    const y = e.y - (188 + (e.y - 430) * 0.14) * scale[e.kind] * (e === f.captain ? 1.18 : 1)
+    if (e === f.captain) text('★', e.x, y - 10, 24, gold)
     if (e.hp < e.max && e !== f.boss) meter(e.x - 45, y - 12, 90, 7, e.hp / e.max, '#ef4628')
     if (e.kind === 'guard') shield(e, e.x - 69, y - 10)
     if (e.pose === 'wind' || e.pose === 'slam')
@@ -578,7 +624,7 @@ export function paint(f: Fight, de: boolean) {
         counter: de ? 'KONTER!' : 'COUNTER!',
         evade: de ? 'KNAPP!' : 'CLOSE!',
       }[fx.kind]
-      const x = Math.max(153, Math.min(1287, fx.x))
+      const x = Math.max(f.camera + 153, Math.min(f.camera + 1287, fx.x))
       if (fx.kind !== 'evade') {
         c.save()
         c.translate(fx.x, fx.y - 91)
@@ -603,6 +649,23 @@ export function paint(f: Fight, de: boolean) {
         'center',
         7
       )
+    } else if (fx.kind === 'scrap' || fx.kind === 'boost') {
+      text(
+        fx.kind === 'scrap' ? (de ? '+1 SCHROTT' : '+1 SCRAP') : de ? '+ WUT' : '+ RAGE',
+        fx.x,
+        fx.y - 131 - 65 * t,
+        28,
+        gold
+      )
+    } else if (fx.kind === 'debris') {
+      for (let i = 0; i < 15; i++) {
+        c.save()
+        c.translate(fx.x + Math.cos(i * 2.7) * 148 * t, fx.y - 65 - ((i % 4) + 1) * 94 * t + 310 * t * t)
+        c.rotate(i + t * 7)
+        c.fillStyle = i % 2 ? '#f8bc79' : '#723923'
+        c.fillRect(-10, -5, 24, 9)
+        c.restore()
+      }
     } else if (fx.kind === 'parry' || fx.kind === 'block' || fx.kind === 'heart') {
       text(
         fx.kind === 'block' ? 'BLOCK' : fx.kind === 'heart' ? '+ HP' : de ? 'PARADE!' : 'PARRY!',
@@ -626,6 +689,11 @@ export function paint(f: Fight, de: boolean) {
     c.restore()
   }
   c.restore()
+  const foreground = f.camera * 1.14
+  for (let i = Math.floor(foreground / 817); i <= Math.floor(foreground / 817) + 2; i++) {
+    const x = i * 817 - foreground
+    stamp(i % 2 ? 'saecke' : 'tonne', x, 867, i % 2 ? 109 : 149)
+  }
   const vignette = c.createRadialGradient(720, 394, 307, 720, 394, 834)
   vignette.addColorStop(0, '#0c050000')
   vignette.addColorStop(1, '#1b0d06ac')

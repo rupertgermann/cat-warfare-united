@@ -6,6 +6,18 @@ export function choose(f) {
   const p = f.player
   const foes = f.foes.filter((o) => o.hp > 0)
   const target = foes.sort((a, b) => distance(a, p) - distance(b, p))[0]
+  if (!target) {
+    if (f.phase !== 'walk') return k
+    const box = f.props.find((prop) => prop.loot && prop.x > p.x - 120)
+    const point = box || (p.hp < p.max && f.pickup && f.pickup.x >= p.x - 165 ? f.pickup : null)
+    if (point) {
+      if (Math.abs(point.y - p.y) > 23) k.y = Math.sign(point.y - p.y)
+      if (Math.abs(point.x - p.x) > 48) k.x = Math.sign(point.x - p.x)
+      if (point === box && distance(point, p) < 147) k.light = true
+    } else if (f.barrier && f.barrier.x - p.x < 185) k.heavy = f.charge === 0
+    else k.x = 1
+    return k
+  }
   const hazard = foes.find((o) => o.pose === 'wind' || o.pose === 'slam')
   const d = distance(target, p)
   if (Math.abs(target.x - p.x) > 99) k.x = Math.sign(target.x - p.x)

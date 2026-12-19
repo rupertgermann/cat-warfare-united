@@ -1,0 +1,276 @@
+@font-face {
+  font-family: Ink;
+  src: url(../art/title.woff2) format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+* { box-sizing: border-box }
+:root {
+  --ink: #1b1612;
+  --paper: #ffedce;
+  --red: #ab2317;
+  --night: #201b17;
+  --grain: url(../art/paper.jpg);
+}
+body {
+  margin: 0;
+  background: #fae7c7 var(--grain);
+  background-blend-mode: multiply;
+  color: var(--ink);
+  font: 500 18px/1.5 system-ui, sans-serif;
+}
+h1, h2, p { margin: 0 }
+h1, h2, nav, .actions, button, .gallery, .bar, thead {
+  font: 700 1em/1.1 Ink, Georgia, serif;
+}
+a, button { color: inherit; text-decoration: none }
+button { border: 0; background: none; padding: 0; cursor: pointer }
+a:focus-visible, button:focus-visible { outline: 3px solid #e89519; outline-offset: 5px }
+a:hover, button:hover { color: #eb573b }
+svg {
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.wrap { width: min(89%, 1320px); margin-inline: auto }
+header, #einblicke, footer, dialog {
+  background: var(--night) var(--grain);
+  background-blend-mode: multiply;
+  color: var(--paper);
+}
+nav, nav a, .actions, .actions a, small, .bar, footer .wrap {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+}
+nav { min-height: 78px; gap: clamp(24px, 3.2vw, 58px); font-size: 17px }
+.brand { margin-right: auto; font-size: 1.27em; text-transform: uppercase; letter-spacing: -.03em }
+.brand b { color: #ee5134 }
+.brand img { filter: brightness(1.5); transform: rotate(-6deg) }
+.download { border: 1px solid #fbe4bb8a; padding: .6em 1em }
+#language { padding: .7em .25em }
+#spiel { position: relative; isolation: isolate; overflow: hidden }
+#spiel .wrap { width: 89% }
+.cover {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 72%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 45% 45%;
+  z-index: -2;
+}
+#spiel::before {
+  content: '';
+  position: absolute;
+  inset: 0 55% 0 0;
+  z-index: -1;
+  background: linear-gradient(104deg,#ead0a5,#fff4db 48%,#f4dbb1), var(--grain);
+  background-blend-mode: multiply;
+  clip-path: polygon(0 0, 100% 0, 98% 4%, 98.6% 4.5%, 96% 10%, 97% 9%, 95% 16%, 96.2% 15%, 93.3% 23%, 93.7% 25%, 92% 30%, 94% 28%, 91% 36%, 92% 35.5%, 90% 41%, 91% 40%, 89.2% 46%, 88% 47%, 88.4% 49%, 86.8% 55%, 88.2% 54%, 85.5% 62%, 86.3% 61%, 85% 67%, 83.8% 67.8%, 84.4% 70%, 82.4% 76%, 83% 75.5%, 81% 81%, 81.7% 81%, 79.8% 89%, 78.9% 90%, 79.7% 90%, 77% 98%, 78% 96%, 77% 100%, 0 100%);
+}
+.intro {
+  width: 37%;
+  min-height: clamp(610px, 47vw, 800px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(22px, 2vw, 32px);
+  padding-block: min(4.5vw, 72px) min(5vw, 80px);
+  margin-left: -2.5%;
+  text-align: center;
+}
+h1 {
+  font-size: clamp(64px, 6.15vw, 92px);
+  line-height: .96;
+  text-transform: uppercase;
+  letter-spacing: -.055em;
+  color: var(--red);
+  transform: rotate(-5deg);
+  text-shadow: .027em .035em 0 #502010;
+}
+h1 span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.42em;
+  line-height: .88;
+  color: var(--ink);
+  text-shadow: none;
+  letter-spacing: -.065em;
+}
+h1 span::before, h1 span::after {
+  content: '';
+  width: .56em;
+  height: .42em;
+  margin: 0 .11em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 60'%3E%3Cpath d='M4 0Q49 8 77 19L72 24Q51 15 4 0M0 30Q46 25 80 30L77 36Q52 32 0 30M10 60Q38 44 71 40L74 45Q43 48 10 60'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+h1 span::after { transform: scaleX(-1) }
+h1 strong {
+  display: block;
+  position: relative;
+  margin-top: .16em;
+  padding: .36em 0 .4em .36em;
+  font-size: .4em;
+  color: var(--paper);
+  letter-spacing: .45em;
+  text-shadow: none;
+}
+h1 strong::before, h1 strong::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(../art/strich.webp) center / 100% 124% no-repeat;
+}
+h1 strong::after { transform: scaleX(-1) }
+.intro p { width: min(96%, 395px); font-size: clamp(17px, 1.32vw, 20px); font-weight: 550; text-wrap: balance }
+.actions { gap: clamp(18px, 2.2vw, 44px); font-size: clamp(18px, 1.4vw, 22px); white-space: nowrap }
+.actions path { fill: currentColor; stroke: none }
+.play {
+  position: relative;
+  isolation: isolate;
+  padding: .88em 1.32em;
+  color: #fff3d8;
+  font-size: 1.15em;
+  text-transform: uppercase;
+}
+.play::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--red) var(--grain);
+  background-blend-mode: multiply;
+  clip-path: polygon(1% 6%, 12% 4%, 9% 2%, 75% 3%, 76% 1%, 100% 0, 98% 7%, 100% 6%, 98.4% 20%, 99.3% 31%, 97% 72%, 98% 70%, 96% 90%, 99% 93%, 87% 95%, 91% 97%, 26% 98%, 23% 100%, 1% 100%, 2% 93%, 0 94%, 2% 73%, 1% 72%, 3% 25%, 1.3% 30%, 2% 12%, 0 14%);
+}
+.play:hover { color: white; filter: brightness(1.19); transform: rotate(-1deg) }
+.play svg { width: .85em }
+.trailer { padding-block: .7em }
+.trailer:hover, footer a:hover { text-decoration: underline }
+.trailer:hover { color: var(--red) }
+.trailer svg { width: 1.45em; height: 1.45em }
+small { color: #57432f; font-size: 14px; margin-top: -.5em }
+#einblicke { text-align: center; padding: 58px 0 70px }
+h2 { text-transform: uppercase; font-size: clamp(34px, 3.7vw, 52px); letter-spacing: -.025em }
+#shots { display: flex; justify-content: center; align-items: center; gap: .45em }
+#shots::before, #shots::after {
+  content: '';
+  width: 1.6em;
+  height: .2em;
+  background: url(../art/strich-hell.webp) center / 100% 100%;
+  filter: brightness(.55) sepia(1) saturate(13) hue-rotate(320deg);
+}
+#shots::before { transform: scaleX(-1) }
+#einblicke p { color: #dbc5a8; margin-top: 12px }
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.2vw; margin-top: 44px }
+.gallery a {
+  display: block;
+  padding: 7px 7px 15px;
+  background: #ffedcf var(--grain);
+  background-blend-mode: multiply;
+  box-shadow: 3px 6px 0 #0e0906;
+  color: var(--ink);
+  font-size: clamp(15px, 1.25vw, 20px);
+  transform: rotate(-1deg);
+  cursor: zoom-in;
+}
+.gallery a:nth-child(2) { transform: rotate(1.5deg) }
+.gallery a:hover { color: var(--red); transform: translateY(-4px) }
+.gallery img { display: block; width: 100%; height: auto; margin-bottom: 15px }
+#steuerung {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  padding-block: 72px;
+  gap: 8%;
+  align-items: center;
+}
+.guide p { margin: 16px 0; max-width: 38ch }
+.guide img { display: block; width: min(80%, 268px); height: auto; transform: scaleX(-1) }
+table { border-collapse: collapse; text-align: left; font-size: clamp(15px, 1.3vw, 18px) }
+th, td { padding: .59em .35em; border-bottom: 1px solid #422a173d }
+thead { color: var(--red); font-size: 1.17em }
+thead th { border-bottom: 2px solid currentColor }
+footer .wrap { padding-block: 28px; justify-content: space-between; gap: 24px; font-size: 15px }
+footer p { max-width: 72ch }
+footer a { text-decoration: underline }
+dialog {
+  border: 0;
+  padding: 0;
+  width: min(94vw, 1440px, (100dvh - 92px) * 16 / 9);
+  max-width: none;
+}
+dialog::backdrop { background: #100b09e8 }
+body:has(dialog[open]) { overflow: hidden }
+.bar { justify-content: space-between; padding: 0 15px; min-height: 56px }
+.bar button { padding: 10px 0; white-space: nowrap }
+dialog img, video { width: 100%; vertical-align: middle; aspect-ratio: 16/9 }
+
+@media (min-width: 1900px) {
+  .cover { object-position: center 24% }
+}
+@media (max-width: 1140px) {
+  .wrap, #spiel .wrap { width: 92% }
+  nav { gap: 24px; font-size: 15px }
+  .intro { min-height: 558px; margin-left: -1%; width: 40% }
+  #spiel::before { right: 51% }
+  .intro p { max-width: 32ch }
+  .actions { font-size: 16px; gap: 16px }
+  #steuerung { gap: 4% }
+}
+@media (max-width: 880px) {
+  .jump { display: none }
+  .intro { width: 44% }
+  #spiel::before { right: 46% }
+  .cover { object-position: 35% center }
+  h1 { font-size: 7vw }
+  .actions { font-size: 15px }
+  .play { padding-inline: .86em }
+  .gallery a { font-size: 14px }
+  #steuerung { grid-template-columns: 1fr 1.65fr }
+}
+@media (max-width: 720px) {
+  nav { min-height: 62px; gap: 16px }
+  .brand { font-size: 16px; gap: 5px }
+  .brand img { width: 42px; height: auto }
+  .download { padding: .5em; border: 0 }
+  .download span { position: absolute; width: 1px; height: 1px; overflow: hidden }
+  .download svg { width: 23px; height: 23px }
+  .cover { position: static; display: block; width: 100%; height: auto; margin-bottom: -11vw }
+  #spiel::before { display: none }
+  .intro { width: min(100%, 450px); min-height: auto; margin: auto; padding: 0 0 38px; gap: 20px }
+  h1 { font-size: clamp(52px, 13vw, 75px); line-height: .96; -webkit-text-stroke: .13em #fce9c7; paint-order: stroke fill }
+  h1 strong { -webkit-text-stroke: 0 }
+  h1 span { -webkit-text-stroke: .08em #fce9c7 }
+  h1 span::before, h1 span::after { background: #fae7c7 }
+  .intro p { max-width: 37ch; font-size: 16px }
+  .actions { font-size: 17px; gap: 24px }
+  small { font-size: 13px }
+  #einblicke { padding-block: 42px }
+  #shots { font-size: clamp(25px, 7.5vw, 36px); white-space: nowrap }
+  #shots::before, #shots::after { width: 1.15em }
+  #einblicke p { font-size: 16px; text-wrap: balance }
+  .gallery { margin-top: 32px; grid-template-columns: 1fr; gap: 24px; padding-inline: 2% }
+  .gallery a { font-size: 16px }
+  #steuerung { display: block; padding-block: 42px }
+  .guide { position: relative; font-size: 16px }
+  .guide p { max-width: 66%; margin-bottom: 28px }
+  .guide img { position: absolute; width: 30%; max-width: 146px; right: 0; bottom: 0 }
+  table { width: 100%; font-size: clamp(13px, 3.65vw, 16px) }
+  th, td { padding: .69em .2em }
+  footer .wrap { flex-direction: column; align-items: start; gap: 12px; font-size: 14px }
+  .bar { font-size: 15px }
+}
+@media (max-width: 360px) {
+  .brand { font-size: 14px }
+  nav { gap: 8px }
+  .actions { font-size: 15px; gap: 16px }
+}

@@ -92,6 +92,16 @@ Auf macOS baut und öffnet `npm start` die Datei. Die HTML-Datei ist ein lokales
 - `src/render.ts` zeichnet Kulissen, Figuren und Treffer auf das Canvas.
 - `src/main.ts`, `src/map.ts`, `src/input.ts`, `src/ui.css` und `src/media.ts` steuern Szenen, Karte, Eingaben, Speichern und Audio.
 
+### GitHub Pages
+
+Nach `npm ci` erzeugt `npm run build:pages` unter `artifacts/pages/` die zweisprachige Website mit Trailer, Spielszenen und Steuerung. Öffne dort `index.html` zur Vorschau. **Jetzt spielen** startet dieselbe eigenständige HTML-Datei wie im Offline-Build. Auf der Website lädt **Offline spielen** diese Datei herunter. Beim lokalen Öffnen kann der Browser die vorhandene Datei direkt starten. Zum Wechsel zwischen Website und Offline-Datei überträgst du deinen Spielstand per [Sicherung](#speichern-und-aktualisieren).
+
+`npm run test:pages` prüft das gebaute Paket in Chrome unter einem simulierten Projektpfad bis zum ersten Kampf. Die Seite verwendet relative Links und braucht keinen eigenen Backend-Dienst.
+
+Der Build veröffentlicht nichts. Für GitHub Pages gehört **nur der Inhalt von `artifacts/pages/`** in die Veröffentlichungsquelle, mit `index.html` auf der obersten Ebene. Die generierte Spieldatei fehlt im Git-Quellbaum. Der Build bricht bei unerwarteten Dateien im Ausgabeordner ab. Lege Sicherungen und eigene Dateien außerhalb dieses Ordners ab.
+
+Mit [GitHub Free](https://docs.github.com/de/pages/getting-started-with-github-pages/what-is-github-pages) kann ein separates öffentliches Repository ausschließlich diese Webdateien enthalten. Mit GitHub Pro darf das Quell-Repository privat bleiben. Auf einem persönlichen Konto sind [die Website und ihre Dateien öffentlich](https://docs.github.com/de/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), einschließlich des Spielcodes, der Bilder und der Musik.
+
 ## Herkunft
 
 Dies ist eine eigenständige Browserkampagne mit eigenem Speicherformat. Die drei älteren Projekte bleiben separat spielbar. Ihre Spielstände sind unabhängig.

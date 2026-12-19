@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#191511">
+    <title>Cat Warfare United – Im Browser spielen</title>
+    <meta name="description" content="Hol dir mit Tatters und ihrer Bande das Frühstück zurück. Ein Beat ’em up für den Desktop mit zehn Straßen und drei Nebenaufträgen. Im Browser spielen oder offline mitnehmen.">
+    <link rel="icon" href="art/marke.webp">
+    <link rel="stylesheet" href="pages/style.css">
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="#spiel">
+          <img src="art/marke.webp" width="56" height="43" alt="">
+          <span>Cat Warfare <b>United</b></span>
+        </a>
+        <a class="jump" href="#einblicke" data-en="Screenshots">Einblicke</a>
+        <a class="jump" href="#steuerung" data-en="Controls">Steuerung</a>
+        <a class="download" href="Cat%20Warfare%20United.html" download="Cat Warfare United.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          <span data-en="Play offline">Offline spielen</span>
+        </a>
+        <button id="language" type="button" lang="en" aria-label="English" hidden>EN</button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="spiel" aria-labelledby="title">
+        <img class="cover" src="art/panel-finale.webp" fetchpriority="high" alt="">
+        <div class="wrap">
+          <div class="intro">
+            <h1 id="title"><span>Cat</span> Warfare <strong>United</strong></h1>
+            <p data-en="The Rat King demands a loaf of bread per paw. Join Tatters and her crew to take back breakfast!">Der Rattenkönig verlangt einen Laib Brot pro Pfote. Hol dir mit Tatters und ihrer Bande das Frühstück zurück!</p>
+            <div class="actions">
+              <a class="play" href="Cat%20Warfare%20United.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2 22 12 5 22Z"/></svg>
+                <span data-en="Play now">Jetzt spielen</span>
+              </a>
+              <a class="trailer" href="pages/trailer.mp4">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 7.5 17 12 10 16.5Z"/></svg>
+                Trailer
+              </a>
+            </div>
+            <small>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="1"/><path d="M8 21h8m-4-4v4"/></svg>
+              <span data-en="Desktop · Keyboard or gamepad">Desktop · Tastatur oder Gamepad</span>
+            </small>
+          </div>
+        </div>
+      </section>
+
+      <section id="einblicke" aria-labelledby="shots">
+        <div class="wrap">
+          <h2 id="shots" data-en="In the streets">Aus dem Spiel</h2>
+          <p data-en="Fight your way through ten streets and take on three side jobs.">Kämpf dich durch zehn Straßen und stell dich drei Nebenaufträgen.</p>
+          <div class="gallery">
+            <a href="pages/alley.webp">
+              <img src="pages/alley.webp" loading="lazy" width="1440" height="810" alt="">
+              <span data-en="Parry in Cat Sign Alley">Parade in der Katzenschild-Gasse</span>
+            </a>
+            <a href="pages/map.webp">
+              <img src="pages/map.webp" loading="lazy" width="1440" height="810" alt="">
+              <span data-en="Choose your route and ally">Dein Weg und dein Gefährte</span>
+            </a>
+            <a href="pages/pier.webp">
+              <img src="pages/pier.webp" loading="lazy" width="1440" height="810" alt="">
+              <span data-en="Beat the tide at Smugglers’ Pier">Vor der Flut am Schmugglersteg</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="steuerung" class="wrap" aria-labelledby="controls">
+        <div class="guide">
+          <h2 id="controls" data-en="Controls">Steuerung</h2>
+          <p data-en="Parry just before a hit, then strike back for extra damage. To break a shield, charge a heavy strike and release on “NOW!”">Pariere kurz vor dem Treffer und kontere sofort für mehr Schaden. Um einen Schild zu brechen, lade den schweren Schlag auf und lass bei „LOS!“ los.</p>
+          <img src="art/cast-hedgehog.webp" loading="lazy" width="400" height="307" alt="">
+        </div>
+        <table>
+          <thead>
+            <tr><th data-en="Action">Aktion</th><th data-en="Keyboard">Tastatur</th><th>Gamepad</th></tr>
+          </thead>
+          <tbody>
+            <tr><th data-en="Move">Laufen</th><td>WASD / ↑↓←→</td><td data-en="Left stick">Linker Stick</td></tr>
+            <tr><th data-en="Strike">Schlagen</th><td>J</td><td>A</td></tr>
+            <tr><th data-en="Heavy strike">Schwerer Schlag</th><td data-en="Hold K">K halten</td><td data-en="Hold X">X halten</td></tr>
+            <tr><th data-en="Block / parry">Blocken / Parieren</th><td>L</td><td>LB</td></tr>
+            <tr><th data-en="Roll">Rollen</th><td data-en="Space">Leertaste</td><td>B</td></tr>
+            <tr><th data-en="Spin">Rundumschlag</th><td>I</td><td>Y</td></tr>
+            <tr><th data-en="Crew rally">Rally mit Gefährten</th><td>U</td><td>RB</td></tr>
+            <tr><th>Pause</th><td>Esc</td><td>Start</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <p data-en="Your progress stays in this browser. Use “Save file” on the title screen to move between web and offline play.">Dein Fortschritt bleibt in diesem Browser. Über „Spielstand“ auf dem Titelbild kannst du ihn zwischen Website und Offline-Datei übertragen.</p>
+        <a href="FONT-LICENSE.txt" data-en="Font license">Schriftlizenz</a>
+      </div>
+    </footer>
+    <dialog aria-labelledby="caption">
+      <div class="bar">
+        <strong id="caption"></strong>
+        <form method="dialog"><button autofocus><span data-en="Close">Schließen</span> ×</button></form>
+      </div>
+      <video aria-labelledby="caption" controls playsinline preload="none" hidden></video>
+      <img alt="" hidden>
+    </dialog>
+    <script src="pages/site.js"></script>
+  </body>
+</html>

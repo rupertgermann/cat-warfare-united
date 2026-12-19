@@ -1,5 +1,5 @@
 import { build } from 'esbuild'
-import { readFile, readdir, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 const files = {}
@@ -46,3 +46,25 @@ console.log(
   (Buffer.byteLength(html) / 1048576).toFixed(1),
   'MiB'
 )
+
+if (process.argv.includes('--pages')) {
+  const dir = 'artifacts/pages'
+  const publish = [
+    'index.html', 'Cat Warfare United.html', 'FONT-LICENSE.txt',
+    'pages/style.css', 'pages/site.js', 'pages/trailer.mp4',
+    'pages/alley.webp', 'pages/map.webp', 'pages/pier.webp',
+    'art/title.woff2', 'art/paper.jpg', 'art/marke.webp', 'art/panel-finale.webp',
+    'art/strich.webp', 'art/strich-hell.webp', 'art/cast-hedgehog.webp',
+  ]
+  await mkdir(dir, { recursive: true })
+  const allowed = new Set(['art', 'pages', '.nojekyll', ...publish])
+  for (const item of await readdir(dir, { recursive: true, withFileTypes: true })) {
+    const file = path.relative(dir, path.join(item.parentPath, item.name)).split(path.sep).join('/')
+    if (item.isSymbolicLink() || !allowed.has(file)) throw Error('Unexpected file in Pages output: ' + file)
+  }
+  await mkdir(path.join(dir, 'art'), { recursive: true })
+  await mkdir(path.join(dir, 'pages'), { recursive: true })
+  for (const file of publish) await copyFile(file, path.join(dir, file))
+  await writeFile(path.join(dir, '.nojekyll'), '')
+  console.log('GitHub Pages:', dir + '/index.html')
+}

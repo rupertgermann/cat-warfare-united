@@ -10,6 +10,12 @@ Cat Warfare United ist ein seitlich scrollendes Beat ’em up für einen Spieler
 
 **[v1.0.2 herunterladen (ZIP)](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.2/Cat-Warfare-United-v1.0.2.zip)** · [Steuerung](#steuerung) · [Kampagne](#kampagne) · [Spielstand](#spielstand) · [Build](#build) · [Unterstützen](#unterstützen)
 
+## Gameplay-Video
+
+https://github.com/user-attachments/assets/f08dc32c-c913-45a0-8fe0-faf0ec76a08e
+
+[MP4 herunterladen](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.2/Cat-Warfare-United-Gameplay-EN.mp4) · Englisch · 46 Sekunden · Aufgenommen mit v1.0.1
+
 ## Schnellstart
 
 1. Entpacke **Cat-Warfare-United-v1.0.2.zip** aus [Release 1.0.2](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.2). Öffne **Cat Warfare United.html** in Chrome auf dem Desktop.
@@ -155,6 +161,8 @@ Bearbeite die Dateien in `src/` und starte den Build erneut, um die Änderungen 
 | `src/main.ts`, `src/map.ts`, `src/input.ts`, `src/ui.css`, `src/media.ts` | Szenen, Karte, Steuerung, Oberfläche, Speichern und Audio. |
 
 ## Herkunft und Mitwirkende
+
+Die ursprüngliche Spielidee und die Grafikdesigns stammen von **Magdalena Rybak**.
 
 Cat Warfare United ist eine eigenständige Kampagne mit eigenem Speicherformat. Die drei ursprünglichen Spiele bleiben separat spielbar und behalten ihre eigenen Spielstände.
 

@@ -10,6 +10,12 @@ Cat Warfare United is a side-scrolling beat ’em up for one player. Fight throu
 
 **[Download v1.0.2 (ZIP)](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.2/Cat-Warfare-United-v1.0.2.zip)** · [Controls](#controls) · [Campaign](#campaign) · [Save files](#save-files) · [Build](#build) · [Support](#support)
 
+## Gameplay video
+
+https://github.com/user-attachments/assets/f08dc32c-c913-45a0-8fe0-faf0ec76a08e
+
+[Download the MP4](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.2/Cat-Warfare-United-Gameplay-EN.mp4) · English · 46 seconds · Recorded on v1.0.1
+
 ## Quick start
 
 1. Unzip **Cat-Warfare-United-v1.0.2.zip** from [release 1.0.2](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.2). Open **Cat Warfare United.html** in desktop Chrome.
@@ -155,6 +161,8 @@ Edit the files in `src/` and rebuild to see your changes. The next build overwri
 | `src/main.ts`, `src/map.ts`, `src/input.ts`, `src/ui.css`, `src/media.ts` | Scenes, the map, controls, interface, saving and audio. |
 
 ## Origins and credits
+
+**Magdalena Rybak** created the original game concept and graphic designs.
 
 Cat Warfare United is a standalone campaign with its own save format. The three original games remain playable separately and keep their own saves.
 

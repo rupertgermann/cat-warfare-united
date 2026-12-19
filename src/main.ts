@@ -326,6 +326,7 @@ function credits() {
     <section><p class="eyebrow">Cat Warfare United</p>
     <h2>${t('Die Bande', 'The crew')}</h2>
     <dl><dt>${t('Ein Spiel von', 'A game by')}</dt><dd>Rupert Germann</dd>
+    <dt>${t('Spielidee und Grafikdesign', 'Game concept and graphic design')}</dt><dd>Magdalena Rybak</dd>
     <dt>${t('Drei Spiele, ein Viertel', 'Three games, one district')}</dt>
     <dd>Cat Warfare<br>Streetfight<br>Gutter Kings</dd>
     <dt>${t('Musik', 'Music')}</dt><dd>Remiqora</dd>

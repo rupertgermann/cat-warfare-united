@@ -1040,7 +1040,7 @@ input:focus-visible,
   bottom: 0;
   width: 570px;
   left: 0;
-  padding: 70px 72px;
+  padding: 50px 72px;
   color: #ffedc8;
   background: #1b100cf2;
   clip-path: polygon(0 0, 98% 0, 96% 14%, 99% 39%, 97% 51%, 100% 78%, 97% 100%, 0 100%);
@@ -1053,12 +1053,12 @@ input:focus-visible,
   font-size: 18px;
 }
 .credits dd {
-  margin: 3px 0 18px;
-  font-size: 26px;
+  margin: 3px 0 14px;
+  font-size: 25px;
   font-weight: 700;
 }
 .credits .primary {
-  margin-top: 30px;
+  margin-top: 22px;
 }
 .city .outpost {
   pointer-events: none;

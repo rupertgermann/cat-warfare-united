@@ -325,11 +325,13 @@ function credits() {
   return `<div class="fill cover credits" style="background-image:url(${art('panel-finale')})">${tools()}
     <section><p class="eyebrow">Cat Warfare United</p>
     <h2>${t('Die Bande', 'The crew')}</h2>
-    <dl><dt>${t('Ein Spiel von', 'A game by')}</dt><dd>Rupert Germann</dd>
-    <dt>${t('Spielidee und Grafikdesign', 'Game concept and graphic design')}</dt><dd>Magdalena Rybak</dd>
+    <dl><dt>${t('Spielidee und Konzept', 'Game idea and concept')}</dt><dd>Magdalena Rybak</dd>
+    <dt>${t('Umsetzung', 'Implementation')}</dt><dd>Rupert Germann</dd>
+    <dt>${t('Entwicklungswerkzeuge', 'Development tools')}</dt><dd>OpenAI Codex · Anthropic Claude</dd>
+    <dt>${t('Vollständig KI-generiert', 'Entirely AI-generated')}</dt>
+    <dd>${t('Code, Grafiken und Musik', 'Code, graphics and music')}</dd>
     <dt>${t('Drei Spiele, ein Viertel', 'Three games, one district')}</dt>
-    <dd>Cat Warfare<br>Streetfight<br>Gutter Kings</dd>
-    <dt>${t('Musik', 'Music')}</dt><dd>Remiqora</dd>
+    <dd>Cat Warfare · Streetfight<br>Gutter Kings</dd>
     <dt>${t('Schrift', 'Typeface')}</dt><dd>Skranji</dd></dl>
     <p>${t('Danke fürs Mitkämpfen!', 'Thanks for joining the crew!')}</p>
     ${cta('crown', t('Zur Krone', 'Alley Crown'))}</section></div>`

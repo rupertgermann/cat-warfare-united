@@ -8,7 +8,7 @@
 
 Cat Warfare United is a side-scrolling beat ’em up for one player. Fight through ten streets and take on three optional missions in your desktop browser. The whole game runs offline in a single HTML file.
 
-**[Download v1.0.2 (ZIP)](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.2/Cat-Warfare-United-v1.0.2.zip)** · [Controls](#controls) · [Campaign](#campaign) · [Save files](#save-files) · [Build](#build) · [Support](#support)
+**[Download v1.0.2 (ZIP)](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.2/Cat-Warfare-United-v1.0.2-credits.zip)** · [Controls](#controls) · [Campaign](#campaign) · [Save files](#save-files) · [Build](#build) · [Credits](#origins-and-credits) · [License draft](#license-draft) · [Support](#support)
 
 ## Gameplay video
 
@@ -18,7 +18,7 @@ https://github.com/user-attachments/assets/f08dc32c-c913-45a0-8fe0-faf0ec76a08e
 
 ## Quick start
 
-1. Unzip **Cat-Warfare-United-v1.0.2.zip** from [release 1.0.2](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.2). Open **Cat Warfare United.html** in desktop Chrome.
+1. Unzip **Cat-Warfare-United-v1.0.2-credits.zip** from [release 1.0.2](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.2). Open **Cat Warfare United.html** in desktop Chrome.
 2. If the title screen says **Neues Spiel**, select **EN** at the top right. Choose **New game** and a difficulty. Press **Enter** or click the red brushstroke to advance the comic.
 3. Choose **To the district**, then **Start fight** in **Cat Sign Alley**. Move with **WASD** and strike with **J**. When the yellow ring is almost full, tap **L** to parry, then hit **K** to counter.
 
@@ -162,7 +162,9 @@ Edit the files in `src/` and rebuild to see your changes. The next build overwri
 
 ## Origins and credits
 
-**Magdalena Rybak** created the original game concept and graphic designs.
+- **Game idea and concept** · Magdalena Rybak
+- **Implementation** · Rupert Germann, with OpenAI Codex and Anthropic Claude
+- **AI disclosure** · The game code, graphics and music were entirely AI-generated.
 
 Cat Warfare United is a standalone campaign with its own save format. The three original games remain playable separately and keep their own saves.
 
@@ -170,9 +172,15 @@ Cat Warfare United is a standalone campaign with its own save format. The three 
 | --- | --- |
 | `catWarfare-streetfight` · `8c9550d` | The playable Unity build in `brainstorming/unity-probe/projekt` supplied the side-view animation frames, houses, paving, title art, HUD and effects. The ten enemy groups and umbrella controls come from `Level.cs`. |
 | `catWarfare` · `4b783fc` | Branching districts, companions, scrap, portraits, paper textures, street scenes, illustrations from `assets/concepts` and audio clips. The district map now connects real-time fights. |
-| `catWarfare-3d` · `2ee1304` | Four music tracks by Remiqora and combat sounds from `game/audio`. Gutter Kings inspired the mission rewards, permanent upgrades and Alley Crown. |
+| `catWarfare-3d` · `2ee1304` | Four AI-generated music tracks and combat sounds from `game/audio`. Gutter Kings inspired the mission rewards, permanent upgrades and Alley Crown. |
 
-Only use `tools/pack-art.sh` to reimport media from the three original projects in sibling directories. It replaces files in `art/` and `FONT-LICENSE.txt`. It requires `cwebp`, `ffmpeg` and the Skranji font installed in `catWarfare`. The [font license](FONT-LICENSE.txt) is also embedded in the offline game.
+Only use `tools/pack-art.sh` to reimport media from the three original projects in sibling directories. It replaces files in `art/` and the copy of the Skranji license. It requires `cwebp`, `ffmpeg` and the Skranji font installed in `catWarfare`.
+
+## License draft
+
+**Draft 0.1 is under review and grants no rights.** The proposed [noncommercial copyleft license](docs/licensing/DRAFT.en.md) would require anyone sharing a version or hosting it for online play to make the corresponding source available under the same terms. [Deutscher Entwurf](docs/licensing/DRAFT.de.md)
+
+The [SIL Open Font License 1.1](docs/licensing/Skranji-OFL-1.1.txt) covers the Skranji fonts only. The offline game includes the full font license.
 
 ## Support
 

@@ -8,7 +8,7 @@
 
 Cat Warfare United ist ein seitlich scrollendes Beat ’em up für einen Spieler. Kämpfe dich im Desktop-Browser durch zehn Straßen und stell dich drei freiwilligen Nebenmissionen. Das ganze Spiel läuft offline in einer einzigen HTML-Datei.
 
-**[v1.0.2 herunterladen (ZIP)](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.2/Cat-Warfare-United-v1.0.2.zip)** · [Steuerung](#steuerung) · [Kampagne](#kampagne) · [Spielstand](#spielstand) · [Build](#build) · [Unterstützen](#unterstützen)
+**[v1.0.2 herunterladen (ZIP)](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.2/Cat-Warfare-United-v1.0.2-credits.zip)** · [Steuerung](#steuerung) · [Kampagne](#kampagne) · [Spielstand](#spielstand) · [Build](#build) · [Mitwirkende](#herkunft-und-mitwirkende) · [Lizenzentwurf](#lizenzentwurf) · [Unterstützen](#unterstützen)
 
 ## Gameplay-Video
 
@@ -18,7 +18,7 @@ https://github.com/user-attachments/assets/f08dc32c-c913-45a0-8fe0-faf0ec76a08e
 
 ## Schnellstart
 
-1. Entpacke **Cat-Warfare-United-v1.0.2.zip** aus [Release 1.0.2](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.2). Öffne **Cat Warfare United.html** in Chrome auf dem Desktop.
+1. Entpacke **Cat-Warfare-United-v1.0.2-credits.zip** aus [Release 1.0.2](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.2). Öffne **Cat Warfare United.html** in Chrome auf dem Desktop.
 2. Falls auf dem Titelbild **New game** steht, klicke oben rechts auf **DE**. Wähle **Neues Spiel** und einen Schwierigkeitsgrad. Drücke die **Eingabetaste** oder klicke auf den roten Pinselstrich, um im Comic weiterzublättern.
 3. Wähle **Ins Viertel**, dann in der **Katzenschild-Gasse** **Kampf starten**. Mit **WASD** bewegst du dich, mit **J** schlägst du zu. Wenn der gelbe Ring fast voll ist, pariere mit **L** und kontere mit **K**.
 
@@ -162,7 +162,9 @@ Bearbeite die Dateien in `src/` und starte den Build erneut, um die Änderungen 
 
 ## Herkunft und Mitwirkende
 
-Die ursprüngliche Spielidee und die Grafikdesigns stammen von **Magdalena Rybak**.
+- **Spielidee und Konzept** · Magdalena Rybak
+- **Umsetzung** · Rupert Germann mit OpenAI Codex und Anthropic Claude
+- **KI-Hinweis** · Code, Grafiken und Musik des Spiels wurden vollständig mit KI generiert.
 
 Cat Warfare United ist eine eigenständige Kampagne mit eigenem Speicherformat. Die drei ursprünglichen Spiele bleiben separat spielbar und behalten ihre eigenen Spielstände.
 
@@ -170,9 +172,15 @@ Cat Warfare United ist eine eigenständige Kampagne mit eigenem Speicherformat. 
 | --- | --- |
 | `catWarfare-streetfight` · `8c9550d` | Die spielbare Unity-Fassung in `brainstorming/unity-probe/projekt` lieferte die seitlichen Bildfolgen, Häuser, Pflaster, Titelbild, Anzeigen und Effekte. Die zehn Gegnergruppen und die Steuerung des Schirms stammen aus `Level.cs`. |
 | `catWarfare` · `4b783fc` | Viertel mit abzweigenden Wegen, Gefährten, Schrott, Porträts, Papiertexturen, Straßenszenen, Illustrationen aus `assets/concepts` und Audioclips. Die Karte verbindet hier Echtzeitkämpfe. |
-| `catWarfare-3d` · `2ee1304` | Vier Musikstücke von Remiqora und Kampfsounds aus `game/audio`. Die Belohnungen für Missionen, dauerhafte Upgrades und die Gassenkrone orientieren sich an Gutter Kings. |
+| `catWarfare-3d` · `2ee1304` | Vier KI-generierte Musikstücke und Kampfsounds aus `game/audio`. Die Belohnungen für Missionen, dauerhafte Upgrades und die Gassenkrone orientieren sich an Gutter Kings. |
 
-Verwende `tools/pack-art.sh` nur für einen erneuten Medienimport aus den drei Originalprojekten in den Nachbarordnern. Das Skript ersetzt Dateien in `art/` sowie `FONT-LICENSE.txt`. Es braucht `cwebp`, `ffmpeg` sowie die in `catWarfare` installierte Schrift Skranji. Die [Schriftlizenz](FONT-LICENSE.txt) ist auch im Offline-Spiel enthalten.
+Verwende `tools/pack-art.sh` nur für einen erneuten Medienimport aus den drei Originalprojekten in den Nachbarordnern. Das Skript ersetzt Dateien in `art/` und die Kopie der Skranji-Lizenz. Es braucht `cwebp`, `ffmpeg` und die in `catWarfare` installierte Schrift Skranji.
+
+## Lizenzentwurf
+
+**Entwurf 0.1 liegt zur Prüfung vor und räumt keine Rechte ein.** Die vorgeschlagene [nichtkommerzielle Lizenz mit Copyleft](docs/licensing/DRAFT.de.md) sieht vor, dass jeder, der eine Fassung weitergibt oder zum Online-Spielen anbietet, auch den zugehörigen Quellcode zu denselben Bedingungen bereitstellt. [English draft](docs/licensing/DRAFT.en.md)
+
+Die [SIL Open Font License 1.1](docs/licensing/Skranji-OFL-1.1.txt) gilt nur für die Skranji-Schriften. Das Offline-Spiel enthält die vollständige Schriftlizenz.
 
 ## Unterstützen
 

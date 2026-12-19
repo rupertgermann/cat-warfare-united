@@ -27,7 +27,7 @@ const output = await build({
   target: 'es2022',
 })
 const css = await readFile('src/ui.css', 'utf8')
-const license = await readFile('FONT-LICENSE.txt', 'utf8')
+const fontLicense = await readFile('docs/licensing/Skranji-OFL-1.1.txt', 'utf8')
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cat Warfare United ${version}</title><link rel="icon" href="${files.marke}">
@@ -36,7 +36,7 @@ const html = `<!doctype html>
 ${css}</style></head>
 <body><main id="stage"><canvas width="1440" height="810" aria-label="Cat Warfare"></canvas>
 <section id="ui"><p class="loading">CAT WARFARE</p></section></main>
-<script type="text/plain" id="font-license">${license}</script>
+<script type="text/plain" id="font-license">${fontLicense}</script>
 <script>const media=${JSON.stringify(files)};\n${output.outputFiles[0].text.replaceAll('</script>', '<\\/script>')}</script>
 </body></html>`
 await writeFile('Cat Warfare United.html', html)

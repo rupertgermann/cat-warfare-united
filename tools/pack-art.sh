@@ -42,4 +42,4 @@ cp "$alley"/{padded_hit_01,padded_hit_02,umbrella_jab,umbrella_sweep,tatters_hur
 cp "$street"/Kampfgefuehl/Audio/{parade,warnsignal-rot,treffer-abflug}.wav art/
 cp "$fonts/files/skranji-latin-700-normal.woff2" art/title.woff2
 cp "$fonts/files/skranji-latin-400-normal.woff2" art/body.woff2
-cp "$fonts/LICENSE" FONT-LICENSE.txt
+cp "$fonts/LICENSE" docs/licensing/Skranji-OFL-1.1.txt

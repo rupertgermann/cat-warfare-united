@@ -1,19 +1,19 @@
-# Cat Warfare United · 1.0.1
+# Cat Warfare United · 1.0.2
 
 Eine Echtzeitkampagne für den Desktop. Zehn Straßen führen durch die Katzenschild-Gasse, den Fischhafen und den Königshof. An drei Abzweigungen entscheidest du, welchen Kampf du zuerst angehst. Bevor es weitergeht, musst du beide Wege freikämpfen.
 
-**Neu in 1.0.1** · Bei seitlichen Kamerafahrten bewegen sich Pflaster und Holzplanken jetzt im selben Tempo wie die Fassaden und Laternen.
+**Neu in 1.0.2** · Das Spiel startet auf Englisch, wenn du noch keine Sprache gewählt hast. Eine gespeicherte Sprachwahl bleibt beim Update erhalten.
 
 Die [Roadmap und das Prüfprotokoll](https://github.com/rupertgermann/cat-warfare-united/issues/1) dokumentieren alle [veröffentlichten Versionen](https://github.com/rupertgermann/cat-warfare-united/releases).
 
 ## Spielen
 
-1. Lade unter [Release 1.0.1](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.1) die Datei **Cat-Warfare-United-v1.0.1.zip** herunter und entpacke sie.
+1. Lade unter [Release 1.0.2](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.2) die Datei **Cat-Warfare-United-v1.0.2.zip** herunter und entpacke sie.
 2. Öffne **Cat Warfare United.html** in Chrome auf dem Desktop. Bilder, Musik, Effekte und Schrift stecken bereits in der Datei. Das Spiel läuft offline.
-3. Beim ersten Start ist im aktuellen Entwicklungsstand Englisch voreingestellt. Der Download von 1.0.1 öffnet sich auf Deutsch. Oben rechts wechselst du mit **DE** oder **EN** die Sprache. Das Spiel merkt sich deine Wahl im Browser.
+3. Steht auf dem Titelbild **New game**, klicke oben rechts auf **DE** für Deutsch. Mit **EN** wechselst du zurück. Das Spiel merkt sich deine Wahl im Browser.
 4. Wähle **Neues Spiel**, einen Schwierigkeitsgrad und nach dem Prolog **Ins Viertel**. Klicke in der Katzenschild-Gasse auf **Kampf starten**. Mit **WASD** bewegst du dich, mit **J** schlägst du zu.
 
-**English quick start** — Unzip the release and open **Cat Warfare United.html** in desktop Chrome. New builds start in English. If you see **Neues Spiel**, select **EN** at the top right. Choose **New game**, pick a difficulty and enter the district. Move with **WASD**, strike with **J**, charge and release **K** to break shields, parry with **L** and roll with **Space**. Use **Save file** on the title screen to move a campaign between browsers.
+**English quick start** — Unzip the release and open **Cat Warfare United.html** in desktop Chrome. English is the default. If you previously chose German, select **EN** at the top right. Choose **New game**, pick a difficulty and enter the district. Move with **WASD**, strike with **J**, charge and release **K** to break shields, parry with **L** and roll with **Space**. Use **Save file** on the title screen to move a campaign between browsers.
 
 Der Rattenkönig verlangt an der Brücke einen Laib Brot pro Pfote. Tatters und ihre Bande folgen den verschwundenen Brotwagen bis zum Palast. Die Geschichte beginnt mit einer Comicseite. Drücke die Eingabetaste oder klicke auf den roten Pinselstrich, um weiterzulesen. Nach dem Finale erreichst du über den Abspann die Gassenkrone.
 
@@ -71,7 +71,7 @@ Die Katze zielt auf den nächsten Gegner. Drei goldene Punkte am Boden zeigen an
 
 Der Browser speichert Siege, K. o., Bestzeiten, Käufe und Gefährtenwahl lokal. Ein unterbrochener Kampf beginnt von vorn. Ein neuer Durchlauf ersetzt nach Bestätigung und Wahl der Schwierigkeit die Kampagne. Die Bestzeiten bleiben bestehen. Ändert sich der Stand in einem zweiten Tab, fordert das Spiel dich zum Neuladen auf.
 
-**Update von 0.x oder 1.0.0** — Schließe das Spiel. Ersetze die bisherige **Cat Warfare United.html** am selben Dateipfad und öffne sie im selben Browserprofil. So kann 1.0.1 deinen bisherigen Spielstand lesen.
+**Update von einer früheren Version** — Schließe das Spiel. Ersetze die bisherige **Cat Warfare United.html** am selben Dateipfad und öffne sie im selben Browserprofil. So kann das Spiel deinen bisherigen Spielstand lesen.
 
 **Sicherung ab 1.0** — Wähle auf dem Titelbild **Spielstand → Sicherung speichern**. Über **Spielstand → Datei auswählen** kannst du die JSON-Datei auch in einem anderen Ordner oder Browser laden. Prüfe Schwierigkeit, Siege und Zeit in der Vorschau. Erst **Sicherung laden** ersetzt Kampagne und Bestzeiten. Abbrechen und ungültige Dateien lassen den Stand unverändert. Sperrt der Browser den lokalen Speicher, sichere deinen Fortschritt vor dem Schließen des Tabs als Datei.
 

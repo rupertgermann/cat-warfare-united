@@ -53,7 +53,8 @@ function plan(id, run) {
     if ([5, 6, 7, 9, 11].includes(id) && i === 12) capture('arena-' + id)
   }
   assert.equal(match.outcome, 'won', 'Bot could not beat mission ' + id)
-  if (id === 0 && !match.replay) assert.ok(shots.has('alley-parry') && shots.has('alley-finish'))
+  if (id === 0 && !match.replay)
+    assert.ok(shots.has('alley-supplies') && shots.has('alley-parry') && shots.has('alley-finish'))
   if (id === 2) assert.ok(shots.has('scrapyard-charge') && shots.has('scrapyard-break'))
   if (id === 6) assert.ok(shots.has('fox-return') && shots.has('fox-catch'))
   return { frames, shots, found: match.found }
@@ -112,6 +113,28 @@ try {
       [frames, release]
     )
   const idle = (n) => advance(Array.from({ length: n }, () => [[], 6]))
+  // Follow the same patch of wall and two depths of paving through a camera pan.
+  const streetRows = () =>
+    page.locator('canvas').evaluate((canvas) => {
+      const ctx = canvas.getContext('2d')
+      return [270, 412, 690].map((y) =>
+        Array.from(ctx.getImageData(760, y, 440, 1).data.filter((_, i) => i % 4 === 0))
+      )
+    })
+  const checkPan = async (step) => {
+    const before = await streetRows()
+    await advance([step], false)
+    const after = await streetRows()
+    const [wall, back, front] = after.map((row, i) => {
+      const sample = row.slice(0, 320)
+      const errors = Array.from({ length: row.length - sample.length + 1 }, (_, dx) =>
+        sample.reduce((sum, value, x) => sum + Math.abs(value - before[i][x + dx]), 0)
+      )
+      return errors.indexOf(Math.min(...errors))
+    })
+    assert.ok(wall > 0, 'Camera did not scroll')
+    assert.deepEqual([back, front], [wall, wall], 'Paving slipped relative to the wall')
+  }
   await page.goto(pathToFileURL(process.argv[2] || 'Cat Warfare United.html').href)
   await page.locator('[data-action=new]').waitFor()
   const { version } = JSON.parse(await readFile('package.json', 'utf8'))
@@ -233,7 +256,10 @@ try {
     await check('battle')
     let start = 0
     for (const [name, end] of shots) {
-      await advance(frames.slice(start, end), false)
+      if (name === 'alley-supplies') {
+        await advance(frames.slice(start, end - 1), false)
+        await checkPan(frames[end - 1])
+      } else await advance(frames.slice(start, end), false)
       await shot(name)
       start = end
     }

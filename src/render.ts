@@ -103,29 +103,32 @@ function text(
 const layer = document.createElement('canvas')
 layer.width = 5040
 layer.height = 850
-const tiles = document.createElement('canvas')
-const paving = document.createElement('canvas')
-tiles.width = 6 * 630
-tiles.height = 690
-paving.width = 1480
-paving.height = 470
-let lastCamera = -1
-
-// Keep the vanishing point centred as the street scrolls. A fixed camera reuses the same floor.
-function floorAt(camera: number) {
-  if (camera === lastCamera) return paving
-  const ctx = paving.getContext('2d')!
-  const centre = 1260 + ((camera + 315) % 1260)
-  for (let y = 0; y < paving.height; y += 2) {
-    const t = y / paving.height
-    const width = (paving.width * 630) / (455 + 370 * t)
-    const sy = (1.53 * t - 0.53 * t * t) * (tiles.height - 3)
-    ctx.drawImage(tiles, centre - width / 2, sy, width, 3, 0, y, paving.width, 2)
-  }
-  lastCamera = camera
-  return paving
-}
 let scene = -1
+
+// Foreshorten distant rows once. The entire street then pans as one image.
+function pave(ground: HTMLImageElement) {
+  const tile = document.createElement('canvas')
+  const width = layer.width / 8
+  tile.width = width * 2
+  tile.height = 470
+  const ctx = tile.getContext('2d')!
+  let sy = 0
+  for (let y = 0; y < tile.height; y++) {
+    const t = (y + 1) / tile.height
+    const next = (1.53 * t - 0.53 * t * t) * ground.height
+    ctx.drawImage(ground, 0, sy, ground.width, next - sy, 0, y, width, 1)
+    sy = next
+  }
+  // Mirror the second half so both ends of the pattern meet at matching edges.
+  ctx.translate(tile.width, 0)
+  ctx.scale(-1, 1)
+  ctx.drawImage(tile, 0, 0, width, tile.height, 0, 0, width, tile.height)
+  const paving = c.createPattern(tile, 'repeat-x')!
+  paving.setTransform(new DOMMatrix().translate(0, 361).skewX(-15))
+  c.fillStyle = paving
+  c.fillRect(0, 361, layer.width, tile.height)
+}
+
 function river() {
   for (let x = 0; x < layer.width; x += 1680) {
     pic('backdrop', x, -42, 1680, 331)
@@ -191,17 +194,6 @@ function scenery(id: number) {
   c = layer.getContext('2d')!
   const district = missions[id].district
   const prefix = ['', 'hafen-', 'hof-'][district]
-  const ground = img(prefix + 'pflaster')
-  const strip = tiles.getContext('2d')!
-  for (let i = 0; i < 6; i++) {
-    strip.save()
-    strip.translate((i + (i % 2)) * 630, 0)
-    if (i % 2) strip.scale(-1, 1)
-    strip.drawImage(ground, 0, 0, 630, tiles.height)
-    strip.restore()
-  }
-  lastCamera = -1
-  // The lights and shadows extend from the static street onto the moving floor.
   c.save()
   c.translate(0, 20)
   c.fillStyle = '#594032'
@@ -228,7 +220,7 @@ function scenery(id: number) {
   shade.addColorStop(1, waterfront ? '#13090463' : '#130904b0')
   c.fillStyle = shade
   c.fillRect(0, -20, layer.width, 390)
-  c.clearRect(0, 362, layer.width, 480)
+  pave(img(prefix + 'pflaster'))
   const floor = c.createLinearGradient(0, 360, 0, 810)
   floor.addColorStop(0, '#1d0d06d0')
   floor.addColorStop(0.26, '#2c130725')
@@ -710,7 +702,6 @@ export function paint(f: Fight, de: boolean, pad = false) {
   const pan = f.camera % layer.width
   const dx = Math.cos(f.elapsed * 138) * f.shake
   const dy = Math.sin(f.elapsed * 171) * f.shake * 0.65
-  c.drawImage(floorAt(f.camera), -20 + dx, 361 + dy)
   c.drawImage(layer, -pan + dx, -20 + dy)
   if (pan < 14) c.drawImage(layer, -pan - layer.width + dx, -20 + dy)
   if (pan + 1454 > layer.width) c.drawImage(layer, -pan + layer.width + dx, -20 + dy)

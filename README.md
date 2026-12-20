@@ -16,7 +16,7 @@ Cat Warfare United is a side-scrolling beat ’em up for one player. Fight throu
 
 https://github.com/user-attachments/assets/f08dc32c-c913-45a0-8fe0-faf0ec76a08e
 
-[Download the MP4](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.2/Cat-Warfare-United-Gameplay-EN.mp4) · English · 46 seconds · Recorded on v1.0.1
+[Download the MP4](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.2/Cat-Warfare-United-Gameplay-EN.mp4) · English · 41 seconds · Recorded on v1.0.3
 
 ## Quick start
 

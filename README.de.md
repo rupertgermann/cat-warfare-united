@@ -1,5 +1,7 @@
 # Cat Warfare United
 
+**[▶ Jetzt spielen](https://rupertgermann.github.io/cat-warfare-united/Cat%20Warfare%20United.html)** · [Website zum Spiel](https://rupertgermann.github.io/cat-warfare-united/)
+
 **Deutsch** · [English](README.md)
 
 ![Tatters und ihre Bande stellen sich in den Gassen dem Heer des Rattenkönigs](docs/screenshots/title.webp)

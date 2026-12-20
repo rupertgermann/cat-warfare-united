@@ -1,5 +1,7 @@
 # Cat Warfare United
 
+**[▶ Play now](https://rupertgermann.github.io/cat-warfare-united/Cat%20Warfare%20United.html)** · [Game website](https://rupertgermann.github.io/cat-warfare-united/)
+
 **English** · [Deutsch](README.de.md)
 
 ![Tatters and her crew face the Rat King’s army in the alleys](docs/screenshots/title.webp)

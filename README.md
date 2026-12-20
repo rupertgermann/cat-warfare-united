@@ -14,9 +14,9 @@ Cat Warfare United is a side-scrolling beat ’em up for one player. Fight throu
 
 ## Gameplay video
 
-https://github.com/user-attachments/assets/f08dc32c-c913-45a0-8fe0-faf0ec76a08e
+[![Play the trailer: Tatters and the fox face the Rat King](docs/screenshots/trailer.webp)](https://rupertgermann.github.io/cat-warfare-united/pages/trailer.mp4)
 
-[Download the MP4](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.2/Cat-Warfare-United-Gameplay-EN.mp4) · English · 40 seconds · Recorded on v1.0.3
+**[▶ Watch the trailer](https://rupertgermann.github.io/cat-warfare-united/pages/trailer.mp4)** · [Download the MP4](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.2/Cat-Warfare-United-Gameplay-EN.mp4) · English · 40 seconds · Recorded on v1.0.3
 
 ## Quick start
 

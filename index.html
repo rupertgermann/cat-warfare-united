@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#191511">
+    <title>Cat Warfare United – Play in your browser</title>
+    <meta name="description" content="Fight the Rat King with an umbrella in 13 missions. Play solo in your desktop browser with a keyboard or gamepad, or download the game for offline play.">
+    <meta property="og:title" content="Cat Warfare United">
+    <meta property="og:description" content="The Rat King demands a loaf per paw. Join Tatters and her crew to take back breakfast!">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://rupertgermann.github.io/cat-warfare-united/">
+    <meta property="og:image" content="https://rupertgermann.github.io/cat-warfare-united/docs/social-preview.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="art/marke.webp">
+    <link rel="stylesheet" href="pages/style.css">
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="#spiel">
+          <img src="art/marke.webp" width="56" height="43" alt="">
+          <span>Cat Warfare <b>United</b></span>
+        </a>
+        <a class="jump" href="#einblicke" data-de="Einblicke">Screenshots</a>
+        <a class="jump" href="#steuerung" data-de="Steuerung">Controls</a>
+        <a class="download" href="https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.3/Cat-Warfare-United-v1.0.3.zip">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          <span data-de="Offline spielen">Play offline</span>
+        </a>
+        <button id="language" type="button" lang="de" aria-label="Deutsch" hidden>DE</button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="spiel" aria-labelledby="title">
+        <img class="cover" src="art/panel-finale.webp" fetchpriority="high" alt="">
+        <div class="wrap">
+          <div class="intro">
+            <h1 id="title"><span>Cat</span> Warfare <strong>United</strong></h1>
+            <p data-de="Der Rattenkönig verlangt einen Laib Brot pro Pfote. Hol dir mit Tatters und ihrer Bande das Frühstück zurück!">The Rat King demands a loaf of bread per paw. Join Tatters and her crew to take back breakfast!</p>
+            <div class="actions">
+              <a class="play" href="Cat%20Warfare%20United.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2 22 12 5 22Z"/></svg>
+                <span data-de="Jetzt spielen">Play now</span>
+              </a>
+              <a class="trailer" href="pages/trailer.mp4">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 7.5 17 12 10 16.5Z"/></svg>
+                Trailer
+              </a>
+            </div>
+            <small>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="1"/><path d="M8 21h8m-4-4v4"/></svg>
+              <span data-de="Desktop · Tastatur oder Gamepad">Desktop · Keyboard or gamepad</span>
+            </small>
+            <a class="source" href="https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.3/Cat-Warfare-United-v1.0.3.zip" data-de="Spiel &amp; Quellmaterial · v1.0.3 (ZIP, 138 MiB)">Game &amp; source · v1.0.3 (ZIP, 138 MiB)</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="einblicke" aria-labelledby="shots">
+        <div class="wrap">
+          <h2 id="shots" data-de="Aus dem Spiel">In the streets</h2>
+          <p data-de="Kämpf dich durch zehn Straßen und stell dich drei Nebenaufträgen.">Fight your way through ten streets and take on three side jobs.</p>
+          <div class="gallery">
+            <a href="docs/screenshots/alley-en.webp">
+              <img src="docs/screenshots/alley-en.webp" loading="lazy" width="1440" height="810" alt="">
+              <span data-de="Parade in der Katzenschild-Gasse">Parry in Cat Sign Alley</span>
+            </a>
+            <a href="docs/screenshots/district-en.webp">
+              <img src="docs/screenshots/district-en.webp" loading="lazy" width="1440" height="810" alt="">
+              <span data-de="Dein Weg und dein Gefährte">Choose your route and ally</span>
+            </a>
+            <a href="docs/screenshots/pier-en.webp">
+              <img src="docs/screenshots/pier-en.webp" loading="lazy" width="1440" height="810" alt="">
+              <span data-de="Vor der Flut am Schmugglersteg">Beat the tide at Smugglers’ Pier</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="steuerung" class="wrap" aria-labelledby="controls">
+        <div class="guide">
+          <h2 id="controls" data-de="Steuerung">Controls</h2>
+          <p data-de="Pariere kurz vor dem Treffer und kontere sofort für mehr Schaden. Um einen Schild zu brechen, lade den schweren Schlag auf und lass bei „LOS!“ los.">Parry just before a hit, then strike back for extra damage. To break a shield, charge a heavy strike and release on “NOW!”</p>
+          <img src="art/cast-hedgehog.webp" loading="lazy" width="400" height="307" alt="">
+        </div>
+        <table>
+          <thead>
+            <tr><th data-de="Aktion">Action</th><th data-de="Tastatur">Keyboard</th><th>Gamepad</th></tr>
+          </thead>
+          <tbody>
+            <tr><th data-de="Laufen">Move</th><td>WASD / ↑↓←→</td><td data-de="Linker Stick">Left stick</td></tr>
+            <tr><th data-de="Schlagen">Strike</th><td>J</td><td>A</td></tr>
+            <tr><th data-de="Schwerer Schlag">Heavy strike</th><td data-de="K halten">Hold K</td><td data-de="X halten">Hold X</td></tr>
+            <tr><th data-de="Blocken / Parieren">Block / parry</th><td>L</td><td>LB</td></tr>
+            <tr><th data-de="Rollen">Roll</th><td data-de="Leertaste">Space</td><td>B</td></tr>
+            <tr><th data-de="Rundumschlag">Spin</th><td>I</td><td>Y</td></tr>
+            <tr><th data-de="Rally mit Gefährten">Crew rally</th><td>U</td><td>RB</td></tr>
+            <tr><th>Pause</th><td>Esc</td><td>Start</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <p data-de="Dein Fortschritt bleibt in diesem Browser. Über „Spielstand“ auf dem Titelbild kannst du ihn zwischen Website und Offline-Datei übertragen.">Your progress stays in this browser. Use “Save file” on the title screen to move between web and offline play.</p>
+        <a href="https://github.com/rupertgermann/cat-warfare-united">GitHub</a>
+        <a href="https://github.com/rupertgermann/cat-warfare-united/blob/v1.0.3/LICENSE.md" data-de="Spiellizenz">Game license</a>
+        <a href="docs/licensing/Skranji-OFL-1.1.txt" data-de="Schriftlizenz">Font license</a>
+      </div>
+    </footer>
+    <dialog aria-labelledby="caption">
+      <div class="bar">
+        <strong id="caption"></strong>
+        <form method="dialog"><button autofocus><span data-de="Schließen">Close</span> ×</button></form>
+      </div>
+      <video aria-labelledby="caption" controls playsinline preload="none" hidden></video>
+      <img alt="" hidden>
+    </dialog>
+    <script src="pages/site.js"></script>
+  </body>
+</html>

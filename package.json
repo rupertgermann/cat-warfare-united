@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs",
+    "build:pages": "npm run build && node tools/build-pages.mjs",
     "check": "tsc --noEmit && node --test tests/*.test.mjs",
     "test:browser": "node tests/play.mjs",
     "start": "npm run build && open 'Cat Warfare United.html'"

@@ -153,6 +153,22 @@ npm run test:browser
 - `npm run check` prüft die TypeScript-Typen und führt die Regeltests aus. Sie decken alle acht Reihenfolgen auf der Karte, die Kampfmechanik und Siege in allen 13 Missionen ohne Käufe ab.
 - `npm run test:browser` spielt in Chrome offline eine ganze Kampagne per Tastatur und Menüs mit Einkäufen in der Werkstatt. Der Test spielt eine Revanche mit einem simulierten Standard-Gamepad und prüft dann Sicherung, Abbruch und Wiederherstellung. Screenshots und Testsicherung landen in `artifacts/`.
 
+### Lokale Prüfungen vor dem Push
+
+Installiere den [Pre-Push-Hook](.githooks/pre-push) einmal pro Klon. Falls du schon einen Pre-Push-Hook nutzt, führe die beiden Skripte vor der Installation zusammen.
+
+```sh
+install -m 755 .githooks/pre-push "$(git rev-parse --git-path hooks/pre-push)"
+```
+
+Für jeden Branch, den du pushst, installiert der Hook die Abhängigkeiten aus der Lockdatei in einer temporären Kopie des Commits. Dann führt er `npm run check` und `npm run build:pages` aus. Bei einem Fehler bricht der Push ab. Deine Arbeitsdateien und dein lokaler Build bleiben unverändert.
+
+### GitHub Pages
+
+`npm run build:pages` baut das eigenständige Spiel und kopiert es zusammen mit der zweisprachigen Startseite, dem Trailer und den Website-Dateien nach `artifacts/github-pages/`. Den Quellcode der Startseite findest du in `index.html` und `pages/`. Der nächste Build ersetzt den Ausgabeordner.
+
+Bei Pull Requests startet kein GitHub-Workflow. Nach jedem Push auf `main` prüft, baut und veröffentlicht ein einziger [Pages-Job](.github/workflows/pages.yml) die Website. Für eine erneute Veröffentlichung starte **Deploy game to GitHub Pages** in Actions auf `main`.
+
 ### Quelldateien
 
 Bearbeite die Dateien in `src/` und starte den Build erneut, um die Änderungen zu sehen. Dabei wird die erzeugte HTML-Datei überschrieben.

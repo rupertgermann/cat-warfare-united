@@ -153,6 +153,22 @@ npm run test:browser
 - `npm run check` checks TypeScript and runs the rule tests. They cover all eight route orders, combat mechanics and victories in all 13 missions without purchases.
 - `npm run test:browser` plays a full campaign offline in Chrome using keyboard input and menus, including workshop purchases. It runs a replay with a simulated standard gamepad, then checks backup, cancellation and restore. Screenshots and the test backup go into `artifacts/`.
 
+### Local checks before pushing
+
+Install the [pre-push hook](.githooks/pre-push) once per clone. If you already have a pre-push hook, combine the two before installing.
+
+```sh
+install -m 755 .githooks/pre-push "$(git rev-parse --git-path hooks/pre-push)"
+```
+
+For each branch you push, the hook installs the locked dependencies in a temporary copy of the commit. It runs `npm run check` and `npm run build:pages`. A failure stops the push. Your working files and local build stay untouched.
+
+### GitHub Pages
+
+`npm run build:pages` builds the standalone game and copies it into `artifacts/github-pages/` with the bilingual homepage, trailer and website assets. The homepage source lives in `index.html` and `pages/`. The next build replaces the output folder.
+
+Pull requests skip GitHub Actions. Each push to `main` runs the checks, builds the site and publishes it in one [Pages job](.github/workflows/pages.yml). To publish again, run **Deploy game to GitHub Pages** on `main` in Actions.
+
 ### Source files
 
 Edit the files in `src/` and rebuild to see your changes. The next build overwrites the generated HTML file.

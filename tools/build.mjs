@@ -1,4 +1,5 @@
 import { build } from 'esbuild'
+import { createHash } from 'node:crypto'
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -45,7 +46,11 @@ ${css}</style></head>
 <script type="text/plain" id="font-license">${fontLicense}</script>
 <script>const media=${JSON.stringify(files)};\n${output.outputFiles[0].text.replaceAll('</script>', '<\\/script>')}</script>
 </body></html>`
-await writeFile('Cat Warfare United.html', html)
+// Hash before inserting the link so a rebuild of the same game keeps the same URL.
+export const sourceTag = 'web-' + createHash('sha256').update(html).digest('hex').slice(0, 24)
+export const sourceUrl = `https://github.com/rupertgermann/cat-warfare-united/releases/download/${sourceTag}/Cat-Warfare-United.zip`
+if (!html.includes('__GAME_SOURCE_ZIP__')) throw Error('Missing source link in the game')
+await writeFile('Cat Warfare United.html', html.replace('__GAME_SOURCE_ZIP__', sourceUrl))
 console.log(
   Object.keys(files).length,
   'assets bundled into Cat Warfare United.html',

@@ -351,7 +351,8 @@ function victory() {
 function dialog() {
   if (overlay === 'license')
     return `<h2 id="license-heading">${t('Lizenz & Quellcode', 'License & source')}</h2>
-      <p>${t('Das Spiel-ZIP enthält den Quellcode in src/ und die Originalbilder und Tondateien in media-sources/.', 'The game ZIP contains the source code in src/ and the original images and audio in media-sources/.')}</p>
+      <p><a href="__GAME_SOURCE_ZIP__" target="_blank" rel="noopener">${t('Spiel und Quellmaterial herunterladen (ZIP)', 'Download game and source (ZIP)')}</a><br>
+      ${t('Quellcode in src/, Originalbilder und Tondateien in media-sources/.', 'Code in src/, original images and audio in media-sources/.')}</p>
       <article class="terms" tabindex="0" aria-labelledby="license-heading"></article>
       <div class="menu-help">↑ ↓ ${t('Scrollen', 'Scroll')} · ← → ${t('Blättern', 'Page')}</div>
       ${btn('close', t('Zurück', 'Back'))}`
@@ -698,7 +699,7 @@ window.addEventListener('keydown', (e) => {
       e.code === 'ArrowUp' || e.code === 'ArrowLeft' ? -1 : 1,
       e.code === 'ArrowLeft' || e.code === 'ArrowRight'
     )
-  } else if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
+  } else if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement)) {
     menuTarget(ui)?.click()
   }
 })

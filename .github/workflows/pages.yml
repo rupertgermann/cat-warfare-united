@@ -10,18 +10,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    if: github.ref == 'refs/heads/main'
+  build:
+    if: github.repository == 'rupertgermann/cat-warfare-united' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      tag: ${{ steps.package.outputs.tag }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -32,6 +31,68 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: artifacts/github-pages
+      - name: Package the exact game, source and original media
+        id: package
+        run: |
+          curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.0.3/Cat-Warfare-United-v1.0.3.zip" -o baseline.zip
+          python3 tools/package-source.py baseline.zip
+          echo "tag=$(cat artifacts/source-tag.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: game-source
+          path: artifacts/Cat-Warfare-United.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  source:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: game-source
+      - name: Publish one prerelease per game build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$TAG" =~ ^web-[0-9a-f]{24}$ ]] || exit 1
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null; then
+            gh release create "$TAG" Cat-Warfare-United.zip --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "Cat Warfare United · $TAG" \
+              --notes "Download and extract [Cat-Warfare-United.zip](https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/Cat-Warfare-United.zip) for the offline game, source, original media and licenses. Noncommercial use only. See LICENSE.md."
+            echo "NEW_RELEASE=true" >> "$GITHUB_ENV"
+          fi
+      - name: Verify the public download before deploying either player
+        shell: bash
+        run: |
+          curl -fsSL --retry 4 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/Cat-Warfare-United.zip" -o public.zip
+          if [[ "${NEW_RELEASE:-}" == true ]]; then
+            cmp Cat-Warfare-United.zip public.zip
+          fi
+          unzip -tq public.zip
+          unzip -p Cat-Warfare-United.zip 'media-sources/*' > originals
+          unzip -p public.zip 'media-sources/*' | cmp - originals
+          unzip -tq public.zip 'src/main.ts' 'src/ui.css' 'tools/build.mjs' 'package-lock.json' 'LICENSE.md'
+          unzip -p Cat-Warfare-United.zip 'Cat Warfare United.html' > expected.html
+          test -s expected.html
+          unzip -p public.zip 'Cat Warfare United.html' | cmp - expected.html
+
+  deploy:
+    needs: source
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
@@ -57,17 +118,6 @@ jobs:
           mkdir web
           tar -xOf artifact.tar './Cat Warfare United.html' > web/index.html
           test -s web/index.html
-      - name: Verify the full source download matches the playable version
-        shell: bash
-        run: |
-          source_url=$(tar -xOf artifact.tar ./index.html |
-            grep -Eo 'https://github\.com/rupertgermann/cat-warfare-united/releases/download/v[0-9.]+/Cat-Warfare-United-v[0-9.]+\.zip' |
-            sort -u)
-          curl -fsSL --retry 3 "$source_url" -o source.zip
-          unzip -p source.zip 'Cat Warfare United.html' | cmp - web/index.html || {
-            echo "::error::Publish the matching full game and source ZIP before updating itch.io."
-            exit 1
-          }
       - name: Install Butler 15.32.0
         run: |
           curl -fsSL --retry 3 https://broth.itch.zone/butler/linux-amd64/15.32.0/archive/default -o butler.zip

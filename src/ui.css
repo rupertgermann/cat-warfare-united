@@ -288,6 +288,10 @@ h1 span {
 .sheet p {
   margin: 13px 0 24px;
 }
+.sheet a {
+  color: var(--red);
+  text-underline-offset: 3px;
+}
 .sheet button {
   margin: 6px auto;
 }

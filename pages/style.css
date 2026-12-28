@@ -158,7 +158,7 @@ h1 strong::after { transform: scaleX(-1) }
 .trailer:hover, footer a:hover { text-decoration: underline }
 .trailer:hover { color: var(--red) }
 .trailer svg { width: 1.45em; height: 1.45em }
-.source { font-size: 14px; text-decoration: underline; text-underline-offset: 3px; margin-top: -.5em }
+.source { scroll-margin-top: 25vh; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; margin-top: -.5em }
 .source:hover { color: var(--red) }
 small { color: #57432f; font-size: 14px; margin-top: -.5em }
 #einblicke { text-align: center; padding: 58px 0 70px }

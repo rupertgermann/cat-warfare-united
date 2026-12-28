@@ -1,11 +1,11 @@
-import { cp, rm } from 'node:fs/promises'
+import { cp, readFile, rm, writeFile } from 'node:fs/promises'
+import { sourceTag, sourceUrl } from './build.mjs'
 
 const output = 'artifacts/github-pages'
 await rm(output, { recursive: true, force: true })
 
 // Keep the public URLs and copy only the assets used outside the standalone game.
 for (const file of [
-  'index.html',
   'Cat Warfare United.html',
   'pages/site.js',
   'pages/style.css',
@@ -28,3 +28,10 @@ for (const file of [
 ]) {
   await cp(file, `${output}/${file}`)
 }
+
+const page = (await readFile('index.html', 'utf8'))
+  .replaceAll('https://github.com/rupertgermann/cat-warfare-united/releases"', sourceUrl + '"')
+  .replace('/blob/main/LICENSE.md', `/blob/${sourceTag}/LICENSE.md`)
+if (page.split(sourceUrl).length !== 3) throw Error('Expected two source downloads on the homepage')
+await writeFile(`${output}/index.html`, page)
+await writeFile('artifacts/source-tag.txt', sourceTag)

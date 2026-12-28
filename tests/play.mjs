@@ -145,6 +145,10 @@ try {
   await page.waitForTimeout(300)
   await shot('title')
   await press('license')
+  const sourceLink = page.getByRole('link', { name: 'Download game and source (ZIP)' })
+  const sourceUrl = await sourceLink.getAttribute('href')
+  assert.match(sourceUrl, /^https:\/\/github\.com\/rupertgermann\/cat-warfare-united\/releases\/download\/web-[a-f0-9]{24}\/Cat-Warfare-United\.zip$/)
+  assert.equal(await sourceLink.getAttribute('target'), '_blank')
   assert.match(await page.locator('.terms').textContent(), /5\. Source and editable files/)
   await page.keyboard.press('Escape')
   await press('language')
@@ -152,6 +156,10 @@ try {
   await page.getByRole('button', { name: 'Neues Spiel', exact: true }).waitFor()
   assert.equal(await page.locator('html').getAttribute('lang'), 'de')
   await press('license')
+  assert.equal(
+    await page.getByRole('link', { name: 'Spiel und Quellmaterial herunterladen (ZIP)' }).getAttribute('href'),
+    sourceUrl
+  )
   assert.match(await page.locator('.terms').textContent(), /5\. Quellcode und bearbeitbare Dateien/)
   await press('close')
   await press('help')

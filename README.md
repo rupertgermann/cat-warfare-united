@@ -10,7 +10,7 @@
 
 Cat Warfare United is a side-scrolling beat ’em up for one player. Fight through ten streets and take on three optional missions in your desktop browser. The whole game runs offline in a single HTML file.
 
-**[Download v1.0.3 (ZIP)](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.3/Cat-Warfare-United-v1.0.3.zip)** · [Controls](#controls) · [Campaign](#campaign) · [Save files](#save-files) · [Build](#build) · [Credits](#origins-and-credits) · [License](#license) · [Support](#support)
+**[Game and source (ZIP)](https://rupertgermann.github.io/cat-warfare-united/#source)** · [Controls](#controls) · [Campaign](#campaign) · [Save files](#save-files) · [Build](#build) · [Credits](#origins-and-credits) · [License](#license) · [Support](#support)
 
 ## Gameplay video
 
@@ -20,7 +20,7 @@ https://github.com/user-attachments/assets/2b26b756-3118-48df-bbaf-5da05745aae7
 
 ## Quick start
 
-1. Unzip **Cat-Warfare-United-v1.0.3.zip** from [release 1.0.3](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.3). Open **Cat Warfare United.html** in desktop Chrome.
+1. Download the game and source ZIP from the [game website](https://rupertgermann.github.io/cat-warfare-united/#source). Extract it and open **Cat Warfare United.html** in desktop Chrome.
 2. If the title screen says **Neues Spiel**, select **EN** at the top right. Choose **New game** and a difficulty. Press **Enter** or click the red brushstroke to advance the comic.
 3. Choose **To the district**, then **Start fight** in **Cat Sign Alley**. Move with **WASD** and strike with **J**. When the yellow ring is almost full, tap **L** to parry, then hit **K** to counter.
 
@@ -126,7 +126,7 @@ The time at the coronation includes completed attempts on the ten main streets u
 
 ## Build
 
-The [game ZIP](https://github.com/rupertgermann/cat-warfare-united/releases/download/v1.0.3/Cat-Warfare-United-v1.0.3.zip) includes the source, build scripts and all required graphics, fonts and audio in `art/`. Install [Node.js 24 or newer with npm](https://nodejs.org/en/download) and run these commands in the extracted folder. The first step downloads the dependencies listed in `package-lock.json`.
+The [game ZIP](https://rupertgermann.github.io/cat-warfare-united/#source) includes the source, build scripts and all required graphics, fonts and audio in `art/`. Install [Node.js 24 or newer with npm](https://nodejs.org/en/download) and run these commands in the extracted folder. The first step downloads the dependencies listed in `package-lock.json`.
 
 ```sh
 npm ci
@@ -135,7 +135,7 @@ npm run build
 
 Open **Cat Warfare United.html** in the project root. This file alone is enough to play offline on your own computer. On macOS, `npm start` builds and opens the file in one step.
 
-To build from Git, run the same commands in a checkout of [`v1.0.3`](https://github.com/rupertgermann/cat-warfare-united/tree/v1.0.3). A normal build needs none of the three original projects.
+The same commands work in a Git checkout. You don’t need the three original projects to build the game.
 
 ### Reimport graphics and audio
 
@@ -167,7 +167,9 @@ For each branch you push, the hook installs the locked dependencies in a tempora
 
 `npm run build:pages` builds the standalone game and copies it into `artifacts/github-pages/` with the bilingual homepage, trailer and website assets. The homepage source lives in `index.html` and `pages/`. The next build replaces the output folder.
 
-Pull requests skip GitHub Actions. Each push to `main` runs the checks, builds the site and publishes it in one [Pages job](.github/workflows/pages.yml). To publish again, run **Deploy game to GitHub Pages** on `main` in Actions.
+A push to `main` starts the [workflow](.github/workflows/pages.yml). It checks the game and publishes a complete ZIP as a GitHub prerelease for each changed browser build. The `web-…` tag comes from the game HTML before the download link is inserted. Identical builds keep the same link. Regular releases stay intact.
+
+The original media come from the SHA-256-verified [v1.0.3 package](https://github.com/rupertgermann/cat-warfare-united/releases/tag/v1.0.3). Changes in `art/` stop publication until the reference archive includes matching originals and the checksum in [package-source.py](tools/package-source.py) is updated. GitHub Pages and [itch.io](https://rupger.itch.io/cat-warfare-united) deploy only after the HTML inside the public ZIP matches the build byte for byte. Choose **License & source** in the game for that build’s exact download.
 
 ### Source files
 
